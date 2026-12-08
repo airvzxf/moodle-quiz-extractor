@@ -101,6 +101,18 @@ try {
     (inputs) => inputs.filter((i) => !i.name.endsWith(':flagged')).map((i) => i.closest('.que').querySelector('.qno').textContent + ':' + i.closest('[class^="r"]').querySelector('.answernumber').textContent.trim()));
   check(JSON.stringify(checked) === JSON.stringify(['1:a.', '2:a.', '2:c.']), `libre: quedaron marcadas 1a, 2a y 2c (${checked.join(', ')})`);
 
+  // Verdadero/falso (#18): la 3 se contesta con «Falso»; la 4 sugiere sus opciones.
+  await page.goto(attemptUrl('libre', 1), { waitUntil: 'domcontentloaded' });
+  await openPopup();
+  await popup.fill('#answers', '3. Falso\n4. z');
+  await popup.click('#apply-btn');
+  await popup.waitForFunction(() => (document.getElementById('fill-result')?.textContent ?? '') !== '');
+  check((await popup.textContent('#fill-result')) === 'Aplicadas en esta página: 3.', 'verdadero/falso: «3. Falso» se aplica');
+  check((await popup.textContent('#fill-messages')).includes('Pregunta 4: la opción «z» no existe. Opciones: a. Topología de estrella · b. Topología de anillo · c. Topología de bus.'),
+    'verdadero/falso: la opción inexistente sugiere las opciones de la 4');
+  const truth = await page.$$eval('input[id$="_answertrue"], input[id$="_answerfalse"]', (inputs) => inputs.filter((i) => i.checked).map((i) => i.id.replace(/^q\d+:/, '')));
+  check(JSON.stringify(truth) === JSON.stringify(['3_answerfalse']), `verdadero/falso: quedó marcado «Falso» en la 3 (${truth.join(', ')})`);
+
   // Navegación secuencial: sólo la página actual, pero sabe cuántas hay.
   await page.goto(attemptUrl('secuencial'), { waitUntil: 'domcontentloaded' });
   const seqStatus = await openPopup();
