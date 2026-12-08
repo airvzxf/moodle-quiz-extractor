@@ -43,6 +43,40 @@ describe('parseAnswerList', () => {
     ]);
   });
 
+  it('verdadero/falso como texto: Verdadero/Falso, True/False y V/F/T (#18)', () => {
+    const { entries, errors } = parseAnswerList(
+      ['1. Verdadero', '2. falso', '3) TRUE', '4. False.', '5. V', '6. f', '7. T'].join('\n'),
+    );
+    expect(errors).toEqual([]);
+    expect(entries.map((e) => [e.number, e.letters, e.truth])).toEqual([
+      [1, [], true],
+      [2, [], false],
+      [3, [], true],
+      [4, [], false],
+      [5, ['v'], true],
+      [6, ['f'], false],
+      [7, ['t'], true],
+    ]);
+  });
+
+  it('las demás letras, las listas y los números inválidos no son verdadero/falso', () => {
+    expect(parseAnswerList('1. a\n2. f, a').entries.map((e) => e.truth)).toEqual([undefined, undefined]);
+    expect(parseAnswerList('3. Falso, a\n4. Verdadero falso\n0. Falso\n5. Cierto').errors.map((e) => e.text)).toEqual([
+      '3. Falso, a',
+      '4. Verdadero falso',
+      '0. Falso',
+      '5. Cierto',
+    ]);
+  });
+
+  it('un error de formato guarda el número de la pregunta si se puede leer', () => {
+    expect(parseAnswerList('2. 0\nhola\n0. a').errors).toStrictEqual([
+      { line: 1, text: '2. 0', reason: 'format', number: 2 },
+      { line: 2, text: 'hola', reason: 'format' },
+      { line: 3, text: '0. a', reason: 'format' },
+    ]);
+  });
+
   it('si una pregunta aparece dos veces gana la primera y la segunda es un error', () => {
     const { entries, errors } = parseAnswerList('1. a\n2. b\n1. c');
     expect(entries.map((e) => [e.number, e.letters])).toEqual([

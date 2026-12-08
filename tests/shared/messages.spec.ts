@@ -35,4 +35,32 @@ describe('mensajes para la persona', () => {
     expect(describeFailure({ number: 2, reason: 'missing-input' })).toBe('Pregunta 2: no se encontró el control en la página.');
     expect(describeFailure({ number: 2, reason: 'not-confirmed' })).toBe('Pregunta 2: no se pudo confirmar la selección.');
   });
+
+  it('sugiere las opciones válidas y un ejemplo (#18)', () => {
+    const trueFalse = [
+      { letter: 'a', text: 'Verdadero' },
+      { letter: 'b', text: 'Falso' },
+    ];
+    expect(describeIssue({ number: 2, reason: 'unknown-letter', letter: 'c', options: trueFalse })).toBe(
+      'Pregunta 2: la opción «c» no existe. Opciones: a. Verdadero · b. Falso.',
+    );
+    expect(describeIssue({ number: 4, reason: 'not-true-false', options: [{ letter: 'a', text: '8' }, { letter: 'b', text: '10' }] })).toBe(
+      'Pregunta 4: no es de verdadero/falso; responde con la letra. Opciones: a. 8 · b. 10.',
+    );
+    expect(describeLineError({ line: 3, text: '2. 0', reason: 'format', number: 2, options: trueFalse })).toBe(
+      'Línea 3: formato no reconocido («2. 0»). Opciones de la pregunta 2: a. Verdadero · b. Falso. Ejemplo: «2. a».',
+    );
+    expect(describeLineError({ line: 3, text: '9. 0', reason: 'format', number: 9 })).toBe('Línea 3: formato no reconocido («9. 0»).');
+  });
+
+  it('acorta las opciones largas, deja sólo la letra si no hay texto y no repite el punto final', () => {
+    const options = [
+      { letter: 'a', text: 'Un sistema operativo que administra la memoria virtual' },
+      { letter: 'b', text: '' },
+      { letter: 'c', text: 'Ninguna de las anteriores.' },
+    ];
+    expect(describeIssue({ number: 5, reason: 'unknown-letter', letter: 'e', options })).toBe(
+      'Pregunta 5: la opción «e» no existe. Opciones: a. Un sistema operativo que administra la… · b. · c. Ninguna de las anteriores.',
+    );
+  });
 });

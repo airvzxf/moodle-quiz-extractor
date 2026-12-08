@@ -1,6 +1,6 @@
 import { applyFillPlan } from '@/autofill/apply';
 import { parseAnswerList } from '@/autofill/answer-list';
-import { buildFillPlan } from '@/autofill/plan';
+import { buildFillPlan, hintLineErrors } from '@/autofill/plan';
 import { exportQuiz } from '@/export/export-quiz';
 import type { FetchImage } from '@/export/assets';
 import type { ExportReply, FillReply, MqxReply, MqxRequest } from '@/messaging/protocol';
@@ -27,7 +27,8 @@ export interface ContentEnv {
  *                   questions: nº de preguntas, warnings: los del documento exportado};
  *                   si algo lanza: {ok:false, error:'failed'}.
  * - 'mqx:preview' → sólo en 'attempt' (en la revisión: error 'not-attempt').
- *                   parseAnswerList + buildFillPlan, report = null. No toca la página.
+ *                   parseAnswerList + buildFillPlan; los errores de formato llevan las
+ *                   opciones de su pregunta (hintLineErrors); report = null. No toca la página.
  * - 'mqx:apply'   → igual que preview y además report = applyFillPlan(doc, plan).
  */
 export async function handleRequest(req: MqxRequest, env: ContentEnv): Promise<MqxReply> {
@@ -62,7 +63,8 @@ export async function handleRequest(req: MqxRequest, env: ContentEnv): Promise<M
     return { ok: false, error: status.kind === 'login' ? 'login' : 'not-attempt' } satisfies FillReply;
   }
   const parsed = parseAnswerList(req.answers);
-  const plan = buildFillPlan(parsed.entries, parseAttemptPage(env.doc, env.url));
+  const page = parseAttemptPage(env.doc, env.url);
+  const plan = buildFillPlan(parsed.entries, page);
   const report = req.type === 'mqx:apply' ? applyFillPlan(env.doc, plan) : null;
-  return { ok: true, parseErrors: parsed.errors, plan, report } satisfies FillReply;
+  return { ok: true, parseErrors: hintLineErrors(parsed.errors, page), plan, report } satisfies FillReply;
 }

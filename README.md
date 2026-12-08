@@ -41,7 +41,23 @@ Una respuesta por línea: número, separador opcional y una o varias letras.
 2) c
 3. a, c
 4 b d
+5. Falso
 # las líneas que empiezan por # o // se ignoran
+```
+
+**Verdadero/falso.** Moodle no pone letras en estas preguntas: la extensión las numera
+`a` (Verdadero) y `b` (Falso), en ese orden. También puedes escribir la respuesta como
+texto, sin distinguir mayúsculas: `Verdadero`, `V`, `True` o `T`, y `Falso`, `F` o
+`False`. Como `F` y `T` también son letras, una letra que existe en la pregunta gana:
+`F` es «Falso» sólo en una pregunta de verdadero/falso (que nunca tiene opción `f`), y
+en cualquier otra pregunta sigue siendo la letra `f`.
+
+Si una respuesta no se puede aplicar, *Revisar* lo dice y sugiere las opciones de la
+pregunta, por ejemplo:
+
+```text
+Pregunta 3: la opción «e» no existe. Opciones: a. Volátil · b. Permanente · c. Óptica.
+Línea 2: formato no reconocido («2. 0»). Opciones de la pregunta 2: a. Verdadero · b. Falso. Ejemplo: «2. a».
 ```
 
 ## Formato del Markdown
