@@ -1,7 +1,7 @@
 // Textos para la persona. Única fuente de los mensajes que muestran el popup y
 // el Markdown detallado. Las páginas se guardan desde 0 y se muestran desde 1.
 import type { ExportWarning } from '@/domain/types';
-import type { ApplyFailure, FillIssue, LineError } from '@/autofill/types';
+import type { ApplyFailure, ChoiceHint, FillIssue, LineError } from '@/autofill/types';
 
 export function describeWarning(w: ExportWarning): string {
   switch (w.code) {
@@ -17,9 +17,12 @@ export function describeWarning(w: ExportWarning): string {
 }
 
 export function describeLineError(e: LineError): string {
-  return e.reason === 'duplicate'
-    ? `Línea ${e.line}: esa pregunta ya tenía respuesta en una línea anterior.`
-    : `Línea ${e.line}: formato no reconocido («${e.text}»).`;
+  if (e.reason === 'duplicate') return `Línea ${e.line}: esa pregunta ya tenía respuesta en una línea anterior.`;
+  const base = `Línea ${e.line}: formato no reconocido («${e.text}»).`;
+  const options = e.options ?? [];
+  const first = options[0];
+  if (!first || e.number === undefined) return base;
+  return `${base} Opciones de la pregunta ${e.number}: ${endSentence(describeOptions(options))} Ejemplo: «${e.number}. ${first.letter}».`;
 }
 
 export function describeIssue(i: FillIssue): string {
@@ -31,10 +34,34 @@ export function describeIssue(i: FillIssue): string {
     case 'unsupported':
       return `Pregunta ${i.number}: su tipo no se puede autollenar.`;
     case 'unknown-letter':
-      return `Pregunta ${i.number}: la opción «${i.letter ?? ''}» no existe.`;
+      return `Pregunta ${i.number}: la opción «${i.letter ?? ''}» no existe.${withOptions(i.options)}`;
+    case 'not-true-false':
+      return `Pregunta ${i.number}: no es de verdadero/falso; responde con la letra.${withOptions(i.options)}`;
     case 'too-many-letters':
       return `Pregunta ${i.number}: admite una sola respuesta y la lista trae varias.`;
   }
+}
+
+/** Texto más largo que se muestra de cada opción en las sugerencias. */
+const OPTION_TEXT_MAX = 40;
+
+/** «a. Verdadero · b. Falso»; los textos largos se cortan con «…». */
+function describeOptions(options: ChoiceHint[]): string {
+  return options
+    .map((o) => {
+      const text = o.text.length > OPTION_TEXT_MAX ? `${o.text.slice(0, OPTION_TEXT_MAX - 1).trimEnd()}…` : o.text;
+      return text === '' ? `${o.letter}.` : `${o.letter}. ${text}`;
+    })
+    .join(' · ');
+}
+
+function withOptions(options: ChoiceHint[] | undefined): string {
+  return options && options.length > 0 ? ` Opciones: ${endSentence(describeOptions(options))}` : '';
+}
+
+/** Añade el punto final si el texto no termina ya en «.», «?», «!» o «…». */
+function endSentence(text: string): string {
+  return /[.?!…]$/.test(text) ? text : `${text}.`;
 }
 
 export function describeFailure(f: ApplyFailure): string {

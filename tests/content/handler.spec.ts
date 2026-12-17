@@ -68,6 +68,17 @@ describe('handleRequest', () => {
     expect((e.doc.getElementById('q13963:2_answer2') as HTMLInputElement).checked).toBe(false);
   });
 
+  it('los errores de formato traen las opciones de su pregunta (#18)', async () => {
+    const reply = await handleRequest({ type: 'mqx:preview', answers: '2. 0' }, env('edge-cases'));
+    expect(reply).toMatchObject({ ok: true, parseErrors: [{ line: 1, number: 2 }] });
+    const tf = await handleRequest({ type: 'mqx:preview', answers: '1. 0\n3. Falso' }, env('edge-cases'));
+    expect(tf).toMatchObject({
+      ok: true,
+      parseErrors: [{ line: 1, number: 1, options: [{ letter: 'a' }, { letter: 'b' }] }],
+      plan: { issues: [{ number: 3, reason: 'not-true-false' }] },
+    });
+  });
+
   it('apply aplica en la página y devuelve el reporte', async () => {
     const e = env('multipage-free-p0');
     const reply = await handleRequest({ type: 'mqx:apply', answers: '2. c\n7. a' }, e);

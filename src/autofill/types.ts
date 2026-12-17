@@ -4,10 +4,27 @@
 export interface AnswerEntry {
   /** Número visible de la pregunta (>= 1). */
   number: number;
-  /** Letras en minúscula, sin repetir, en el orden en que aparecen. Nunca vacío. */
+  /**
+   * Letras en minúscula, sin repetir, en el orden en que aparecen. Vacío sólo
+   * si la respuesta es una palabra de verdadero/falso (ver `truth`).
+   */
   letters: string[];
+  /**
+   * Respuesta de verdadero/falso escrita como texto: true con Verdadero, True,
+   * V o T; false con Falso, False o F. Sin distinguir mayúsculas. Ausente en
+   * cualquier otra respuesta. V, F y T también quedan en `letters`: el plan
+   * decide si son letras o texto según la pregunta.
+   */
+  truth?: boolean;
   /** Línea de origen (desde 1). */
   line: number;
+}
+
+/** Una opción de la pregunta, para sugerirla en los mensajes. */
+export interface ChoiceHint {
+  letter: string;
+  /** Texto visible de la opción ('' si sólo tiene imagen). */
+  text: string;
 }
 
 export interface LineError {
@@ -16,6 +33,10 @@ export interface LineError {
   text: string;
   /** 'format': no sigue el formato; 'duplicate': el número ya apareció antes. */
   reason: 'format' | 'duplicate';
+  /** Sólo con 'format': número de pregunta si la línea empieza por uno (>= 1). */
+  number?: number;
+  /** Sólo con 'format': opciones de esa pregunta si está en la página actual. */
+  options?: ChoiceHint[];
 }
 
 export interface ParsedAnswers {
@@ -38,6 +59,7 @@ export type FillIssueReason =
   | 'not-in-quiz'
   | 'unsupported'
   | 'unknown-letter'
+  | 'not-true-false'
   | 'too-many-letters';
 
 export interface FillIssue {
@@ -47,6 +69,8 @@ export interface FillIssue {
   page?: number;
   /** Sólo con 'unknown-letter': la primera letra que no existe. */
   letter?: string;
+  /** Con 'unknown-letter' y 'not-true-false': las opciones de la pregunta. */
+  options?: ChoiceHint[];
 }
 
 export interface FillPlan {
