@@ -21,7 +21,7 @@
     "lab:capture": "node tools/moodle-lab/capture.mjs"
   },
   "dependencies": {
-    "fflate": "0.8.3"
+    "fflate": "0.8.4"
   },
   "devDependencies": {
     "@types/jsdom": "30.0.0",
