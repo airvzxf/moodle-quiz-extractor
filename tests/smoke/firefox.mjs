@@ -4,112 +4,24 @@
 // Firefox 159+ lo pide con MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1; las versiones
 // anteriores, con -remote-allow-system-access.
 // Uso: pnpm smoke:firefox   (variable opcional FIREFOX_PATH)
-import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { strFromU8, unzipSync } from 'fflate';
+import { check, launchFirefox, sleep } from './bidi.mjs';
 import { PNG, SESSION_COOKIE, startFakeMoodle } from './fake-moodle.mjs';
 
 const EXTENSION_DIR = realpathSync(join(process.cwd(), '.output-smoke', 'firefox-mv3'));
 const EXTENSION_ID = 'moodle-quiz-extractor@airvzxf.dev';
 const EXTENSION_UUID = '6f1f3c3e-8a51-4d7e-9a7c-5b0d8c3f2a11';
-const CANDIDATES = [process.env.FIREFOX_PATH, '/usr/bin/firefox', '/usr/lib/firefox/firefox'];
-const executable = CANDIDATES.find((p) => p && existsSync(p));
-if (!executable) throw new Error('No se encontró Firefox; define FIREFOX_PATH.');
-
-function check(condition, message) {
-  if (!condition) throw new Error(`FALLO: ${message}`);
-  console.log(`ok - ${message}`);
-}
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const moodle = await startFakeMoodle();
-const profile = mkdtempSync(join(tmpdir(), 'mqx-smoke-firefox-'));
-const downloads = mkdtempSync(join(tmpdir(), 'mqx-smoke-dl-'));
-writeFileSync(
-  join(profile, 'user.js'),
-  [
-    `user_pref("extensions.webextensions.uuids", ${JSON.stringify(JSON.stringify({ [EXTENSION_ID]: EXTENSION_UUID }))});`,
-    `user_pref("browser.download.dir", ${JSON.stringify(downloads)});`,
-    'user_pref("browser.download.folderList", 2);',
-    'user_pref("browser.download.useDownloadDir", true);',
-    'user_pref("browser.download.always_ask_before_handling_new_types", false);',
-    'user_pref("browser.shell.checkDefaultBrowser", false);',
-    'user_pref("datareporting.policy.dataSubmissionEnabled", false);',
-    '',
-  ].join('\n'),
-);
-
-const port = 9300 + Math.floor(Math.random() * 500);
-const firefox = spawn(executable, ['--headless', '--no-remote', '-remote-allow-system-access', '--profile', profile, `--remote-debugging-port=${port}`], {
-  env: { ...process.env, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1' },
-  stdio: ['ignore', 'ignore', 'pipe'],
+const { downloads, bidi, evaluate, waitFor, close } = await launchFirefox({
+  args: ['--headless', '-remote-allow-system-access'],
+  env: { MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1' },
+  prefs: { 'extensions.webextensions.uuids': JSON.stringify({ [EXTENSION_ID]: EXTENSION_UUID }) },
 });
-// En un runner frío Firefox puede tardar más de 20 s en abrir BiDi; se
-// espera hasta 60 s y, si falla, se muestra el final de su stderr.
-let stderr = '';
-let exited = false;
-firefox.stderr.on('data', (chunk) => {
-  stderr = (stderr + chunk).slice(-4000);
-});
-firefox.on('exit', () => {
-  exited = true;
-});
-
-let ws;
-const deadline = Date.now() + 60_000;
-while (!ws && !exited && Date.now() < deadline) {
-  await sleep(250);
-  try {
-    const socket = new WebSocket(`ws://127.0.0.1:${port}/session`);
-    await new Promise((resolve, reject) => {
-      socket.onopen = resolve;
-      socket.onerror = reject;
-    });
-    ws = socket;
-  } catch {
-    ws = undefined;
-  }
-}
-if (!ws) {
-  firefox.kill();
-  throw new Error(`No se pudo conectar con Firefox por WebDriver BiDi${exited ? ' (Firefox terminó)' : ''}.\n${stderr}`);
-}
-
-let nextId = 1;
-const pending = new Map();
-ws.onmessage = (event) => {
-  const msg = JSON.parse(event.data);
-  if (msg.id && pending.has(msg.id)) {
-    const { resolve, reject } = pending.get(msg.id);
-    pending.delete(msg.id);
-    if (msg.type === 'error') reject(new Error(`${msg.error}: ${msg.message}`));
-    else resolve(msg.result);
-  }
-};
-const bidi = (method, params) =>
-  new Promise((resolve, reject) => {
-    const id = nextId++;
-    pending.set(id, { resolve, reject });
-    ws.send(JSON.stringify({ id, method, params }));
-  });
-const evaluate = async (context, expression) => {
-  const r = await bidi('script.evaluate', { expression, target: { context }, awaitPromise: true });
-  if (r.type === 'exception') throw new Error(r.exceptionDetails.text);
-  return r.result.value;
-};
-const waitFor = async (context, expression, timeout = 20_000) => {
-  const end = Date.now() + timeout;
-  while (Date.now() < end) {
-    if (await evaluate(context, expression)) return;
-    await sleep(200);
-  }
-  throw new Error(`Tiempo agotado esperando: ${expression}`);
-};
 
 try {
-  await bidi('session.new', { capabilities: {} });
   await bidi('webExtension.install', { extensionData: { type: 'path', path: EXTENSION_DIR } });
   await bidi('storage.setCookie', {
     cookie: { name: SESSION_COOKIE.name, value: { type: 'string', value: SESSION_COOKIE.value }, domain: '127.0.0.1', path: '/' },
@@ -180,16 +92,6 @@ try {
   check(moodle.log.posts.length === 0, 'la extensión nunca hizo POST (nunca envió el intento)');
   console.log('SMOKE FIREFOX OK');
 } finally {
-  try {
-    await bidi('session.end', {});
-  } catch {
-    // Firefox puede cerrar la conexión antes de responder.
-  }
-  ws.close();
-  firefox.kill();
+  await close();
   await moodle.close();
-  await sleep(500);
-  for (const dir of [profile, downloads]) {
-    if (dir.startsWith(tmpdir())) rmSync(dir, { recursive: true, force: true });
-  }
 }
