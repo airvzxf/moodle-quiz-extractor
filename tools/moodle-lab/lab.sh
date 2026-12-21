@@ -77,10 +77,21 @@ require_once(__DIR__ . '/lib/setup.php');
 PHP
 }
 
+published_port() {
+  podman pod inspect "$POD" --format \
+    '{{range $_, $binds := .InfraConfig.PortBindings}}{{range $binds}}{{.HostPort}}{{end}}{{end}}'
+}
+
 pod_up() {
   mkdir -p "${LAB_DIR}/pgdata" "${LAB_DIR}/moodledata"
   # Apache/PHP corre como www-data (uid 33 dentro del contenedor).
   podman unshare chown 33:33 "${LAB_DIR}/moodledata"
+  # El puerto publicado se fija al crear el pod: con otro MQX_LAB_PORT hay
+  # que recrearlo. Los datos se conservan porque viven en LAB_DIR.
+  if podman pod exists "$POD" && [[ "$(published_port)" != "$PORT" ]]; then
+    log "El pod usa el puerto $(published_port); se recrea en ${PORT} (los datos se conservan)."
+    podman pod rm -f "$POD" >/dev/null
+  fi
   if ! podman pod exists "$POD"; then
     log "Creando el pod ${POD} en 127.0.0.1:${PORT}…"
     podman pod create --name "$POD" -p "127.0.0.1:${PORT}:80" >/dev/null

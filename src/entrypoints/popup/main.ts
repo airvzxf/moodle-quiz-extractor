@@ -162,15 +162,18 @@ async function main(): Promise<void> {
     ui.status.textContent = 'No hay una pestaña activa.';
     return;
   }
+  let status: ReplyMap['mqx:status'];
   try {
     await browser.scripting.executeScript({ target: { tabId }, files: ['/moodle.js'] });
+    // En algunas páginas del navegador (about:support) Firefox da por buena la
+    // inyección sin hacerla: lo que falla es el primer mensaje.
+    status = await send(tabId, { type: 'mqx:status' });
   } catch {
     ui.status.textContent =
       'Abre un intento (…/mod/quiz/attempt.php) o su revisión (…/mod/quiz/review.php) y vuelve a pulsar el icono.';
     return;
   }
 
-  const status = await send(tabId, { type: 'mqx:status' });
   if (status.kind === 'login') {
     ui.status.textContent = 'Tu sesión de Moodle caducó. Inicia sesión y vuelve a abrir el intento.';
     return;
@@ -218,6 +221,9 @@ async function main(): Promise<void> {
     } catch {
       ui.fillResult.textContent = 'No se pudo comunicar con la pestaña. Recarga la página y vuelve a intentarlo.';
     } finally {
+      // Firefox limita el popup a 600 px de alto: sin esto el resultado puede
+      // quedar debajo de lo visible y parece que el botón no hizo nada.
+      ui.fillResult.scrollIntoView({ block: 'start' });
       ui.previewBtn.disabled = false;
       ui.applyBtn.disabled = false;
     }

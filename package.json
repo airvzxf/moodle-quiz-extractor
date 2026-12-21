@@ -18,6 +18,7 @@
     "smoke:chrome": "WXT_SMOKE=1 wxt build -b chrome && node tests/smoke/chrome.mjs",
     "smoke:firefox": "WXT_SMOKE=1 wxt build -b firefox --mv3 && node tests/smoke/firefox.mjs",
     "smoke:lab": "WXT_SMOKE=1 wxt build -b chrome && node tests/smoke/lab-chrome.mjs",
+    "smoke:lab:firefox": "wxt build -b firefox --mv3 && tools/moodle-lab/lab.sh seed && tools/firefox-box/run.sh tests/smoke/lab-firefox.mjs",
     "lab:capture": "node tools/moodle-lab/capture.mjs"
   },
   "dependencies": {
