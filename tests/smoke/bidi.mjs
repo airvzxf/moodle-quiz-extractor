@@ -79,7 +79,8 @@ export async function launchFirefox({ args = [], env = {}, prefs = {} } = {}) {
   ws.onmessage = (event) => {
     const msg = JSON.parse(event.data);
     if (msg.type === 'event') {
-      listeners.get(msg.method)?.(msg.params);
+      const listener = listeners.get(msg.method);
+      if (typeof listener === 'function') listener(msg.params);
     } else if (msg.id && pending.has(msg.id)) {
       const { resolve, reject } = pending.get(msg.id);
       pending.delete(msg.id);
