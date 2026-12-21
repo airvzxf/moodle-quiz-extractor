@@ -31,8 +31,9 @@ try {
   await bidi('browsingContext.navigate', { context: page, url: moodle.attemptUrl, wait: 'complete' });
   const target = encodeURIComponent('http://127.0.0.1/mod/quiz/attempt.php*');
   const popupUrl = `moz-extension://${EXTENSION_UUID}/popup.html?target=${target}`;
+  // Ventana baja, como el popup de Firefox: el resultado no cabe sin desplazarse.
   await bidi('script.evaluate', {
-    expression: `window.open(${JSON.stringify(popupUrl)}, '_blank'); true`,
+    expression: `window.open(${JSON.stringify(popupUrl)}, '_blank', 'width=380,height=500'); true`,
     target: { context: page },
     awaitPromise: false,
     userActivation: true,
@@ -77,6 +78,12 @@ try {
   check(fill === 'Aplicadas en esta página: 1, 2.', `autollenado aplica las de esta página (${fill})`);
   const messages = await evaluate(popup, `document.getElementById('fill-messages').textContent`);
   check(messages.includes('Pregunta 7: está en la página 2.'), 'avisa que la 7 está en la página 2');
+  const inView = await evaluate(
+    popup,
+    `document.getElementById('fill-result').getBoundingClientRect().top >= 0 &&
+      document.getElementById('fill-messages').getBoundingClientRect().bottom <= innerHeight && scrollY > 0`,
+  );
+  check(inView, 'el popup se desplaza solo hasta el resultado y sus avisos');
   const state = await evaluate(
     page,
     `['q13963:10_choice0', 'q13963:10_choice2', 'q13963:2_answer2'].every((id) => document.getElementById(id).checked)`,

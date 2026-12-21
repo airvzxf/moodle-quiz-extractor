@@ -120,9 +120,12 @@ async function fill(button) {
     const text = await textOf('fill-result');
     return expected.test(text) ? text : '';
   });
-  const hidden = !(await popup()).find(byId('fill-result')).showing;
-  await reveal('fill-result');
-  return { result, messages: (await listOf('fill-messages')).join('\n'), hidden };
+  // Sin tocar la rueda: el popup debe llevar el resultado a la vista él solo.
+  const visible = await until('resultado y avisos a la vista', async () => {
+    const shown = (await popup()).filter((el) => el.id === 'fill-result' || (el.within === 'fill-messages' && el.role === 'list item'));
+    return shown.length > 0 && shown.every((el) => el.showing);
+  }, 3_000).catch(() => false);
+  return { result, messages: (await listOf('fill-messages')).join('\n'), visible };
 }
 
 // --- Página de Moodle, por WebDriver BiDi -----------------------------------
@@ -180,14 +183,15 @@ try {
   await clickInPopup('answers');
   await type(answers);
   let filled = await fill('preview-btn');
-  console.log(`# resultado fuera de la vista tras pulsar: ${filled.hidden}`);
   await capture('m4-revisar');
+  check(filled.visible, 'M4: el resultado de Revisar y sus avisos quedan a la vista');
   check(filled.result === 'Se pueden aplicar en esta página: 1, 2.', `M4: Revisar dice qué se puede aplicar (${filled.result})`);
   check((await checked()).length === 0, 'M4: Revisar no cambia la página');
 
   const before = await evaluate(page, 'location.href');
   filled = await fill('apply-btn');
   await capture('m5-aplicar');
+  check(filled.visible, 'M5: el resultado de Aplicar y sus avisos quedan a la vista');
   check(filled.result === 'Aplicadas en esta página: 1, 2.', `M5: Aplicar marca las de esta página (${filled.result})`);
   check(filled.messages.includes('Pregunta 3: está en la página 2.') && filled.messages.includes('Pregunta 5: está en la página 3.'), 'M5: avisa de las que están en otras páginas');
   check(JSON.stringify(await checked()) === JSON.stringify(['1:a.', '2:a.', '2:c.']), `M5: quedaron marcadas 1a, 2a y 2c (${(await checked()).join(', ')})`);
@@ -249,21 +253,30 @@ try {
   const notAttempt = await openPopup();
   await capture('m8-no-es-intento');
   check(notAttempt.startsWith('Esta pestaña no es un intento'), `M8: en otra página de Moodle lo explica (${notAttempt})`);
-  await closePopup();
-  await press('ctrl+l');
-  await type('about:support');
-  await press('Return');
-  await sleep(1500);
-  const restricted = await openPopup();
-  await capture('m8-pagina-del-navegador');
-  check(restricted.startsWith('Abre un intento'), `M8: en una página del navegador lo explica (${restricted})`);
+  // En about:support Firefox acepta la inyección sin hacerla; en about:newtab
+  // la rechaza. El popup debe decir lo mismo en las dos.
+  for (const url of ['about:support', 'about:newtab']) {
+    await closePopup();
+    await press('ctrl+l');
+    await type(url);
+    await press('Return');
+    await until(url, async () => (await screen()).some((el) => el.role === 'document web' && el.url === url));
+    const restricted = await openPopup();
+    await capture(`m8-${url.replace(':', '-')}`);
+    check(restricted.startsWith('Abre un intento'), `M8: en ${url} lo explica (${restricted})`);
+  }
 
   check(submissions.length === 0, `la extensión nunca envió un intento (${submissions.join(', ')})`);
   console.log('SMOKE LAB FIREFOX OK');
 } catch (error) {
   // Lo que se veía y lo que leía la accesibilidad en el momento del fallo.
-  await screenshot('fallo.png');
-  writeFileSync(join(OUT, 'fallo.json'), JSON.stringify(await screen(), null, 1));
+  // Si tampoco se puede capturar, importa más el error original.
+  try {
+    await screenshot('fallo.png');
+    writeFileSync(join(OUT, 'fallo.json'), JSON.stringify(await screen(), null, 1));
+  } catch (captureError) {
+    console.error(`No se pudo guardar la captura del fallo: ${captureError.message}`);
+  }
   throw error;
 } finally {
   await close();

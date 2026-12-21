@@ -23,7 +23,7 @@ port="$(sed -nE 's#.*"wwwroot": "http://127\.0\.0\.1:([0-9]+)".*#\1#p' "${LAB_DI
 
 podman build -q -t "$IMAGE" "$HERE" >/dev/null
 mkdir -p "$OUT"
-# De la red del equipo sólo ve el puerto del laboratorio, en su 127.0.0.1.
+# Del 127.0.0.1 del equipo sólo ve el puerto del laboratorio.
 exec podman run --rm --init --userns keep-id --shm-size 1g \
   --network "pasta:-T,${port}" \
   -v "${REPO}:/repo:ro" -v "${OUT}:/out" -v "${LAB_DIR}/seed.json:/lab/seed.json:ro" \
