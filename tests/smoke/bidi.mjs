@@ -87,8 +87,15 @@ export async function launchFirefox({ args = [], env = {}, prefs = {} } = {}) {
       else resolve(msg.result);
     }
   };
+  // Si Firefox se cierra, nadie contestará: lo pendiente falla en vez de esperar.
+  const closed = () => new Error(`Firefox cerró la conexión BiDi.\n${stderr}`);
+  ws.onclose = () => {
+    for (const { reject } of pending.values()) reject(closed());
+    pending.clear();
+  };
   const bidi = (method, params) =>
     new Promise((resolve, reject) => {
+      if (ws.readyState !== WebSocket.OPEN) return reject(closed());
       const id = nextId++;
       pending.set(id, { resolve, reject });
       ws.send(JSON.stringify({ id, method, params }));
