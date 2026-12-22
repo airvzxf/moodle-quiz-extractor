@@ -38,4 +38,4 @@ Selecciona una opción:
 
 </details>
 
-> Generado por moodle-quiz-extractor v0.1.0 — 2026-10-13T12:00:00.000Z
+> Generado por Quiz Extractor v0.1.0 — 2026-10-13T12:00:00.000Z

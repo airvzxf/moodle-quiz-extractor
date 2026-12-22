@@ -57,7 +57,7 @@ describe('renderMarkdown, formato por defecto', () => {
       { ...doc, course: null, unit: null, section: null, questions: [] },
       { ...base, detailed: false, imagePaths: new Map() },
     );
-    expect(md).toBe('# Casos límite\n\n---\n\n_Sin preguntas._\n\n> Generado por moodle-quiz-extractor v0.1.0 — 2026-10-13T12:00:00.000Z\n');
+    expect(md).toBe('# Casos límite\n\n---\n\n_Sin preguntas._\n\n> Generado por Quiz Extractor v0.1.0 — 2026-10-13T12:00:00.000Z\n');
   });
 
   it('sin título usa "Cuestionario Moodle"', async () => {
