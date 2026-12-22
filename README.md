@@ -124,6 +124,7 @@ pnpm smoke:chrome     # prueba de humo con Chromium y un Moodle falso local
 pnpm smoke:firefox    # prueba de humo con Firefox (WebDriver BiDi)
 pnpm smoke:lab        # Chromium contra el laboratorio Moodle (ver abajo)
 pnpm smoke:lab:firefox # Firefox contra el laboratorio, con clics reales (ver abajo)
+pnpm smoke:lab:chrome  # lo mismo en Chromium
 ```
 
 Cargar en Firefox: `about:debugging#/runtime/this-firefox` → *Cargar complemento
@@ -168,8 +169,9 @@ Requisitos: `podman`, unos 2 GB de disco y ~8 minutos la primera vez.
 
 ```bash
 tools/moodle-lab/lab.sh up        # descarga, instala y siembra → http://127.0.0.1:8765
-pnpm smoke:lab                    # la extensión real en Chromium contra el laboratorio
+pnpm smoke:lab                    # Chromium contra el laboratorio, con el popup como pestaña
 pnpm smoke:lab:firefox            # la extensión normal en Firefox, en una pantalla virtual
+pnpm smoke:lab:chrome             # la extensión normal en Chromium, en una pantalla virtual
 pnpm lab:capture                  # vuelve a capturar tests/fixtures/lab/
 tools/moodle-lab/lab.sh seed      # recrea el curso y los intentos
 tools/moodle-lab/lab.sh stop      # lo detiene (conserva datos)
@@ -183,21 +185,27 @@ cuestionarios y los intentos. Las versiones de Moodle y de las imágenes están 
 `lab.sh`. Los datos viven en `~/.cache/mqx-moodle-lab` (cámbialo con `MQX_LAB_DIR`). Si
 el puerto 8765 está ocupado, usa otro: `MQX_LAB_PORT=8775 tools/moodle-lab/lab.sh up`.
 
-### Firefox en una pantalla virtual
+### Clics reales en una pantalla virtual
 
-`pnpm smoke:lab:firefox` recorre la lista de comprobación M1–M8 (issue #4) sin nadie
-delante. Usa la extensión **normal**, la misma que se empaqueta: abre el popup con un clic
-real en su icono, así que también prueba el permiso `activeTab`. Las demás pruebas de humo
-abren el popup como pestaña y no lo cubren.
+`pnpm smoke:lab:firefox` y `pnpm smoke:lab:chrome` recorren la lista de comprobación
+M1–M8 (issue #4) sin nadie delante. Usan la extensión **normal**, la misma que se
+empaqueta: abren el popup con un clic real en su icono, así que también prueban el permiso
+`activeTab`. Las demás pruebas de humo abren el popup como pestaña y no lo cubren.
 
-Todo ocurre en un contenedor de `podman` (`tools/firefox-box/`) con su propia pantalla,
-ratón y teclado: no toca tu escritorio ni tu Firefox. El popup se lee por accesibilidad,
+Todo ocurre en un contenedor de `podman` (`tools/browser-box/`) con su propia pantalla,
+ratón y teclado: no toca tu escritorio ni tu navegador. El popup se lee por accesibilidad,
 como lo haría un lector de pantalla. Al terminar quedan las capturas en
-`.output-smoke/firefox-box/`; si algo falla, `fallo.png` y `fallo.json` muestran lo que
-había en pantalla. La primera vez construye la imagen (~3 minutos, 1 GB).
+`.output-smoke/firefox-box/` o `.output-smoke/chrome-box/`; si algo falla, `fallo.png` y
+`fallo.json` muestran lo que había en pantalla. Cada prueba tarda alrededor de un minuto y medio; la
+primera vez construye además la imagen (unos minutos y más de 1 GB por navegador).
 
-La prueba vuelve a sembrar el laboratorio al empezar y deja respuestas guardadas en el
-cuestionario «libre»: ejecuta `tools/moodle-lab/lab.sh seed` antes de `pnpm lab:capture`.
+El navegador de Chromium es *Chrome for Testing*, porque el Chrome normal ya no deja cargar
+una extensión desde la línea de órdenes. Conserva su propio aislamiento (*sandbox*) dentro
+del contenedor: el equipo debe permitir espacios de nombres de usuario sin privilegios.
+
+Las dos pruebas usan el mismo intento: ejecútalas una después de otra, no a la vez. Vuelven
+a sembrar el laboratorio al empezar y dejan respuestas guardadas en el cuestionario
+«libre»: ejecuta `tools/moodle-lab/lab.sh seed` antes de `pnpm lab:capture`.
 
 ### Fixtures de prueba
 

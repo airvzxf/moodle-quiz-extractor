@@ -20,6 +20,6 @@ done
 xdotool getdisplaygeometry >/dev/null || { cat /tmp/xvfb.log >&2; exit 1; }
 openbox >/tmp/openbox.log 2>&1 &
 
-# Firefox publica su árbol de accesibilidad (botones, textos y posiciones).
+# El navegador publica su árbol de accesibilidad (botones, textos y posiciones).
 export GNOME_ACCESSIBILITY=1
 exec "$@"
