@@ -153,6 +153,39 @@ on the Node.js version. The tests are not in the source ZIP; they are in the
 `pnpm check:sources` comprueba todo esto, también en CI: compila el ZIP de fuentes en una
 carpeta vacía y compara el resultado.
 
+### Publicar una versión
+
+Empujar un tag firmado `vX.Y.Z` lanza `.github/workflows/release.yml`: comprueba el tag,
+repite todo el CI y crea una [GitHub Release](https://github.com/airvzxf/moodle-quiz-extractor/releases)
+con los ZIP de Firefox, de Chrome y de fuentes, sus sumas (`SHA256SUMS`) y una
+*attestation* que dice de qué commit salieron.
+
+1. En una PR: sube `version` en `package.json` y pon en [`CHANGELOG.md`](CHANGELOG.md) la
+   sección `## [X.Y.Z] - AAAA-MM-DD`. Esa sección será el texto de la Release.
+2. Con la PR fusionada y el CI de `main` en verde, firma el tag, compruébalo y empújalo:
+
+   ```bash
+   git switch main && git pull
+   git tag -s v0.1.0 -m 'Quiz Extractor 0.1.0'
+   tools/release/verify-tag.sh v0.1.0   # lo mismo que comprobará GitHub
+   git push origin v0.1.0
+   ```
+
+Para ensayar, usa antes un tag `vX.Y.Z-rc.N` sobre el mismo commit: publica los mismos
+paquetes, con la misma versión, como *prerelease*. Si un release falla por algo ajeno al
+código, repítelo con `gh workflow run release.yml --ref vX.Y.Z`.
+
+El release se detiene antes de compilar si el tag no está firmado con una clave PGP de
+`.github/trusted-signers.asc` (se lee la de `main`), si su commit no está en `main`, si la
+versión no es la de `package.json` o si faltan las notas.
+
+Para comprobar un paquete descargado, en la carpeta donde está:
+
+```bash
+sha256sum --check --ignore-missing SHA256SUMS
+gh attestation verify moodle-quiz-extractor-0.1.0-firefox.zip --repo airvzxf/moodle-quiz-extractor
+```
+
 ### Publicar en las tiendas
 
 Los textos, las capturas y las respuestas de los formularios están en
