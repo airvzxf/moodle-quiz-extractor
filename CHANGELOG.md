@@ -1,0 +1,28 @@
+# Cambios
+
+Los cambios que nota quien usa la extensión, por versión. El formato sigue
+[Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones,
+[SemVer](https://semver.org/lang/es/).
+
+## [Sin publicar]
+
+## [0.1.0] - 2026-12-21
+
+Primera versión, para Firefox 140 o superior y para Chrome.
+
+### Añadido
+
+- Exportar un intento de cuestionario de Moodle a un ZIP con `quiz.md`, `quiz.json` y las
+  imágenes. Con navegación libre incluye todas las páginas del intento; con navegación
+  secuencial, sólo la que estás viendo.
+- Exportar la revisión de un intento terminado: lo que contestaste, qué fue correcto, la
+  puntuación y, cuando Moodle los muestra, la respuesta correcta y la retroalimentación.
+- Modo detallado: el Markdown marca las opciones seleccionadas y añade datos técnicos.
+- Autollenar opción única, opción múltiple y verdadero/falso a partir de una lista en texto
+  plano. *Revisar* muestra antes qué se aplicará y sugiere las opciones válidas cuando una
+  respuesta no encaja. La extensión nunca envía el intento.
+- Permisos mínimos: sólo lee la pestaña de Moodle cuando pulsas el icono, no pide acceso a
+  todos los sitios y no manda datos a ningún servidor.
+
+[Sin publicar]: https://github.com/airvzxf/moodle-quiz-extractor/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/airvzxf/moodle-quiz-extractor/releases/tag/v0.1.0
