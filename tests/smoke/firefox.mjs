@@ -7,7 +7,8 @@
 import { readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { strFromU8, unzipSync } from 'fflate';
-import { check, launchFirefox, sleep } from './bidi.mjs';
+import { launchFirefox } from './bidi.mjs';
+import { check, sleep } from './check.mjs';
 import { PNG, SESSION_COOKIE, startFakeMoodle } from './fake-moodle.mjs';
 
 const EXTENSION_DIR = realpathSync(join(process.cwd(), '.output-smoke', 'firefox-mv3'));

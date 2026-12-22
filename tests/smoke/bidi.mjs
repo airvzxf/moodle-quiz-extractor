@@ -1,18 +1,12 @@
 // Arranca Firefox con un perfil temporal y lo maneja por WebDriver BiDi, sin
-// dependencias extra. Lo usan firefox.mjs y lab-firefox.mjs.
+// dependencias extra. Lo usan firefox.mjs y lab-clicks.mjs.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { sleep } from './check.mjs';
 
 const CANDIDATES = [process.env.FIREFOX_PATH, '/usr/bin/firefox', '/usr/lib/firefox/firefox'];
-
-export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-export function check(condition, message) {
-  if (!condition) throw new Error(`FALLO: ${message}`);
-  console.log(`ok - ${message}`);
-}
 
 // `args` y `env` se añaden a los de siempre; `prefs` son líneas de user.js
 // además de las comunes. Devuelve la carpeta de descargas y el cliente.
