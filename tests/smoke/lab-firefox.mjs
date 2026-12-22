@@ -7,7 +7,7 @@
 // Uso: pnpm smoke:lab:firefox   (capturas en .output-smoke/firefox-box/)
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { strFromU8, unzipSync } from 'fflate';
@@ -20,7 +20,7 @@ const seed = JSON.parse(readFileSync(join(process.env.MQX_LAB_DIR, 'seed.json'),
 const origin = new URL(seed.wwwroot).origin;
 const attemptUrl = (key) => `${origin}/mod/quiz/attempt.php?attempt=${seed.quizzes[key].attempt}&cmid=${seed.quizzes[key].cmid}`;
 const EXTENSION_DIR = join(process.cwd(), '.output', 'firefox-mv3');
-const EXTENSION_NAME = 'Moodle Quiz Extractor';
+const EXTENSION_NAME = 'Quiz Extractor';
 
 for (const old of readdirSync(OUT).filter((f) => /^(\d\d-.*\.png|fallo\.(png|json))$/.test(f))) rmSync(join(OUT, old));
 
@@ -110,7 +110,7 @@ async function exportZip() {
   });
   const files = unzipSync(new Uint8Array(readFileSync(join(downloads, zip))));
   const read = (suffix) => strFromU8(Object.entries(files).find(([n]) => n.endsWith(suffix))[1]);
-  return { result, warnings: await listOf('export-warnings'), files, md: read('/quiz.md'), json: JSON.parse(read('/quiz.json')) };
+  return { result, warnings: await listOf('export-warnings'), path: join(downloads, zip), files, md: read('/quiz.md'), json: JSON.parse(read('/quiz.json')) };
 }
 async function fill(button) {
   await clickInPopup(button);
@@ -233,6 +233,8 @@ try {
   await openPopup();
   out = await exportZip();
   await capture('imagenes');
+  // De este ZIP sale una de las capturas de las tiendas (tools/store-images.mjs).
+  copyFileSync(out.path, join(OUT, 'imagenes.zip'));
   const inZip = Object.entries(out.files).filter(([n]) => n.endsWith('.png')).map(([, bytes]) => sha256(bytes)).sort();
   const served = JSON.parse(await evaluate(page, `Promise.all([...document.querySelectorAll('.que .formulation img')].map(async (img) => {
     const digest = await crypto.subtle.digest('SHA-256', await (await fetch(img.src)).arrayBuffer());

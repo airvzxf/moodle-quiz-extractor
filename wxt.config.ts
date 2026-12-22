@@ -4,6 +4,18 @@ import { defineConfig } from 'wxt';
 // persona pulsa el icono (activeTab). No hay host_permissions ni <all_urls>.
 export const MANIFEST_PERMISSIONS = ['activeTab', 'scripting', 'storage', 'downloads'];
 
+export const SOURCES_ZIP = [
+  'src/**',
+  'public/**',
+  'LICENSE',
+  'PRIVACY.md',
+  'README.md',
+  'package.json',
+  'pnpm-lock.yaml',
+  'tsconfig.json',
+  'wxt.config.ts',
+];
+
 // WXT_SMOKE=1 sólo para las pruebas de humo: el popup se abre como pestaña y no
 // recibe activeTab, así que se concede el servidor local de pruebas.
 const smoke = process.env.WXT_SMOKE === '1';
@@ -11,10 +23,15 @@ const smoke = process.env.WXT_SMOKE === '1';
 export default defineConfig({
   srcDir: 'src',
   outDir: smoke ? '.output-smoke' : '.output',
+  // El ZIP de fuentes se envía a AMO. Lista cerrada: sólo lo necesario para
+  // compilar. Así nunca entra HTML de Moodle (resources/, tests/fixtures/).
+  zip: { includeSources: SOURCES_ZIP },
   manifest: {
-    name: 'Moodle Quiz Extractor',
-    description:
-      'Exporta cuestionarios de Moodle a Markdown, JSON e imágenes, y autollena respuestas sin enviar el intento.',
+    // Textos en public/_locales/. Chrome Web Store sólo admite la ficha en otro
+    // idioma si el paquete lo declara así; la interfaz sigue sólo en español.
+    default_locale: 'es',
+    name: '__MSG_extName__',
+    description: '__MSG_extDescription__',
     permissions: MANIFEST_PERMISSIONS,
     ...(smoke
       ? {
@@ -24,7 +41,7 @@ export default defineConfig({
           web_accessible_resources: [{ resources: ['popup.html'], matches: ['http://127.0.0.1/*'] }],
         }
       : {}),
-    action: { default_title: 'Moodle Quiz Extractor' },
+    action: { default_title: '__MSG_extName__' },
     browser_specific_settings: {
       gecko: {
         id: 'moodle-quiz-extractor@airvzxf.dev',
