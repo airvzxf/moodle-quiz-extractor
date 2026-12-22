@@ -3,7 +3,7 @@
 // propósito: un popup con depurador no se cierra al perder el foco, así que
 // Playwright, que se conecta a todo, cambiaría lo que se quiere probar.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { sleep } from './check.mjs';
@@ -25,9 +25,12 @@ export async function launchChromium({ args = [] } = {}) {
     '--password-store=basic', ...args, 'about:blank',
   ], { stdio: ['ignore', 'ignore', 'pipe'] });
   let stderr = '';
+  let port;
   let exited = false;
   chromium.stderr.on('data', (chunk) => {
     stderr = (stderr + chunk).slice(-4000);
+    // Con el puerto 0 Chromium elige uno libre y lo anuncia aquí.
+    port ??= stderr.match(/DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)\//)?.[1];
   });
   const exit = new Promise((resolve) => {
     chromium.on('exit', () => {
@@ -36,13 +39,12 @@ export async function launchChromium({ args = [] } = {}) {
     });
   });
 
-  // Con el puerto 0 Chromium elige uno libre y lo escribe en este archivo.
   let target;
   const deadline = Date.now() + 60_000;
   while (!target && !exited && Date.now() < deadline) {
     await sleep(250);
+    if (!port) continue;
     try {
-      const port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0];
       const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
       target = targets.find((t) => t.type === 'page' && t.url === 'about:blank');
     } catch {
@@ -112,7 +114,8 @@ export async function launchChromium({ args = [] } = {}) {
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
     return r.result.value;
   };
-  const go = async (url, timeout = 30_000) => {
+  // Recién arrancado, Moodle tarda unos 30 s en compilar los estilos del tema.
+  const go = async (url, timeout = 120_000) => {
     let timer;
     let onLoad;
     const loaded = new Promise((resolve, reject) => {
