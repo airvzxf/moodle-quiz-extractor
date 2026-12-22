@@ -1,11 +1,18 @@
-# moodle-quiz-extractor
+# Quiz Extractor
 
-Extensión para **Firefox y Chrome** que exporta un intento de cuestionario de Moodle a
+<img src="store/icon.svg" alt="" width="96" align="right">
+
+Extensión para **Firefox y Chrome** que exporta un intento de cuestionario de Moodle™ a
 **Markdown, JSON e imágenes** (en un ZIP) y que **autollena respuestas** a partir de una
 lista en texto plano. **Nunca envía el intento**: el envío final siempre lo haces tú.
 
 > **Local.** Todo ocurre en tu navegador con tu sesión de Moodle. La extensión no
-> manda tus cuestionarios ni tus respuestas a ningún servidor.
+> manda tus cuestionarios ni tus respuestas a ningún servidor
+> ([política de privacidad](PRIVACY.md)).
+
+Proyecto independiente: **no es oficial de Moodle** ni está afiliado, patrocinado o
+avalado por Moodle Pty Ltd. Moodle™ es una marca de Moodle Pty Ltd o de sus entidades
+asociadas.
 
 ## Qué hace
 
@@ -123,6 +130,32 @@ Cargar en Firefox: `about:debugging#/runtime/this-firefox` → *Cargar complemen
 temporal…* → `.output/firefox-mv3/manifest.json`.
 Cargar en Chrome: `chrome://extensions` → *Modo de desarrollador* → *Cargar
 descomprimida* → `.output/chrome-mv3`.
+
+### Build from the source ZIP
+
+For add-on reviewers. `pnpm zip:firefox` also creates
+`moodle-quiz-extractor-<version>-sources.zip`, which contains only what is needed to
+build. Tested on Linux with **Node.js 24**, which brings the only tool you need (`npx`).
+From the folder where you extracted it:
+
+```bash
+npx --yes pnpm@12.6.0 install --frozen-lockfile
+npx --yes pnpm@12.6.0 zip:firefox
+```
+
+The extension is in `.output/firefox-mv3/`, and packaged in
+`.output/moodle-quiz-extractor-<version>-firefox.zip`. Every file inside is identical to
+the submitted package; the ZIP itself may differ in size, because its compression depends
+on the Node.js version. The tests are not in the source ZIP; they are in the
+[repository](https://github.com/airvzxf/moodle-quiz-extractor).
+
+`pnpm check:sources` comprueba todo esto, también en CI: compila el ZIP de fuentes en una
+carpeta vacía y compara el resultado.
+
+### Publicar en las tiendas
+
+Los textos, las capturas y las respuestas de los formularios están en
+[`store/`](store/README.md).
 
 ### Laboratorio Moodle
 

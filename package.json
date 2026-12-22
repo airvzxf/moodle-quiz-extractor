@@ -13,6 +13,8 @@
     "build:chrome": "wxt build -b chrome",
     "zip:firefox": "wxt zip -b firefox --mv3",
     "zip:chrome": "wxt zip -b chrome",
+    "check:sources": "node tools/check-sources-zip.mjs",
+    "store:images": "node tools/store-images.mjs",
     "compile": "tsc --noEmit",
     "test": "vitest run",
     "smoke:chrome": "WXT_SMOKE=1 wxt build -b chrome && node tests/smoke/chrome.mjs",

@@ -55,6 +55,8 @@ jobs:
       - run: pnpm test
       - run: pnpm zip:firefox
       - run: pnpm zip:chrome
+      # AMO recompila la extensión a partir del ZIP de fuentes.
+      - run: pnpm check:sources
       # Los ZIP sirven para la lista de comprobación manual (M1–M8)
       # sin compilar en local. No son una release.
       - name: Subir los paquetes de la extensión

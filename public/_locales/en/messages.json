@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Quiz Extractor",
+    "description": "Extension name. Without \"Moodle\": its trademark policy does not allow it in the name of a program."
+  },
+  "extDescription": {
+    "message": "Export Moodle™ quizzes to Markdown, JSON and images; fill in your answers, never submit. Unofficial. Interface in Spanish.",
+    "description": "Manifest description. The Chrome Web Store allows at most 132 characters."
+  }
+}
