@@ -1,31 +1,31 @@
-## Resumen
+## Summary
 
-<!-- Qué cambia y por qué. Con «Closes #N» el issue se cierra al fusionar. -->
+<!-- What changes and why. With "Closes #N" the issue is closed on merge. -->
 
 Closes #
 
-## Tipo de cambio
+## Type of change
 
-- [ ] `feat`: función nueva
-- [ ] `fix`: corrección de un error
-- [ ] `refactor`: cambio interno sin cambio de comportamiento
-- [ ] `test`: sólo pruebas
-- [ ] `docs`: sólo documentación
-- [ ] `ci`: workflows o Dependabot
-- [ ] `deps`/`chore`: dependencias o mantenimiento
+- [ ] `feat`: new feature
+- [ ] `fix`: bug fix
+- [ ] `refactor`: internal change with no change in behavior
+- [ ] `test`: tests only
+- [ ] `docs`: documentation only
+- [ ] `ci`: workflows or Dependabot
+- [ ] `deps`/`chore`: dependencies or maintenance
 
-## Validación
+## Validation
 
-Los checks requeridos del ruleset `protect-main` son `actionlint`,
-`Compilar, probar y empaquetar`, `Humo (chrome)` y `Humo (firefox)`.
-En local:
+The required checks of the `protect-main` ruleset are `actionlint`,
+`Build, test and package`, `Smoke (chrome)` and `Smoke (firefox)`.
+Locally:
 
-- [ ] `pnpm compile` y `pnpm test` pasan
-- [ ] `pnpm smoke:chrome` y `pnpm smoke:firefox` pasan (si cambia la extensión)
-- [ ] Si toca la lectura de páginas de Moodle: probado contra el laboratorio o un Moodle real (indica la versión)
+- [ ] `pnpm compile` and `pnpm test` pass
+- [ ] `pnpm smoke:chrome` and `pnpm smoke:firefox` pass (if the extension changes)
+- [ ] If it touches how Moodle pages are read: tested against the lab or a real Moodle (say which version)
 
-## Seguridad y privacidad
+## Security and privacy
 
-- [ ] No incluye cookies, tokens ni datos personales (tampoco en fixtures)
-- [ ] La extensión sigue sin enviar el intento (ningún POST a Moodle)
-- [ ] Si agrega permisos al manifiesto, se explica por qué
+- [ ] It does not include cookies, tokens or personal data (not in fixtures either)
+- [ ] The extension still does not submit the attempt (no POST to Moodle)
+- [ ] If it adds permissions to the manifest, it explains why

@@ -1,30 +1,30 @@
-name: Mejora
-description: Propón algo nuevo o un cambio en lo que ya existe.
-title: "[mejora] "
+name: Feature
+description: Propose something new or a change to what already exists.
+title: "[feature] "
 labels: ["enhancement"]
 body:
   - type: textarea
     id: problem
     attributes:
-      label: Problema
-      description: ¿Qué no se puede hacer hoy o qué cuesta trabajo?
+      label: Problem
+      description: What cannot be done today, or what takes too much work?
     validations:
       required: true
   - type: textarea
     id: solution
     attributes:
-      label: Propuesta
-      description: ¿Qué cambio quieres ver, desde el punto de vista de quien usa la extensión?
+      label: Proposal
+      description: What change do you want to see, from the point of view of the person who uses the extension?
     validations:
       required: true
   - type: textarea
     id: alternatives
     attributes:
-      label: Alternativas consideradas
+      label: Alternatives considered
   - type: checkboxes
     id: checks
     attributes:
-      label: Confirmaciones
+      label: Confirmations
       options:
-        - label: Busqué en los issues abiertos y no está duplicado.
+        - label: I searched the open issues and this is not a duplicate.
           required: true

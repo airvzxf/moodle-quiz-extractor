@@ -6,17 +6,17 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    # Semanal (lunes, UTC) para detectar alertas nuevas aunque no haya cambios.
+    # Weekly (Monday, UTC), to detect new alerts even if nothing changed.
     - cron: "23 7 * * 1"
   workflow_dispatch:
 
-# Mínimo privilegio: security-events sólo para subir el SARIF a
-# Code scanning; el resto es de lectura.
+# Least privilege: security-events only to upload the SARIF to
+# Code scanning; the rest is read-only.
 permissions:
   contents: read
 
-# Acciones fijadas por SHA (con la versión en el comentario); Dependabot
-# las actualiza.
+# Actions pinned by SHA (with the version in the comment); Dependabot
+# updates them.
 jobs:
   analyze:
     name: CodeQL (javascript-typescript)
@@ -30,9 +30,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # JavaScript/TypeScript no necesita compilar (build-mode: none).
-      # Se omiten las páginas HTML de prueba: son capturas de Moodle, no código
-      # de la extensión.
+      # JavaScript/TypeScript does not need a build (build-mode: none).
+      # The HTML test pages are skipped: they are captures of Moodle, not code
+      # of the extension.
       - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: javascript-typescript

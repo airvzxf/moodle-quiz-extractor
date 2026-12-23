@@ -1,79 +1,79 @@
-name: Error
-description: Algo de la extensión no funciona como se espera.
-title: "[error] "
+name: Bug
+description: Something in the extension does not work as expected.
+title: "[bug] "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        No pegues cookies, tokens de sesión ni datos personales de alumnos.
-        Si adjuntas HTML de Moodle, quita nombres y correos.
+        Do not paste cookies, session tokens or personal data of students.
+        If you attach Moodle HTML, remove names and e-mail addresses.
   - type: input
     id: version
     attributes:
-      label: Versión de la extensión
-      description: Versión del manifiesto, o el commit si la compilaste tú.
+      label: Extension version
+      description: The version in the manifest, or the commit if you built it yourself.
       placeholder: "0.1.0 (commit abc1234)"
     validations:
       required: true
   - type: dropdown
     id: browser
     attributes:
-      label: Navegador
+      label: Browser
       options:
         - Firefox
         - Chrome
-        - Otro (indícalo en el entorno)
+        - Other (say which one in the environment)
     validations:
       required: true
   - type: input
     id: env
     attributes:
-      label: Entorno
-      description: Versión del navegador y de Moodle (si la sabes).
+      label: Environment
+      description: Version of the browser and of Moodle (if you know it).
       placeholder: "Firefox 159.0, Moodle 5.1"
     validations:
       required: true
   - type: dropdown
     id: area
     attributes:
-      label: Función
+      label: Feature
       options:
-        - Exportar (ZIP, quiz.md, quiz.json)
-        - Autollenado de respuestas
-        - Exportar la revisión (review.php)
+        - Export (ZIP, quiz.md, quiz.json)
+        - Autofill of answers
+        - Export the review (review.php)
         - Popup
-        - Otra
+        - Other
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Pasos para reproducirlo
+      label: Steps to reproduce it
       placeholder: |
-        1. Abrir un intento de cuestionario (attempt.php) con 2 páginas.
-        2. Abrir el popup y pulsar «Exportar».
+        1. Open a quiz attempt (attempt.php) with 2 pages.
+        2. Open the popup and click "Exportar".
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Qué esperabas
+      label: What you expected
     validations:
       required: true
   - type: textarea
     id: actual
     attributes:
-      label: Qué pasó
-      description: Incluye el mensaje del popup o de la consola, si lo hay.
+      label: What happened
+      description: Include the message of the popup or of the console, if there is one.
     validations:
       required: true
   - type: checkboxes
     id: checks
     attributes:
-      label: Confirmaciones
+      label: Confirmations
       options:
-        - label: Busqué en los issues abiertos y no está duplicado.
+        - label: I searched the open issues and this is not a duplicate.
           required: true
-        - label: No incluí cookies, tokens ni datos personales.
+        - label: I did not include cookies, tokens or personal data.
           required: true
