@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Lee la ventana del navegador por accesibilidad (AT-SPI), como un lector de pantalla.
+"""Reads the browser window through accessibility (AT-SPI), like a screen reader.
 
-Uso: atspi.py            imprime una lista JSON de los elementos visibles
-     atspi.py --pages    incluye también el contenido de las páginas web
+Usage: atspi.py            prints a JSON list of the visible elements
+       atspi.py --pages    also includes the content of the web pages
 
-Cada elemento trae rol, id, clase, contenedor con id más cercano, nombre, texto
-y posición en la pantalla. Así la prueba
-encuentra el icono de la extensión y lee su popup sin acceso privilegiado al
-navegador. El contenido de las páginas http(s) se omite por defecto: es grande
-y la prueba ya lo lee por el protocolo de depuración.
+Each element has its role, id, class, nearest container with an id, name, text
+and position on the screen. This is how the test
+finds the icon of the extension and reads its popup without privileged access to
+the browser. The content of http(s) pages is left out by default: it is big, and
+the test already reads it through the debugging protocol.
 """
 import json
 import sys
@@ -19,7 +19,7 @@ import gi
 gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi, GLib  # noqa: E402
 
-# PyGObject marca como obsoleta la única función que da la URL del documento.
+# PyGObject marks as deprecated the only function that gives the URL of the document.
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 WITH_PAGES = "--pages" in sys.argv[1:]
@@ -27,7 +27,7 @@ EXTENSION_PAGES = ("moz-extension://", "chrome-extension://")
 
 
 def own_text(node):
-    """Texto propio del elemento, sin los huecos (U+FFFC) de sus hijos."""
+    """The text of the element itself, without the gaps (U+FFFC) of its children."""
     try:
         if "Text" not in node.get_interfaces():
             return ""
@@ -39,7 +39,7 @@ def own_text(node):
 
 
 def doc_url(node):
-    """URL del documento: Gecko la llama DocURL y Chromium, URI."""
+    """URL of the document: Gecko calls it DocURL and Chromium, URI."""
     for name in ("DocURL", "URI"):
         try:
             url = Atspi.Document.get_document_attribute_value(node, name)
@@ -51,7 +51,7 @@ def doc_url(node):
 
 
 def attributes(node):
-    """Atributos del elemento: id del HTML y, en Chromium, clase de su interfaz."""
+    """Attributes of the element: HTML id and, in Chromium, class of its interface."""
     try:
         return node.get_attributes() or {}
     except GLib.Error:
@@ -62,8 +62,8 @@ def walk(node, url, within, out):
     try:
         states = node.get_state_set()
         showing = states.contains(Atspi.StateType.SHOWING)
-        # Lo que está oculto se omite, salvo en las páginas de la extensión:
-        # ahí interesa saber qué quedó fuera de la vista y hay que desplazarse.
+        # What is hidden is left out, except in the pages of the extension: there
+        # it matters to know what is out of view and needs scrolling.
         if not showing and not url.startswith(EXTENSION_PAGES):
             return
         role = node.get_role_name()
@@ -97,8 +97,8 @@ def walk(node, url, within, out):
             if child is not None:
                 walk(child, url, node_id or within, out)
     except GLib.Error:
-        # El elemento desapareció mientras se leía (por ejemplo, un menú que
-        # se cierra): se omite y la prueba vuelve a leer.
+        # The element disappeared while it was being read (for example, a menu
+        # that closes): it is left out and the test reads again.
         return
 
 

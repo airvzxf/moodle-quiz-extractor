@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Banco de preguntas del laboratorio Moodle (issue #12). Contenido inventado.
-  seed.php sustituye {{png:R,G,B,ANCHO,ALTO}} por un PNG generado con GD.
-  El <name> de cada pregunta es la clave que usa seed.php.
+  Question bank of the Moodle lab (issue #12). Made-up content.
+  seed.php replaces {{png:R,G,B,WIDTH,HEIGHT}} with a PNG generated with GD.
+  The <name> of each question is the key that seed.php uses.
 -->
 <quiz>
   <question type="multichoice">
@@ -104,7 +104,7 @@
     <answer fraction="0" format="html"><text>Monterrey</text></answer>
   </question>
 
-  <!-- Imágenes servidas por pluginfile.php: requieren la sesión. -->
+  <!-- Images served by pluginfile.php: they require the session. -->
   <question type="multichoice">
     <name><text>diagrama</text></name>
     <questiontext format="html">
@@ -140,7 +140,7 @@
     <answer fraction="0" format="html"><text>Ninguna de las anteriores</text></answer>
   </question>
 
-  <!-- Tipos que la extensión no autollena: se exportan con aviso. -->
+  <!-- Types that the extension does not autofill: they are exported with a warning. -->
   <question type="matching">
     <name><text>emparejamiento</text></name>
     <questiontext format="html"><text><![CDATA[<p>Relaciona cada animal con su clase.</p>]]></text></questiontext>

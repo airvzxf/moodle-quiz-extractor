@@ -1,7 +1,7 @@
-// Comprueba el ZIP de fuentes que se envía a AMO: que sólo traiga lo necesario
-// y que, compilado desde cero con las instrucciones del README, produzca
-// exactamente la misma extensión que el paquete de Firefox.
-// Uso: pnpm zip:firefox && pnpm check:sources
+// Checks the source ZIP that is sent to AMO: that it only has what is needed and
+// that, built from scratch with the instructions of the README, it produces
+// exactly the same extension as the Firefox package.
+// Usage: pnpm zip:firefox && pnpm check:sources
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,15 +10,15 @@ import { unzipSync } from 'fflate';
 
 const { name, version } = JSON.parse(readFileSync('package.json', 'utf8'));
 const zipPath = (dir, kind) => join(dir, '.output', `${name}-${version}-${kind}.zip`);
-// fflate incluye las carpetas como entradas que acaban en «/».
+// fflate includes the folders as entries that end in "/".
 const unzip = (path) =>
   Object.entries(unzipSync(new Uint8Array(readFileSync(path)))).filter(([entry]) => !entry.endsWith('/'));
 
 const ALLOWED = /^(src\/.+|public\/.+|LICENSE|PRIVACY\.md|README\.md|package\.json|pnpm-lock\.yaml|tsconfig\.json|wxt\.config\.ts)$/;
 const sources = unzip(zipPath('.', 'sources'));
 const extra = sources.map(([entry]) => entry).filter((entry) => !ALLOWED.test(entry) || /\.html?$/.test(entry) && !entry.startsWith('src/entrypoints/'));
-if (extra.length > 0) throw new Error(`El ZIP de fuentes trae archivos que no debe: ${extra.join(', ')}`);
-console.log(`ok - el ZIP de fuentes trae ${sources.length} archivos, todos permitidos`);
+if (extra.length > 0) throw new Error(`The source ZIP has files that it should not have: ${extra.join(', ')}`);
+console.log(`ok - the source ZIP has ${sources.length} files, all of them allowed`);
 
 const dir = mkdtempSync(join(tmpdir(), 'mqx-sources-'));
 try {
@@ -27,7 +27,7 @@ try {
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, bytes);
   }
-  // Las mismas órdenes que da el README a quien revisa en AMO.
+  // The same commands that the README gives to the AMO reviewer.
   for (const args of [['install', '--frozen-lockfile'], ['zip:firefox']]) {
     execFileSync('pnpm', args, { cwd: dir, stdio: ['ignore', 'ignore', 'inherit'] });
   }
@@ -38,8 +38,8 @@ try {
     const [a, b] = [expected.get(entry), rebuilt.get(entry)];
     return !a || !b || Buffer.compare(a, b) !== 0;
   });
-  if (different.length > 0) throw new Error(`La extensión recompilada no es idéntica: ${different.join(', ')}`);
-  console.log(`ok - recompilada desde el ZIP de fuentes, la extensión es idéntica (${names.length} archivos)`);
+  if (different.length > 0) throw new Error(`The rebuilt extension is not identical: ${different.join(', ')}`);
+  console.log(`ok - rebuilt from the source ZIP, the extension is identical (${names.length} files)`);
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }

@@ -48,7 +48,7 @@ async function icons() {
 async function screenshots() {
   // The browser toolbar is cropped: the screenshot works for both stores.
   const TOP = 104;
-  const shots = { '1-export': '07-imagenes', '3-check': '03-m4-revisar', '4-apply': '04-m5-aplicar' };
+  const shots = { '1-export': '07-images', '3-check': '03-m4-check', '4-apply': '04-m5-apply' };
   for (const [name, source] of Object.entries(shots)) {
     const image = dataUrl(readFileSync(join(BOX, `${source}.png`)), 'image/png');
     await render(join(IMAGES, `screenshot-${name}.png`), 1280, 800,
@@ -56,7 +56,7 @@ async function screenshots() {
   }
 
   // What is inside the exported ZIP: its files and quiz.md already rendered.
-  const files = Object.entries(unzipSync(new Uint8Array(readFileSync(join(BOX, 'imagenes.zip'))))).filter(([n]) => !n.endsWith('/'));
+  const files = Object.entries(unzipSync(new Uint8Array(readFileSync(join(BOX, 'images.zip'))))).filter(([n]) => !n.endsWith('/'));
   const markdown = files.find(([n]) => n.endsWith('quiz.md'));
   const folder = markdown[0].slice(0, -'quiz.md'.length);
   let html = micromark(strFromU8(markdown[1]), { extensions: [gfm()], htmlExtensions: [gfmHtml()], allowDangerousHtml: true });

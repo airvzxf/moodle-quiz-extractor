@@ -1,8 +1,8 @@
-// Prueba en Chromium con la extensión real contra el laboratorio Moodle 5.3
-// (issue #12): varias páginas, imágenes con sesión, opción múltiple,
-// navegación secuencial y tipos no soportados. No corre en CI: necesita
+// Test in Chromium with the real extension against the Moodle 5.3 lab
+// (issue #12): several pages, images with a session, multiple choice,
+// sequential navigation and unsupported types. It does not run in CI: it needs
 // `tools/moodle-lab/lab.sh up`.
-// Uso: pnpm smoke:lab   (variables opcionales MQX_LAB_DIR, CHROMIUM_PATH)
+// Usage: pnpm smoke:lab   (optional variables MQX_LAB_DIR, CHROMIUM_PATH)
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -22,13 +22,13 @@ const attemptUrl = (key, page = 0) => {
 const EXTENSION_DIR = realpathSync(join(process.cwd(), '.output-smoke', 'chrome-mv3'));
 const CANDIDATES = [process.env.CHROMIUM_PATH, '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome-stable'];
 const executablePath = CANDIDATES.find((p) => p && existsSync(p));
-if (!executablePath) throw new Error('No se encontró Chromium; define CHROMIUM_PATH.');
+if (!executablePath) throw new Error('Chromium was not found; set CHROMIUM_PATH.');
 const extensionId = [...createHash('sha256').update(EXTENSION_DIR).digest('hex').slice(0, 32)]
   .map((c) => String.fromCharCode(97 + Number.parseInt(c, 16)))
   .join('');
 
 function check(condition, message) {
-  if (!condition) throw new Error(`FALLO: ${message}`);
+  if (!condition) throw new Error(`FAIL: ${message}`);
   console.log(`ok - ${message}`);
 }
 
@@ -43,7 +43,7 @@ const context = await chromium.launchPersistentContext(profile, {
 });
 context.setDefaultTimeout(60_000);
 
-// Cualquier envío del intento pasa por estas páginas de Moodle.
+// Any submission of the attempt goes through these Moodle pages.
 const forbidden = [];
 context.on('request', (r) => {
   if (/\/mod\/quiz\/(processattempt|summary)\.php/.test(r.url())) forbidden.push(`${r.method()} ${r.url()}`);
@@ -54,13 +54,13 @@ const popup = await context.newPage();
 
 async function openPopup(script = 'attempt.php') {
   await popup.goto(`chrome-extension://${extensionId}/popup.html?target=${encodeURIComponent(`http://127.0.0.1/mod/quiz/${script}*`)}`);
-  // Mientras lee la pestaña, el popup muestra «Leyendo la pestaña…».
+  // While it reads the tab, the popup shows "Leyendo la pestaña…".
   await popup.waitForFunction(() => !/^(Leyendo|\s*$)/.test(document.getElementById('status')?.textContent ?? ''));
   return popup.textContent('#status');
 }
 
 async function exportZip() {
-  // Playwright guarda las descargas con un nombre aleatorio: se usa el evento.
+  // Playwright saves the downloads under a random name: the event is used.
   const download = context.waitForEvent('download', { timeout: 30_000 }).catch(() => null);
   await popup.click('#export-btn');
   await popup.waitForFunction(() => /Listo|No se pudo/.test(document.getElementById('export-result')?.textContent ?? ''));
@@ -76,78 +76,78 @@ async function exportZip() {
 try {
   await loginAsStudent(page, origin);
 
-  // Varias páginas, navegación libre.
+  // Several pages, free navigation.
   await page.goto(attemptUrl('libre'), { waitUntil: 'domcontentloaded' });
   const freeStatus = await openPopup();
-  check(freeStatus.includes('Página 1 de 3'), `libre: el popup reconoce 3 páginas (${freeStatus})`);
+  check(freeStatus.includes('Página 1 de 3'), `free: the popup recognizes 3 pages (${freeStatus})`);
   let out = await exportZip();
-  check(out.result.startsWith('Listo: 6 preguntas'), `libre: exporta las 6 preguntas de las 3 páginas (${out.result})`);
-  check(JSON.stringify(out.json?.pages) === '[0,1,2]', 'libre: quiz.json incluye las páginas 0, 1 y 2');
-  check((out.md.match(/^### \d+\. /gm) ?? []).length === 6, 'libre: quiz.md tiene 6 preguntas');
+  check(out.result.startsWith('Listo: 6 preguntas'), `free: exports the 6 questions of the 3 pages (${out.result})`);
+  check(JSON.stringify(out.json?.pages) === '[0,1,2]', 'free: quiz.json includes pages 0, 1 and 2');
+  check((out.md.match(/^### \d+\. /gm) ?? []).length === 6, 'free: quiz.md has 6 questions');
   const diagramUrl = out.json.questions.find((q) => q.images.length > 0)?.images[0]?.url;
   const served = Buffer.from(await (await context.request.get(diagramUrl)).body());
   const zipped = Object.entries(out.files).find(([n]) => /\/quiz\/[^/]+\.png$/.test(n))?.[1];
   check(zipped && served.subarray(0, 4).toString('hex') === '89504e47' && Buffer.from(zipped).equals(served),
-    'libre: la imagen de la página 2 se descargó con la sesión (bytes idénticos a Moodle)');
-  check(out.warnings.length === 0, `libre: sin avisos (${out.warnings.join(' | ')})`);
+    'free: the image of page 2 was downloaded with the session (bytes identical to Moodle)');
+  check(out.warnings.length === 0, `free: no warnings (${out.warnings.join(' | ')})`);
 
-  // Autollenado: opción única y múltiple en la página actual; la 5 está en otra.
+  // Autofill: single and multiple choice on the current page; question 5 is on another one.
   await popup.fill('#answers', '1. a\n2. a, c\n5. a, c');
   await popup.click('#apply-btn');
   await popup.waitForFunction(() => (document.getElementById('fill-result')?.textContent ?? '') !== '');
-  check((await popup.textContent('#fill-result')) === 'Aplicadas en esta página: 1, 2.', 'libre: autollenado aplica 1 y 2');
-  check((await popup.textContent('#fill-messages')).includes('Pregunta 5: está en la página 3.'), 'libre: avisa que la 5 está en la página 3');
+  check((await popup.textContent('#fill-result')) === 'Aplicadas en esta página: 1, 2.', 'free: autofill applies 1 and 2');
+  check((await popup.textContent('#fill-messages')).includes('Pregunta 5: está en la página 3.'), 'free: warns that question 5 is on page 3');
   const checked = await page.$$eval('#responseform input:checked[type="radio"], #responseform input:checked[type="checkbox"]',
     (inputs) => inputs.filter((i) => !i.name.endsWith(':flagged')).map((i) => i.closest('.que').querySelector('.qno').textContent + ':' + i.closest('[class^="r"]').querySelector('.answernumber').textContent.trim()));
-  check(JSON.stringify(checked) === JSON.stringify(['1:a.', '2:a.', '2:c.']), `libre: quedaron marcadas 1a, 2a y 2c (${checked.join(', ')})`);
+  check(JSON.stringify(checked) === JSON.stringify(['1:a.', '2:a.', '2:c.']), `free: 1a, 2a and 2c are checked (${checked.join(', ')})`);
 
-  // Verdadero/falso (#18): la 3 se contesta con «Falso»; la 4 sugiere sus opciones.
+  // True/false (#18): question 3 is answered with "Falso"; question 4 suggests its choices.
   await page.goto(attemptUrl('libre', 1), { waitUntil: 'domcontentloaded' });
   await openPopup();
   await popup.fill('#answers', '3. Falso\n4. z');
   await popup.click('#apply-btn');
   await popup.waitForFunction(() => (document.getElementById('fill-result')?.textContent ?? '') !== '');
-  check((await popup.textContent('#fill-result')) === 'Aplicadas en esta página: 3.', 'verdadero/falso: «3. Falso» se aplica');
+  check((await popup.textContent('#fill-result')) === 'Aplicadas en esta página: 3.', 'true/false: "3. Falso" is applied');
   check((await popup.textContent('#fill-messages')).includes('Pregunta 4: la opción «z» no existe. Opciones: a. Topología de estrella · b. Topología de anillo · c. Topología de bus.'),
-    'verdadero/falso: la opción inexistente sugiere las opciones de la 4');
+    'true/false: the choice that does not exist suggests the choices of question 4');
   const truth = await page.$$eval('input[id$="_answertrue"], input[id$="_answerfalse"]', (inputs) => inputs.filter((i) => i.checked).map((i) => i.id.replace(/^q\d+:/, '')));
-  check(JSON.stringify(truth) === JSON.stringify(['3_answerfalse']), `verdadero/falso: quedó marcado «Falso» en la 3 (${truth.join(', ')})`);
+  check(JSON.stringify(truth) === JSON.stringify(['3_answerfalse']), `true/false: "Falso" is checked in question 3 (${truth.join(', ')})`);
 
-  // Navegación secuencial: sólo la página actual, pero sabe cuántas hay.
+  // Sequential navigation: only the current page, but it knows how many there are.
   await page.goto(attemptUrl('secuencial'), { waitUntil: 'domcontentloaded' });
   const seqStatus = await openPopup();
-  check(seqStatus.includes('Página 1 de 2') && seqStatus.includes('secuencial'), `secuencial: el popup lo indica (${seqStatus})`);
+  check(seqStatus.includes('Página 1 de 2') && seqStatus.includes('secuencial'), `sequential: the popup says so (${seqStatus})`);
   out = await exportZip();
-  check(out.result.startsWith('Listo: 2 preguntas'), `secuencial: exporta sólo la página actual (${out.result})`);
+  check(out.result.startsWith('Listo: 2 preguntas'), `sequential: exports only the current page (${out.result})`);
 
-  // Imágenes en enunciado y opciones.
+  // Images in the question text and in the choices.
   await page.goto(attemptUrl('imagenes'), { waitUntil: 'domcontentloaded' });
   await openPopup();
   out = await exportZip();
   const pngs = Object.keys(out.files).filter((n) => n.endsWith('.png'));
-  check(pngs.length === 3, `imágenes: el ZIP trae las 3 imágenes (${pngs.join(', ')})`);
-  check(out.warnings.length === 0, `imágenes: sin avisos (${out.warnings.join(' | ')})`);
+  check(pngs.length === 3, `images: the ZIP has the 3 images (${pngs.join(', ')})`);
+  check(out.warnings.length === 0, `images: no warnings (${out.warnings.join(' | ')})`);
 
-  // Tipos no soportados: se exportan con aviso, uno por pregunta.
+  // Unsupported types: they are exported with a warning, one per question.
   await page.goto(attemptUrl('no-soportadas'), { waitUntil: 'domcontentloaded' });
   await openPopup();
   out = await exportZip();
-  check(out.result.startsWith('Listo: 7 preguntas'), `no soportadas: exporta las 7 (${out.result})`);
-  check(out.warnings.length === 6, `no soportadas: 6 avisos (${out.warnings.length})`);
+  check(out.result.startsWith('Listo: 7 preguntas'), `unsupported: exports all 7 (${out.result})`);
+  check(out.warnings.length === 6, `unsupported: 6 warnings (${out.warnings.length})`);
 
-  // Revisión de un intento terminado: sólo exportar, sin autollenado.
+  // Review of a finished attempt: export only, without autofill.
   const rev = seed.quizzes.revision;
   await page.goto(`${origin}/mod/quiz/review.php?attempt=${rev.attempt}&cmid=${rev.cmid}`, { waitUntil: 'domcontentloaded' });
   const revStatus = await openPopup('review.php');
-  check(revStatus === 'Revisión: Revisión completa · 6 preguntas', `revisión: el popup la reconoce (${revStatus})`);
-  check(await popup.isHidden('#fill'), 'revisión: no ofrece autollenado');
+  check(revStatus === 'Revisión: Revisión completa · 6 preguntas', `review: the popup recognizes it (${revStatus})`);
+  check(await popup.isHidden('#fill'), 'review: it does not offer autofill');
   out = await exportZip();
-  check(out.result.startsWith('Listo: 6 preguntas en mqx-lab-unidad-2-revision-completa-revision.zip'), `revisión: exporta las 6 (${out.result})`);
-  check(out.json?.kind === 'review' && out.json.summary.length === 6, 'revisión: quiz.json trae el tipo y el resumen');
+  check(out.result.startsWith('Listo: 6 preguntas en mqx-lab-unidad-2-revision-completa-revision.zip'), `review: exports all 6 (${out.result})`);
+  check(out.json?.kind === 'review' && out.json.summary.length === 6, 'review: quiz.json has the kind and the summary');
   check(out.md.includes('**Resultado:** ✅ 2 correctas · ◐ 1 parcialmente correcta · ❌ 2 incorrectas · ➖ 1 sin contestar'),
-    'revisión: quiz.md trae el recuento del resultado');
+    'review: quiz.md has the count of the result');
 
-  check(forbidden.length === 0, `nunca se envió el intento (${forbidden.join(', ')})`);
+  check(forbidden.length === 0, `the attempt was never submitted (${forbidden.join(', ')})`);
   console.log('SMOKE LAB CHROME OK');
 } finally {
   await context.close();
