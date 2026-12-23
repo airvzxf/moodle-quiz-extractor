@@ -36,6 +36,7 @@ describe('own texts outside the catalogs', () => {
     expect(seen("if (line.startsWith('//')) return 'línea';")).toBe(true);
     expect(seen('const text = 1; // «Página»')).toBe(false);
     expect(seen('/** «Página»\n * línea */\n<!-- página -->')).toBe(false);
+    expect(seen('/<!-- 1 -->/ página')).toBe(true); // the two sides do not join into a "//"
   });
 
   it('quiz.md does not have a word of ours that is the same in both languages', () => {

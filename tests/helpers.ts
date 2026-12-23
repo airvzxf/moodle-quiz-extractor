@@ -64,9 +64,10 @@ export const SOURCES = readdirSync(join(process.cwd(), 'src'), { recursive: true
  * The code without its comments. It does not read the language: a comment with two
  * slashes counts only at the start of the line or after a space, so the slashes of
  * an address or of a text ('//') stay. A text with " //" inside would be cut.
+ * A block comment leaves a space, so that its two sides never join into a new comment.
  */
 export function withoutComments(code: string): string {
   return code
-    .replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, '')
+    .replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, ' ')
     .replace(/(^|\s)\/\/.*$/gm, '$1');
 }
