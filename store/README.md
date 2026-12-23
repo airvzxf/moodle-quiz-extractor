@@ -18,7 +18,7 @@ imita su logo y las dos fichas aclaran que la extensión no es oficial.
 ## Datos comunes
 
 - **Idioma por defecto:** en AMO, inglés, con español añadido (es-ES, es-MX, es-AR y es-CL).
-  En Chrome Web Store lo decide el paquete (`default_locale`): hoy, español.
+  En Chrome Web Store lo decide el paquete (`default_locale`): también inglés.
 - **Página del proyecto:** <https://github.com/airvzxf/quiztractor>
 - **Ayuda:** <https://github.com/airvzxf/quiztractor/issues>
 - **Licencia:** GNU AGPL v3, sólo esa versión (`AGPL-3.0-only`, está en la lista de AMO).

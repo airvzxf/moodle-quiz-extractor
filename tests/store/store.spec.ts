@@ -48,7 +48,7 @@ describe('requisitos de tienda', () => {
 
   it('el manifiesto toma sus textos de _locales y los idiomas tienen las mismas claves', () => {
     const manifest = config.manifest as Record<string, unknown>;
-    expect(manifest).toMatchObject({ default_locale: 'es', name: '__MSG_extName__', description: '__MSG_extDescription__' });
+    expect(manifest).toMatchObject({ default_locale: 'en', name: '__MSG_extName__', description: '__MSG_extDescription__' });
     expect(Object.keys(messages.en)).toEqual(Object.keys(messages.es));
   });
 

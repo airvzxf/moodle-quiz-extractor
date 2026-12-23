@@ -27,9 +27,10 @@ export default defineConfig({
   // compilar. Así nunca entra HTML de Moodle (resources/, tests/fixtures/).
   zip: { includeSources: SOURCES_ZIP },
   manifest: {
-    // Textos en public/_locales/. Chrome Web Store sólo admite la ficha en otro
-    // idioma si el paquete lo declara así; la interfaz sigue sólo en español.
-    default_locale: 'es',
+    // Textos en public/_locales/. Chrome Web Store toma de aquí el idioma
+    // principal de la ficha, inglés, y sólo admite otro si el paquete lo declara
+    // así; la interfaz sigue sólo en español.
+    default_locale: 'en',
     name: '__MSG_extName__',
     description: '__MSG_extDescription__',
     permissions: MANIFEST_PERMISSIONS,
