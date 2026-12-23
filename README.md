@@ -187,8 +187,8 @@ gh attestation verify quiztractor-0.2.0-firefox.zip --repo airvzxf/quiztractor
 ```
 
 La v0.1.0 salió con el nombre anterior, Quiz Extractor (`moodle-quiz-extractor`), y con otro
-identificador en Firefox: no se actualiza sola, así que quítala antes de instalar una versión
-nueva. Su *attestation* sólo se comprueba con la ruta antigua del repositorio:
+identificador en Firefox: una versión nueva no la sustituye, así que hay que quitarla antes.
+Su *attestation* sólo se comprueba con la ruta antigua del repositorio:
 
 ```bash
 gh attestation verify moodle-quiz-extractor-0.1.0-firefox.zip --repo airvzxf/moodle-quiz-extractor

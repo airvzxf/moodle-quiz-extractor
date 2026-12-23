@@ -17,9 +17,10 @@ Los cambios que nota quien usa la extensión, por versión. El formato sigue
 
 ### Cómo pasar desde la 0.1.0
 
-- **Firefox:** la extensión tiene otro identificador, así que la 0.1.0 no se actualiza sola.
-  Quita la antigua e instala la nueva; si no, quedarán las dos.
-- **Chrome**, cargada como descomprimida: igual, quita la antigua y carga la nueva.
+- **Firefox:** la extensión tiene otro identificador, así que no sustituye a la 0.1.0. Si
+  cargaste la antigua como complemento temporal, desaparece al reiniciar Firefox; si la
+  instalaste de otra forma, quítala en `about:addons` o quedarán las dos.
+- **Chrome:** quita la antigua en `chrome://extensions` y carga la nueva.
 - No hay ajustes que pasar de una a otra.
 
 ## [0.1.0] - 2026-12-21
