@@ -53,7 +53,7 @@ Extensión independiente y no oficial. No está afiliada, patrocinada ni avalada
 
 ## Screenshot captions
 
-1. `screenshot-1-export.png`: Un clic y el cuestionario queda en un ZIP, con sus imágenes.
-2. `screenshot-2-zip.png`: Lo que hay dentro: Markdown legible, JSON e imágenes.
-3. `screenshot-3-check.png`: «Revisar» dice qué se aplicará antes de tocar la página.
-4. `screenshot-4-apply.png`: «Aplicar en esta página» marca tus respuestas; el intento lo envías tú.
+1. `images/es/screenshot-1-export.png`: Un clic y el cuestionario queda en un ZIP, con sus imágenes.
+2. `images/es/screenshot-2-zip.png`: Lo que hay dentro: Markdown legible, JSON e imágenes.
+3. `images/es/screenshot-3-check.png`: «Revisar» dice qué se aplicará antes de tocar la página.
+4. `images/es/screenshot-4-apply.png`: «Aplicar en esta página» marca tus respuestas; el intento lo envías tú.

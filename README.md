@@ -297,25 +297,37 @@ tools/moodle-lab/lab.sh destroy   # deletes everything
 ```
 
 Users: `estudiante1` / `Estudiante-lab-1` and `admin` / `Admin-lab-1` (local only; the pod listens
-only on `127.0.0.1`). The questions are in `tools/moodle-lab/questions.xml` (Moodle XML);
-`seed.php` creates the course, the quizzes and the attempts. The versions of Moodle and of the
-images are pinned in `lab.sh`. The data lives in `~/.cache/mqx-moodle-lab` (change it with
-`MQX_LAB_DIR`). If port 8765 is in use, choose another one:
-`MQX_LAB_PORT=8775 tools/moodle-lab/lab.sh up`.
+only on `127.0.0.1`). The questions are in `tools/moodle-lab/questions.xml` (Moodle XML), with
+both languages side by side; `seed.php` creates the course, the quizzes and the attempts. The
+versions of Moodle and of the images are pinned in `lab.sh`. The data lives in
+`~/.cache/mqx-moodle-lab` (change it with `MQX_LAB_DIR`). If port 8765 is in use, choose another
+one: `MQX_LAB_PORT=8775 tools/moodle-lab/lab.sh up`.
+
+The lab is in one language at a time, with the interface and all the content in it: Spanish, or
+English with `MQX_LAB_LANG=en`. Every command that seeds it reads the variable (`lab.sh up`,
+`lab.sh seed`, `pnpm smoke:lab:firefox` and `pnpm smoke:lab:chrome`): without it, the lab goes back
+to Spanish.
+
+- **Lab in either language:** `pnpm smoke:lab:firefox` and `pnpm smoke:lab:chrome`, with the extension
+  in the same language as Moodle.
+- **Lab in Spanish:** `pnpm smoke:lab`, with the extension in English over a Moodle in Spanish, and
+  `pnpm lab:capture`. If the lab is in English, they stop and say how to change it.
 
 ### Real clicks on a virtual screen
 
 `pnpm smoke:lab:firefox` and `pnpm smoke:lab:chrome` go through the checklist M1–M8 (issue #4)
-unattended, and then change the language. They use the **normal** extension, the same one that is
-packaged: they open the popup with a real click on its icon, so they also test the `activeTab`
-permission. The other smoke tests open the popup as a tab and do not cover it.
+unattended, in the language of the lab, and then change the extension to the other one. They use
+the **normal** extension, the same one that is packaged: they open the popup with a real click on
+its icon, so they also test the `activeTab` permission. The other smoke tests open the popup as a
+tab and do not cover it.
 
 Everything happens in a `podman` container (`tools/browser-box/`) with its own screen, mouse and
 keyboard: it does not touch your desktop or your browser. The popup is read through accessibility,
 as a screen reader would do. At the end the captures are in `.output-smoke/firefox-box/` or
-`.output-smoke/chrome-box/`; if something fails, `failure.png` and `failure.json` show what was on
-the screen. Each test takes about a minute and a half; the first time it also builds the image (a
-few minutes and more than 1 GB per browser).
+`.output-smoke/chrome-box/`, in the folder of the language (`en/` or `es/`): a run in one language
+does not delete those of the other. If something fails, `failure.png` and `failure.json` show what
+was on the screen. Each test takes about a minute and a half; the first time it also builds the
+image (a few minutes and more than 1 GB per browser).
 
 The Chromium browser is *Chrome for Testing*, because normal Chrome no longer allows loading an
 extension from the command line. It keeps its own isolation (*sandbox*) inside the container: the
