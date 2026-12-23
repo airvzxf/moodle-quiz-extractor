@@ -1,5 +1,5 @@
-// Textos para la persona. Única fuente de los mensajes que muestran el popup y
-// el Markdown detallado. Las páginas se guardan desde 0 y se muestran desde 1.
+// Texts for the person. The only source of the messages that the popup and the
+// detailed Markdown show. Pages are stored from 0 and shown from 1.
 import type { DownloadResult, ExportWarning } from '@/domain/types';
 import type { ApplyFailure, ChoiceHint, FillIssue, LineError } from '@/autofill/types';
 
@@ -55,10 +55,10 @@ export function describeIssue(i: FillIssue): string {
   }
 }
 
-/** Texto más largo que se muestra de cada opción en las sugerencias. */
+/** Longest text shown for each choice in the suggestions. */
 const OPTION_TEXT_MAX = 40;
 
-/** «a. Verdadero · b. Falso»; los textos largos se cortan con «…». */
+/** "a. Verdadero · b. Falso"; long texts are cut with "…". */
 function describeOptions(options: ChoiceHint[]): string {
   return options
     .map((o) => {
@@ -72,7 +72,7 @@ function withOptions(options: ChoiceHint[] | undefined): string {
   return options && options.length > 0 ? ` Opciones: ${endSentence(describeOptions(options))}` : '';
 }
 
-/** Añade el punto final si el texto no termina ya en «.», «?», «!» o «…». */
+/** Adds the final period if the text does not already end in ".", "?", "!" or "…". */
 function endSentence(text: string): string {
   return /[.?!…]$/.test(text) ? text : `${text}.`;
 }

@@ -9,27 +9,27 @@ import { parseAttemptPage } from '@/moodle/parse-page';
 import { readStatus } from '@/moodle/status';
 import { toBase64 } from '@/shared/base64';
 
-/** Todo lo que el manejador necesita del navegador. */
+/** Everything the handler needs from the browser. */
 export interface ContentEnv {
   doc: Document;
-  /** URL actual de la pestaña. */
+  /** Current URL of the tab. */
   url: string;
   loadPage: LoadPage;
   fetchImage: FetchImage;
 }
 
 /**
- * Atiende una petición del popup. Cada petición vuelve a leer el DOM: no hay
- * estado entre llamadas.
+ * Handles a request from the popup. Each request reads the DOM again: there is
+ * no state between calls.
  * - 'mqx:status'  → readStatus(doc, url)
- * - 'mqx:export'  → si el estado no es 'attempt' ni 'review': {ok:false, error: 'login'|'not-attempt'};
- *                   si no, collectQuiz + exportQuiz → {ok:true, fileName, zipBase64,
- *                   questions: nº de preguntas, warnings: los del documento exportado};
- *                   si algo lanza: {ok:false, error:'failed'}.
- * - 'mqx:preview' → sólo en 'attempt' (en la revisión: error 'not-attempt').
- *                   parseAnswerList + buildFillPlan; los errores de formato llevan las
- *                   opciones de su pregunta (hintLineErrors); report = null. No toca la página.
- * - 'mqx:apply'   → igual que preview y además report = applyFillPlan(doc, plan).
+ * - 'mqx:export'  → if the status is neither 'attempt' nor 'review': {ok:false, error: 'login'|'not-attempt'};
+ *                   otherwise, collectQuiz + exportQuiz → {ok:true, fileName, zipBase64,
+ *                   questions: number of questions, warnings: those of the exported document};
+ *                   if something throws: {ok:false, error:'failed'}.
+ * - 'mqx:preview' → only in 'attempt' (in the review: error 'not-attempt').
+ *                   parseAnswerList + buildFillPlan; format errors carry the choices of
+ *                   their question (hintLineErrors); report = null. It does not touch the page.
+ * - 'mqx:apply'   → same as preview, plus report = applyFillPlan(doc, plan).
  */
 export async function handleRequest(req: MqxRequest, env: ContentEnv): Promise<MqxReply> {
   const status = readStatus(env.doc, env.url);

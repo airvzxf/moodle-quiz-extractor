@@ -1,5 +1,5 @@
-// Pantalla, ratón y teclado del contenedor tools/browser-box: capturas con
-// ImageMagick, clics y teclas con xdotool, y lectura por accesibilidad (AT-SPI).
+// Screen, mouse and keyboard of the container tools/browser-box: captures with
+// ImageMagick, clicks and keys with xdotool, and reading through accessibility (AT-SPI).
 import { execFile } from 'node:child_process';
 import { readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -7,12 +7,12 @@ import { promisify } from 'node:util';
 import { sleep } from './check.mjs';
 
 export const OUT = process.env.MQX_OUT;
-if (!OUT) throw new Error('Se ejecuta con tools/browser-box/run.sh (pnpm smoke:lab:firefox o smoke:lab:chrome).');
+if (!OUT) throw new Error('Run it with tools/browser-box/run.sh (pnpm smoke:lab:firefox or smoke:lab:chrome).');
 
-// Siempre asíncrono: si Node se detuviera a esperar, dejaría de vaciar el
-// stderr del navegador y los dos se quedarían bloqueados.
+// Always asynchronous: if Node stopped to wait, it would no longer drain the
+// stderr of the browser, and both would be blocked.
 const execFileAsync = promisify(execFile);
-// Con límite de tiempo: un navegador bloqueado no contesta por accesibilidad.
+// With a time limit: a blocked browser does not answer through accessibility.
 const run = async (command, args) => (await execFileAsync(command, args, { maxBuffer: 64 * 1024 * 1024, timeout: 30_000 })).stdout;
 
 export const screen = async (...args) => JSON.parse(await run('atspi.py', args));
@@ -22,12 +22,12 @@ const screenshot = (file) => run('import', ['-window', 'root', join(OUT, file)])
 let shots = 0;
 export const capture = (name) => screenshot(`${String(++shots).padStart(2, '0')}-${name}.png`);
 export function clearCaptures() {
-  for (const old of readdirSync(OUT).filter((f) => /^(\d\d-.*\.png|fallo\.(png|json))$/.test(f))) rmSync(join(OUT, old));
+  for (const old of readdirSync(OUT).filter((f) => /^(\d\d-.*\.png|failure\.(png|json))$/.test(f))) rmSync(join(OUT, old));
 }
-// Lo que se veía y lo que leía la accesibilidad en el momento del fallo.
+// What was visible and what accessibility read at the moment of the failure.
 export async function captureFailure() {
-  await screenshot('fallo.png');
-  writeFileSync(join(OUT, 'fallo.json'), JSON.stringify(await screen(), null, 1));
+  await screenshot('failure.png');
+  writeFileSync(join(OUT, 'failure.json'), JSON.stringify(await screen(), null, 1));
 }
 
 export async function clickAt(x, y) {
@@ -39,7 +39,8 @@ export const clickOn = (el) => clickAt(el.x + el.width / 2, el.y + el.height / 2
 export const wheel = (x, y, direction) =>
   run('xdotool', ['mousemove', String(x), String(y), 'click', direction === 'down' ? '5' : '4']);
 export const press = (...keys) => run('xdotool', ['key', '--clearmodifiers', ...keys]);
-// xdotool pierde los saltos de línea al escribir seguido: van como Intro.
+// xdotool loses the line breaks when it types without pause, so they are sent as
+// the Return key.
 export async function type(text) {
   for (const [i, line] of text.split('\n').entries()) {
     if (i > 0) await press('Return');

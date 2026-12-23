@@ -15,20 +15,20 @@ const checked = (doc: Document, id: string) => (doc.getElementById(id) as HTMLIn
 afterEach(() => vi.restoreAllMocks());
 
 describe('applyFillPlan', () => {
-  it('marca el radio pedido y confirma', () => {
+  it('checks the requested radio and confirms', () => {
     const { doc, plan } = setup('dsop-02', '2. c');
     expect(applyFillPlan(doc, plan)).toEqual({ applied: [2], failed: [] });
     expect(checked(doc, 'q13963:2_answer2')).toBe(true);
     expect(checked(doc, 'q13963:2_answer-1')).toBe(false);
   });
 
-  it('deja las casillas exactamente como dice la lista, aunque ya hubiera otras marcadas', () => {
+  it('leaves the checkboxes exactly as the list says, even if others were already checked', () => {
     const { doc, plan } = setup('edge-cases', '4. b');
     expect(applyFillPlan(doc, plan)).toEqual({ applied: [4], failed: [] });
     expect(['q500:5_choice0', 'q500:5_choice1', 'q500:5_choice2'].map((id) => checked(doc, id))).toEqual([false, true, false]);
   });
 
-  it('dispara los eventos change como lo haría un clic de la persona', () => {
+  it('fires the change events as a click of the person would', () => {
     const { doc, plan } = setup('dsop-02', '2. c\n1. a,b');
     const changes: string[] = [];
     doc.addEventListener('change', (e) => changes.push((e.target as HTMLInputElement).id));
@@ -36,7 +36,7 @@ describe('applyFillPlan', () => {
     expect(changes).toEqual(['q13963:10_choice0', 'q13963:10_choice1', 'q13963:2_answer2']);
   });
 
-  it('volver a aplicar la misma lista no cambia nada ni dispara eventos', () => {
+  it('applying the same list again changes nothing and fires no events', () => {
     const { doc, plan } = setup('dsop-02', '2. c\n1. a,b');
     applyFillPlan(doc, plan);
     const changes: string[] = [];
@@ -45,20 +45,20 @@ describe('applyFillPlan', () => {
     expect(changes).toEqual([]);
   });
 
-  it('si falta un control no toca esa pregunta y lo informa', () => {
+  it('if a control is missing it does not touch that question and reports it', () => {
     const { doc, plan } = setup('edge-cases', '4. a,b');
     doc.getElementById('q500:5_choice1')!.remove();
     expect(applyFillPlan(doc, plan)).toEqual({ applied: [], failed: [{ number: 4, reason: 'missing-input' }] });
     expect(checked(doc, 'q500:5_choice2')).toBe(true);
   });
 
-  it('si un control está deshabilitado informa que no se pudo confirmar', () => {
+  it('if a control is disabled it reports that it could not be confirmed', () => {
     const { doc, plan } = setup('dsop-02', '2. c');
     (doc.getElementById('q13963:2_answer2') as HTMLInputElement).disabled = true;
     expect(applyFillPlan(doc, plan)).toEqual({ applied: [], failed: [{ number: 2, reason: 'not-confirmed' }] });
   });
 
-  it('nunca envía el formulario del intento', () => {
+  it('never submits the form of the attempt', () => {
     const { doc, plan } = setup('dsop-02', '1. a,c\n2. b\n3. d\n4. a\n5. b\n6. c\n7. d\n8. a\n9. b\n10. c');
     const view = doc.defaultView!;
     const submit = vi.spyOn(view.HTMLFormElement.prototype, 'submit').mockImplementation(() => {});

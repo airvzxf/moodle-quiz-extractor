@@ -1,6 +1,6 @@
-// Mensajes entre el popup y el script inyectado en la pestaña. Sólo tipos.
-// Todo lo que viaja debe ser serializable a JSON (Chrome serializa así):
-// por eso el ZIP viaja como base64.
+// Messages between the popup and the script injected into the tab. Types only.
+// Everything that travels must be serializable to JSON (that is how Chrome
+// serializes): that is why the ZIP travels as base64.
 import type { ApplyReport, FillPlan, LineError } from '@/autofill/types';
 import type { ExportWarning, PageStatus } from '@/domain/types';
 
@@ -25,7 +25,7 @@ export type FillReply =
       ok: true;
       parseErrors: LineError[];
       plan: FillPlan;
-      /** null en 'mqx:preview' (no se toca la página). */
+      /** null in 'mqx:preview' (the page is not touched). */
       report: ApplyReport | null;
     }
   | { ok: false; error: 'not-attempt' | 'login' };

@@ -1,6 +1,6 @@
 // @vitest-environment node
-// tools/release/verify-tag.sh, el filtro previo a publicar, contra repositorios
-// de usar y tirar y claves PGP generadas aquí mismo.
+// tools/release/verify-tag.sh, the filter before publishing, against throwaway
+// repositories and PGP keys generated right here.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -8,21 +8,21 @@ import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const SCRIPT = resolve('tools/release/verify-tag.sh');
-const CHANGELOG = `# Cambios
+const CHANGELOG = `# Changelog
 
-## [Sin publicar]
+## [Unreleased]
 
-- Algo a medias.
+- Something half done.
 
 ## [1.2.3] - 2026-01-02
 
-### Añadido
+### Added
 
-- Lo nuevo de 1.2.3.
+- What is new in 1.2.3.
 
 ## [1.2.2] - 2026-01-01
 
-- Lo anterior.
+- What came before.
 
 [1.2.3]: https://example.invalid/v1.2.3
 `;
@@ -61,12 +61,12 @@ function expectRejected(tag: string, reason: string) {
 }
 
 beforeAll(() => {
-  // Carpeta corta: gpg-agent abre ahí un socket y la ruta tiene un límite.
+  // Short folder: gpg-agent opens a socket there and the path has a limit.
   dir = mkdtempSync(join(tmpdir(), 'mqx-tag-'));
   repo = join(dir, 'repo');
   mkdirSync(repo);
   mkdirSync(join(dir, 'gnupg'), { mode: 0o700 });
-  // Ni la configuración de git ni el llavero de quien ejecuta la prueba.
+  // Neither the git configuration nor the keyring of whoever runs the test.
   env = {
     PATH: process.env.PATH,
     HOME: dir,
@@ -74,24 +74,24 @@ beforeAll(() => {
     GNUPGHOME: join(dir, 'gnupg'),
     GIT_CONFIG_NOSYSTEM: '1',
     GIT_CONFIG_GLOBAL: '/dev/null',
-    GIT_AUTHOR_NAME: 'Prueba',
-    GIT_AUTHOR_EMAIL: 'prueba@example.invalid',
-    GIT_COMMITTER_NAME: 'Prueba',
-    GIT_COMMITTER_EMAIL: 'prueba@example.invalid',
+    GIT_AUTHOR_NAME: 'Test',
+    GIT_AUTHOR_EMAIL: 'test@example.invalid',
+    GIT_COMMITTER_NAME: 'Test',
+    GIT_COMMITTER_EMAIL: 'test@example.invalid',
   };
-  trusted = newKey('confianza');
-  stranger = newKey('ajena');
+  trusted = newKey('trusted');
+  stranger = newKey('stranger');
   const armor = (...keys: string[]) => `${run('gpg', '--batch', '--armor', '--export', ...keys)}\n`;
 
   git('init', '-q', '--bare', '-b', 'main', join(dir, 'origin.git'));
   git('init', '-q', '-b', 'main');
   git('remote', 'add', 'origin', join(dir, 'origin.git'));
   mkdirSync(join(repo, '.github'));
-  // Este commit todavía aceptaba la clave «ajena»; main la retira después.
+  // This commit still accepted the "stranger" key; main removes it later.
   const base = { 'package.json': '{ "version": "1.2.3" }\n', 'CHANGELOG.md': CHANGELOG };
-  commit({ ...base, '.github/trusted-signers.asc': armor(trusted, stranger) }, 'antes');
-  git('branch', 'antes');
-  commit({ '.github/trusted-signers.asc': armor(trusted) }, 'retirar una clave');
+  commit({ ...base, '.github/trusted-signers.asc': armor(trusted, stranger) }, 'before');
+  git('branch', 'before');
+  commit({ '.github/trusted-signers.asc': armor(trusted) }, 'remove a key');
   git('push', '-q', 'origin', 'main');
 }, 60_000);
 
@@ -101,17 +101,17 @@ afterAll(() => {
 });
 
 describe('verify-tag.sh', () => {
-  it.each(['v1.2.3', 'v1.2.3-rc.1'])('acepta %s firmado y en main, y saca sólo sus notas', (tag) => {
+  it.each(['v1.2.3', 'v1.2.3-rc.1'])('accepts %s signed and in main, and extracts only its notes', (tag) => {
     sign(tag);
     const notes = join(dir, `${tag}.md`);
     const { status, stdout, stderr } = verify(tag, notes);
     expect(stderr).toBe('');
     expect(stdout).toContain(trusted);
     expect(status).toBe(0);
-    expect(readFileSync(notes, 'utf8').trim()).toBe('### Añadido\n\n- Lo nuevo de 1.2.3.');
+    expect(readFileSync(notes, 'utf8').trim()).toBe('### Added\n\n- What is new in 1.2.3.');
   });
 
-  it('no depende de la confianza que pida la configuración local de git', () => {
+  it('does not depend on the trust level that the local git configuration asks for', () => {
     sign('v1.2.3-rc.2');
     git('config', 'gpg.minTrustLevel', 'fully');
     const { status, stderr } = verify('v1.2.3-rc.2');
@@ -121,59 +121,59 @@ describe('verify-tag.sh', () => {
   });
 
   it.each(['1.2.3', 'v1.2', 'v1.2.3-beta', 'v1.2.3foo', 'v01.2.3', 'v1.2.3-rc.0', 'v1.2.3\nv1.2.3', '$(id)'])(
-    'rechaza la forma %j',
-    (tag) => expectRejected(tag, 'no tiene la forma'),
+    'rejects the form %j',
+    (tag) => expectRejected(tag, 'does not have the form'),
   );
 
-  it('rechaza un tag que no existe', () => expectRejected('v9.9.9', 'no existe'));
+  it('rejects a tag that does not exist', () => expectRejected('v9.9.9', 'does not exist'));
 
-  it('rechaza un tag ligero', () => {
+  it('rejects a lightweight tag', () => {
     git('tag', 'v1.2.3-rc.10', 'main');
-    expectRejected('v1.2.3-rc.10', 'es un tag ligero');
+    expectRejected('v1.2.3-rc.10', 'it is a lightweight tag');
   });
 
-  it('rechaza un tag anotado sin firmar', () => {
-    git('tag', '-a', '-m', 'sin firma', 'v1.2.3-rc.11', 'main');
-    expectRejected('v1.2.3-rc.11', 'no está firmado por una clave');
+  it('rejects an annotated tag that is not signed', () => {
+    git('tag', '-a', '-m', 'no signature', 'v1.2.3-rc.11', 'main');
+    expectRejected('v1.2.3-rc.11', 'is not signed by a key');
   });
 
-  it('rechaza una firma de una clave que no es de confianza, aunque su commit la aceptara', () => {
-    sign('v1.2.3-rc.12', 'antes', stranger);
-    expectRejected('v1.2.3-rc.12', 'no está firmado por una clave');
+  it('rejects a signature from a key that is not trusted, even if its commit accepted it', () => {
+    sign('v1.2.3-rc.12', 'before', stranger);
+    expectRejected('v1.2.3-rc.12', 'is not signed by a key');
   });
 
-  it('rechaza una firma SSH, aunque la configuración local la dé por buena', () => {
+  it('rejects an SSH signature, even if the local configuration accepts it', () => {
     const key = join(dir, 'ssh');
     run('ssh-keygen', '-q', '-t', 'ed25519', '-N', '', '-f', key);
-    writeFileSync(`${key}.allowed`, `prueba@example.invalid ${readFileSync(`${key}.pub`, 'utf8')}`);
+    writeFileSync(`${key}.allowed`, `test@example.invalid ${readFileSync(`${key}.pub`, 'utf8')}`);
     git('config', 'gpg.ssh.allowedSignersFile', `${key}.allowed`);
     git('-c', 'gpg.format=ssh', 'tag', '-s', '-u', `${key}.pub`, '-m', 'ssh', 'v1.2.3-rc.13', 'main');
     git('verify-tag', 'v1.2.3-rc.13');
-    expectRejected('v1.2.3-rc.13', 'no está firmado por una clave');
+    expectRejected('v1.2.3-rc.13', 'is not signed by a key');
   });
 
-  it('rechaza un tag firmado que se vuelve a publicar con otro nombre', () => {
+  it('rejects a signed tag that is published again under another name', () => {
     sign('v1.2.3-rc.14');
     git('update-ref', 'refs/tags/v1.2.3-rc.15', 'refs/tags/v1.2.3-rc.14');
-    expectRejected('v1.2.3-rc.15', 'el tag firmado se llama «v1.2.3-rc.14»');
+    expectRejected('v1.2.3-rc.15', 'the signed tag is named "v1.2.3-rc.14"');
   });
 
-  it('rechaza un commit que no está en main', () => {
-    git('checkout', '-q', '-b', 'rama');
-    sign('v1.2.3-rc.16', commit({ 'otro.txt': 'x' }, 'fuera de main'));
+  it('rejects a commit that is not in main', () => {
+    git('checkout', '-q', '-b', 'branch');
+    sign('v1.2.3-rc.16', commit({ 'other.txt': 'x' }, 'outside main'));
     git('checkout', '-q', 'main');
-    expectRejected('v1.2.3-rc.16', 'no está en main');
+    expectRejected('v1.2.3-rc.16', 'is not in main');
   });
 
-  it('rechaza una versión distinta de la de package.json', () => {
+  it('rejects a version that is not the one in package.json', () => {
     sign('v1.2.2');
-    expectRejected('v1.2.2', 'package.json dice 1.2.3');
+    expectRejected('v1.2.2', 'package.json says 1.2.3');
   });
 
-  it('rechaza una versión sin notas en CHANGELOG.md', () => {
+  it('rejects a version without notes in CHANGELOG.md', () => {
     commit({ 'package.json': '{ "version": "1.3.0" }\n', 'CHANGELOG.md': `${CHANGELOG}\n## [1.3.0]\n\n` }, '1.3.0');
     git('push', '-q', 'origin', 'main');
     sign('v1.3.0');
-    expectRejected('v1.3.0', 'no tiene notas para la versión 1.3.0');
+    expectRejected('v1.3.0', 'has no notes for version 1.3.0');
   });
 });

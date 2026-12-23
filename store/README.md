@@ -1,33 +1,33 @@
-# Material para las tiendas
+# Material for the stores
 
-Todo lo que piden los formularios de [AMO](https://addons.mozilla.org/developers/) y de
-[Chrome Web Store](https://chrome.google.com/webstore/devconsole), listo para copiar.
+Everything that the forms of [AMO](https://addons.mozilla.org/developers/) and the
+[Chrome Web Store](https://chrome.google.com/webstore/devconsole) ask for, ready to copy.
 
-| Qué | Dónde |
+| What | Where |
 |---|---|
-| Nombre, resumen, descripción y textos de las capturas | [`ficha-es.md`](ficha-es.md), [`ficha-en.md`](ficha-en.md) |
-| Capturas (1280×800) y mosaico de Chrome (440×280) | [`images/`](images) |
-| Icono original | [`icon.svg`](icon.svg); los tamaños están en `public/icon/` |
-| Política de privacidad | <https://github.com/airvzxf/quiztractor/blob/main/PRIVACY.md> |
+| Name, summary, description and screenshot captions | [`listing-es.md`](listing-es.md), [`listing-en.md`](listing-en.md) |
+| Screenshots (1280×800) and Chrome promo tile (440×280) | [`images/`](images) |
+| Original icon | [`icon.svg`](icon.svg); the sizes are in `public/icon/` |
+| Privacy policy | <https://github.com/airvzxf/quiztractor/blob/main/PRIVACY.md> |
 
-**Marca.** «Moodle» no va en el nombre: su
-[política de marca](https://github.com/moodle/moodle/blob/main/TRADEMARK.txt) lo prohíbe
-sin permiso, pero permite decir que un programa se integra con Moodle™. El icono no
-imita su logo y las dos fichas aclaran que la extensión no es oficial.
+**Trademark.** "Moodle" is not in the name: its
+[trademark policy](https://github.com/moodle/moodle/blob/main/TRADEMARK.txt) forbids it
+without permission, but it allows saying that a program integrates with Moodle™. The icon does
+not imitate its logo, and both listings make clear that the extension is not official.
 
-## Datos comunes
+## Common data
 
-- **Idioma por defecto:** en AMO, inglés, con español añadido (es-ES, es-MX, es-AR y es-CL).
-  En Chrome Web Store lo decide el paquete (`default_locale`): también inglés.
-- **Página del proyecto:** <https://github.com/airvzxf/quiztractor>
-- **Ayuda:** <https://github.com/airvzxf/quiztractor/issues>
-- **Licencia:** GNU AGPL v3, sólo esa versión (`AGPL-3.0-only`, está en la lista de AMO).
-- **Categoría:** *Education* en Chrome Web Store; *Other* en AMO, que no tiene educación.
-- **Textos de las capturas:** sólo para AMO. Chrome Web Store no los pide.
+- **Default language:** on AMO, English, with Spanish added (es-ES, es-MX, es-AR and es-CL).
+  On the Chrome Web Store the package decides it (`default_locale`): also English.
+- **Project page:** <https://github.com/airvzxf/quiztractor>
+- **Help:** <https://github.com/airvzxf/quiztractor/issues>
+- **License:** GNU AGPL v3, only that version (`AGPL-3.0-only`, it is in the AMO list).
+- **Category:** *Education* on the Chrome Web Store; *Other* on AMO, which has no education category.
+- **Screenshot captions:** only for AMO. The Chrome Web Store does not ask for them.
 
-## Chrome Web Store: pestaña de privacidad
+## Chrome Web Store: privacy tab
 
-El formulario se rellena en inglés para quien revisa.
+The form is filled in English, for the reviewer.
 
 **Single purpose**
 
@@ -35,7 +35,7 @@ El formulario se rellena en inglés para quien revisa.
 Move the Moodle quiz open in the current tab to and from local text: save its questions to a local file, and select on the page the answers that the user typed.
 ```
 
-**Justificación de cada permiso**
+**Justification of each permission**
 
 `activeTab`
 
@@ -61,15 +61,15 @@ Keeps the list of answers typed by the user in storage.session, so it is not los
 Saves the ZIP file with the exported quiz to the user's downloads folder when the user clicks "Descargar ZIP".
 ```
 
-**Remote code:** «No, I am not using remote code».
+**Remote code:** "No, I am not using remote code".
 
-**Data usage.** La extensión no transmite nada, pero Google considera que leer el contenido
-de una página es tratar datos del usuario
-[aunque se quede en el equipo](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq).
-Por eso se marca **Website content** y ninguna otra casilla, y se aceptan las tres
-certificaciones (no vender, no usar para otros fines, no usar para solvencia).
+**Data usage.** The extension transmits nothing, but Google considers that reading the content
+of a page is handling user data
+[even if it stays on the computer](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq).
+That is why **Website content** is checked, and no other box, and the three certifications are
+accepted (not selling, not using for other purposes, not using for creditworthiness).
 
-**Test instructions** (pestaña propia del panel)
+**Test instructions** (a separate tab of the dashboard)
 
 The dashboard has its own fields for the user and the password. They are public: the demo prints
 them on its [login page](https://school.moodledemo.net/login/index.php). The password changes
@@ -86,37 +86,37 @@ Public Moodle demo, not ours. It resets every hour on the hour: if you get logge
 3. Type "1. a" in the text box ("1. b" if a is already selected) and click "Aplicar en esta página". Nothing is submitted.
 ```
 
-**Lo que sólo puede rellenar el dueño de la cuenta:** el correo de contacto verificado y la
-declaración de comerciante o no comerciante, que Google
-[exige a toda cuenta](https://developer.chrome.com/docs/webstore/program-policies/trader-disclosure).
+**What only the owner of the account can fill in:** the verified contact e-mail and the
+trader or non-trader declaration, which Google
+[requires from every account](https://developer.chrome.com/docs/webstore/program-policies/trader-disclosure).
 
 ## AMO
 
-- **Datos recogidos:** ninguno; ya lo declara el manifiesto
-  (`data_collection_permissions: none`), porque nada sale del equipo.
-- **Firefox para Android:** compatible. Probado el 2026-12-22 con Firefox 162 en Android 16; el
-  manifiesto admite desde Firefox 142, que no se ha probado. AMO lo marca solo, porque el
-  manifiesto lleva `gecko_android`.
-- **Código fuente:** sí, el código va empaquetado (Vite). Se sube
-  `quiztractor-<versión>-sources.zip`.
+- **Data collected:** none; the manifest already declares it
+  (`data_collection_permissions: none`), because nothing leaves the computer.
+- **Firefox for Android:** compatible. Tested on 2026-12-22 with Firefox 162 on Android 16; the
+  manifest accepts Firefox 142 and later, and 142 has not been tested. AMO marks it by itself,
+  because the manifest has `gecko_android`.
+- **Source code:** yes, the code is bundled (Vite). Upload
+  `quiztractor-<version>-sources.zip`.
 
-**Notas para quien revisa:** [`amo-notas-revisores.txt`](amo-notas-revisores.txt), en inglés.
-AMO no las copia de una versión a otra, así que el workflow del release las envía con cada una.
+**Notes for the reviewer:** [`amo-reviewer-notes.txt`](amo-reviewer-notes.txt), in English.
+AMO does not copy them from one version to the next, so the release workflow sends them with each one.
 
-## Antes de cada envío
+## Before each submission
 
 ```bash
 pnpm zip:firefox && pnpm zip:chrome
-pnpm check:sources    # el ZIP de fuentes sólo trae lo necesario y reproduce la extensión
+pnpm check:sources    # the source ZIP only has what is needed and reproduces the extension
 ```
 
-## Regenerar las imágenes
+## Regenerate the images
 
-Las capturas salen del laboratorio Moodle, con cuestionarios inventados: no hay datos de
-ningún curso real.
+The screenshots come from the Moodle lab, with made-up quizzes: there is no data from any
+real course.
 
 ```bash
-pnpm store:images icons         # tras cambiar icon.svg
-pnpm smoke:lab:firefox          # recorre la extensión y guarda las capturas
-pnpm store:images screenshots   # las recorta para las tiendas
+pnpm store:images icons         # after changing icon.svg
+pnpm smoke:lab:firefox          # goes through the extension and saves the screenshots
+pnpm store:images screenshots   # crops them for the stores
 ```

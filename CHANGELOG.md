@@ -1,72 +1,72 @@
-# Cambios
+# Changelog
 
-Los cambios que nota quien usa la extensión, por versión. El formato sigue
-[Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones,
-[SemVer](https://semver.org/lang/es/).
+The changes that people who use the extension will notice, by version. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow
+[SemVer](https://semver.org/).
 
-## [Sin publicar]
+## [Unreleased]
 
 ## [0.2.2] - 2026-12-23
 
-### Corregido
+### Fixed
 
-- El popup ya no dice «Listo» si la descarga del ZIP se interrumpe, se cancela o el navegador
-  la rechaza: dice que no se pudo descargar y que puedes volver a intentarlo.
-- Si la descarga tarda más de un minuto, el popup dice que sigue en curso, en vez de darla
-  por terminada.
-- En Firefox para Android, *Revisar* y *Aplicar en esta página* están encima de la lista de
-  respuestas: antes los tapaba el teclado. La lista es más corta, para que se vea entera al
-  escribir.
+- The popup no longer says "Listo" (done) if the download of the ZIP is interrupted, is canceled or
+  the browser refuses it: it says that it could not be downloaded and that you can try again.
+- If the download takes more than one minute, the popup says that it is still in progress, instead
+  of reporting it as finished.
+- In Firefox for Android, *Revisar* (check) and *Aplicar en esta página* (apply on this page) are
+  above the list of answers: before, the keyboard covered them. The list is shorter, so that all of
+  it is visible while you type.
 
 ## [0.2.1] - 2026-12-22
 
-### Cambiado
+### Changed
 
-- Con el navegador en un idioma distinto del español y del inglés, la descripción de la
-  extensión sale en inglés (antes, en español). La interfaz sigue en español.
+- With the browser in a language other than Spanish and English, the description of the extension
+  is in English (before, in Spanish). The interface is still in Spanish.
 
-### Corregido
+### Fixed
 
-- En Firefox para Android ya se descarga el ZIP: antes el popup se quedaba en «Exportando…».
-  Al pulsar *Descargar ZIP*, Firefox pide confirmar la descarga.
-- En el celular el popup ocupa todo el ancho de la pantalla.
+- The ZIP is now downloaded in Firefox for Android: before, the popup got stuck on "Exportando…"
+  (exporting). When you tap *Descargar ZIP* (download ZIP), Firefox asks you to confirm the download.
+- On a phone, the popup takes the full width of the screen.
 
 ## [0.2.0] - 2026-12-22
 
-### Cambiado
+### Changed
 
-- La extensión se llama Quiztractor (antes Quiz Extractor), también en la firma del Markdown
-  exportado y en el nombre de los paquetes.
-- El popup dice, debajo del nombre, para qué sirve: «Exportador de cuestionarios para
-  Moodle™».
+- The extension is now called Quiztractor (before, Quiz Extractor), also in the signature of the
+  exported Markdown and in the names of the packages.
+- The popup says what it is for, below the name: "Exportador de cuestionarios para Moodle™" (quiz
+  exporter for Moodle™).
 
-### Cómo pasar desde la 0.1.0
+### How to upgrade from 0.1.0
 
-- **Firefox:** la extensión tiene otro identificador, así que no sustituye a la 0.1.0. Si
-  cargaste la antigua como complemento temporal, desaparece al reiniciar Firefox; si la
-  instalaste de otra forma, quítala en `about:addons` o quedarán las dos.
-- **Chrome:** quita la antigua en `chrome://extensions` y carga la nueva.
-- No hay ajustes que pasar de una a otra.
+- **Firefox:** the extension has a different identifier, so it does not replace 0.1.0. If you loaded
+  the old one as a temporary add-on, it disappears when you restart Firefox; if you installed it some
+  other way, remove it in `about:addons` or you will have both.
+- **Chrome:** remove the old one in `chrome://extensions` and load the new one.
+- There are no settings to move from one to the other.
 
 ## [0.1.0] - 2026-12-21
 
-Primera versión, para Firefox 140 o superior y para Chrome.
+First version, for Firefox 140 or later and for Chrome.
 
-### Añadido
+### Added
 
-- Exportar un intento de cuestionario de Moodle a un ZIP con `quiz.md`, `quiz.json` y las
-  imágenes. Con navegación libre incluye todas las páginas del intento; con navegación
-  secuencial, sólo la que estás viendo.
-- Exportar la revisión de un intento terminado: lo que contestaste, qué fue correcto, la
-  puntuación y, cuando Moodle los muestra, la respuesta correcta y la retroalimentación.
-- Modo detallado: el Markdown marca las opciones seleccionadas y añade datos técnicos.
-- Autollenar opción única, opción múltiple y verdadero/falso a partir de una lista en texto
-  plano. *Revisar* muestra antes qué se aplicará y sugiere las opciones válidas cuando una
-  respuesta no encaja. La extensión nunca envía el intento.
-- Permisos mínimos: sólo lee la pestaña de Moodle cuando pulsas el icono, no pide acceso a
-  todos los sitios y no manda datos a ningún servidor.
+- Export a Moodle quiz attempt to a ZIP with `quiz.md`, `quiz.json` and the images. With free
+  navigation it includes all the pages of the attempt; with sequential navigation, only the one you
+  are viewing.
+- Export the review of a finished attempt: what you answered, what was correct, the score and, when
+  Moodle shows them, the correct answer and the feedback.
+- Detailed mode: the Markdown marks the selected options and adds technical data.
+- Autofill single choice, multiple choice and true/false questions from a plain text list. *Revisar*
+  (check) shows beforehand what will be applied, and suggests the valid options when an answer does
+  not fit. The extension never submits the attempt.
+- Minimal permissions: it only reads the Moodle tab when you click the icon, it does not ask for
+  access to all sites and it does not send data to any server.
 
-[Sin publicar]: https://github.com/airvzxf/quiztractor/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/airvzxf/quiztractor/compare/v0.2.2...HEAD
 [0.2.2]: https://github.com/airvzxf/quiztractor/releases/tag/v0.2.2
 [0.2.1]: https://github.com/airvzxf/quiztractor/releases/tag/v0.2.1
 [0.2.0]: https://github.com/airvzxf/quiztractor/releases/tag/v0.2.0

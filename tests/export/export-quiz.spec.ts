@@ -12,11 +12,11 @@ const docOf = (n: FixtureName): Promise<QuizDocument> =>
   collectQuiz(parseAttemptPage(loadFixture(n), FIXTURE_URL[n]), FIXTURE_URL[n], vi.fn());
 
 describe('slugFor', () => {
-  it('une curso, unidad y título sin acentos ni símbolos', async () => {
+  it('joins course, unit and title without accents or symbols', async () => {
     expect(slugFor(await docOf('dsop-02'))).toBe('02-sistemas-operativos-dsop-unidad-1-actividad-1-cuestionario');
   });
 
-  it('corta a 80 caracteres sin dejar guion final y usa "cuestionario" si no queda nada', async () => {
+  it('cuts to 80 characters without a final hyphen and uses "cuestionario" if nothing is left', async () => {
     const doc = await docOf('edge-cases');
     expect(slugFor({ ...doc, course: null, title: '¿¿??' })).toBe('cuestionario');
     const long = slugFor({ ...doc, course: null, title: `${'a'.repeat(79)} b` });
@@ -25,7 +25,7 @@ describe('slugFor', () => {
 });
 
 describe('exportQuiz', () => {
-  it('genera una carpeta con quiz.md, quiz.json y las imágenes descargadas', async () => {
+  it('generates a folder with quiz.md, quiz.json and the downloaded images', async () => {
     const doc = await docOf('dsop-02');
     const result = await exportQuiz(doc, async () => imageResponse(PNG_BYTES), opts);
     const slug = '02-sistemas-operativos-dsop-unidad-1-actividad-1-cuestionario';
@@ -38,7 +38,7 @@ describe('exportQuiz', () => {
     expect(strFromU8(files[`${slug}/quiz.json`]!).endsWith('}\n')).toBe(true);
   });
 
-  it('el Markdown del ZIP es exactamente renderMarkdown con las rutas descargadas', async () => {
+  it('the Markdown of the ZIP is exactly renderMarkdown with the downloaded paths', async () => {
     const doc = await docOf('edge-cases');
     const result = await exportQuiz(doc, async () => imageResponse(PNG_BYTES), { ...opts, detailed: true });
     const md = strFromU8(unzipSync(result.zip)['curso-de-prueba-casos-limite/quiz.md']!);
@@ -50,7 +50,7 @@ describe('exportQuiz', () => {
     expect(md).toBe(renderMarkdown(result.document, { ...opts, detailed: true, imagePaths }));
   });
 
-  it('añade al final los avisos de imágenes no descargadas', async () => {
+  it('adds at the end the warnings of images that were not downloaded', async () => {
     const doc = await docOf('edge-cases');
     const result = await exportQuiz(doc, async () => imageResponse(PNG_BYTES), opts);
     expect(result.document.warnings).toEqual([
@@ -60,14 +60,14 @@ describe('exportQuiz', () => {
     expect(doc.warnings).toEqual([{ code: 'unsupported-question', detail: '2' }]);
   });
 
-  it('es determinista: misma entrada, mismos bytes', async () => {
+  it('is deterministic: same input, same bytes', async () => {
     const doc = await docOf('dsop-02');
     const a = await exportQuiz(doc, async () => imageResponse(PNG_BYTES), opts);
     const b = await exportQuiz(doc, async () => imageResponse(PNG_BYTES), opts);
     expect(a.zip).toEqual(b.zip);
   });
 
-  it('ningún archivo exportado contiene la sesskey de la página', async () => {
+  it('no exported file contains the sesskey of the page', async () => {
     for (const name of ['dsop-02', 'edge-cases'] as const) {
       const result = await exportQuiz(await docOf(name), async () => imageResponse(PNG_BYTES), { ...opts, detailed: true });
       for (const bytes of Object.values(unzipSync(result.zip))) {

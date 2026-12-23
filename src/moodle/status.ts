@@ -2,12 +2,12 @@ import type { PageStatus } from '@/domain/types';
 import { parseAttemptPage, questionSelector, quizPageKind } from '@/moodle/parse-page';
 
 /**
- * Clasifica la pestaña:
- * - 'login' si hay un formulario de acceso (form#login o input[name=password]);
- * - 'attempt' si la URL es /mod/quiz/attempt.php y existe form#responseform con
- *   al menos un div.que;
- * - 'review' si la URL es /mod/quiz/review.php y #region-main tiene algún div.que;
- * - 'not-attempt' en cualquier otro caso.
+ * Classifies the tab:
+ * - 'login' if there is a login form (form#login or input[name=password]);
+ * - 'attempt' if the URL is /mod/quiz/attempt.php and there is a form#responseform
+ *   with at least one div.que;
+ * - 'review' if the URL is /mod/quiz/review.php and #region-main has some div.que;
+ * - 'not-attempt' in any other case.
  */
 export function readStatus(doc: Document, url: string): PageStatus {
   if (doc.querySelector('form#login, input[name="password"]')) return { kind: 'login' };

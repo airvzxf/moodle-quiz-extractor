@@ -1,13 +1,13 @@
 <?php
-// Siembra del laboratorio Moodle (issue #12). Se ejecuta dentro del
-// contenedor: `tools/moodle-lab/lab.sh seed`.
+// Seeds the Moodle lab (issue #12). It runs inside the container:
+// `tools/moodle-lab/lab.sh seed`.
 //
-// Crea (o recrea) el curso MQX-LAB con cuestionarios que cubren los casos
-// de la extensión, un estudiante y sus intentos. Usa los generadores de
-// datos de prueba del propio Moodle. Todo el contenido es inventado.
+// Creates (or recreates) the course MQX-LAB with quizzes that cover the cases
+// of the extension, a student and their attempts. It uses the test data
+// generators of Moodle itself. All the content is made up.
 //
-// Imprime en la salida estándar un JSON con los cmid e ids de intento que
-// usa capture.mjs.
+// Prints to standard output a JSON with the cmids and attempt ids that
+// capture.mjs uses.
 
 define('CLI_SCRIPT', true);
 require('/var/www/html/config.php');
@@ -27,13 +27,13 @@ const STUDENT_PASSWORD = 'Estudiante-lab-1';
 $gen = new testing_data_generator();
 $quizgen = $gen->get_plugin_generator('mod_quiz');
 
-// Idioma de la interfaz como en la UnADM (es_mx), si el paquete está.
+// Interface language as in the UnADM (es_mx), if the pack is there.
 if (file_exists($CFG->dataroot . '/lang/es_mx/langconfig.php')) {
     set_config('lang', 'es_mx');
 }
 $lang = get_config('core', 'lang') ?: 'en';
 
-// --- Curso y estudiante -----------------------------------------------------
+// --- Course and student -----------------------------------------------------
 
 if ($old = $DB->get_record('course', ['shortname' => COURSE_SHORTNAME])) {
     delete_course($old, false);
@@ -63,9 +63,9 @@ if (!$student) {
 }
 $gen->enrol_user($student->id, $course->id, 'student');
 
-// --- Preguntas: Moodle XML versionado (questions.xml) ------------------------
+// --- Questions: versioned Moodle XML (questions.xml) -------------------------
 
-/** PNG pequeño y determinista: un color de fondo con una franja blanca. */
+/** Small, deterministic PNG: a background color with a white stripe. */
 function lab_png(int $r, int $g, int $b, int $w, int $h): string {
     $img = imagecreatetruecolor($w, $h);
     imagefill($img, 0, 0, imagecolorallocate($img, $r, $g, $b));
@@ -102,7 +102,7 @@ $ok = $format->importpreprocess() && $format->importprocess() && $format->import
 $importlog = ob_get_clean();
 if (!$ok) {
     fwrite(STDERR, strip_tags($importlog) . "\n");
-    throw new moodle_exception('La importación de questions.xml falló.');
+    throw new moodle_exception('The import of questions.xml failed.');
 }
 
 $q = [];
@@ -133,21 +133,21 @@ function lab_quiz(string $name, int $section, array $settings, array $pages): st
     return $quiz;
 }
 
-/** Intento del estudiante; `$responses` por slot, `$finish` lo envía. */
+/** Attempt of the student; `$responses` by slot, `$finish` submits it. */
 function lab_attempt(stdClass $quiz, array $responses = [], bool $finish = false): int {
     global $quizgen, $student;
     \core\session\manager::set_user($student);
     $attempt = $quizgen->create_attempt($quiz->id, $student->id);
-    // Como mod_quiz_generator::submit_responses, pero con la API pública
-    // (aquél usa get_question_usage(), reservado a PHPUnit).
+    // Like mod_quiz_generator::submit_responses, but with the public API
+    // (that one uses get_question_usage(), reserved for PHPUnit).
     $attemptobj = quiz_attempt::create($attempt->id);
     $postdata = [];
     foreach ($responses as $slot => $summary) {
         $qa = $attemptobj->get_question_attempt($slot);
         $postdata[$qa->get_control_field_name('sequencecheck')] = (string)$qa->get_sequence_check_count();
         $postdata[$qa->get_flag_field_name()] = (string)(int)$qa->is_flagged();
-        // Texto visible (p. ej. 'Linux') o, si depende del idioma, las
-        // variables de respuesta tal cual (p. ej. ['answer' => '0']).
+        // Visible text (e.g. 'Linux') or, if it depends on the language, the
+        // response variables as they are (e.g. ['answer' => '0']).
         $response = is_array($summary) ? $summary : $qa->get_question()->un_summarise_response($summary);
         foreach ($response as $name => $value) {
             $postdata[$qa->get_qt_field_name($name)] = (string)$value;
@@ -164,7 +164,7 @@ function lab_attempt(stdClass $quiz, array $responses = [], bool $finish = false
     return (int)$attempt->id;
 }
 
-// --- Cuestionarios -------------------------------------------------------------
+// --- Quizzes -------------------------------------------------------------------
 
 $free = ['navmethod' => QUIZ_NAVMETHOD_FREE];
 $seq = ['navmethod' => QUIZ_NAVMETHOD_SEQ];
@@ -184,7 +184,7 @@ $quizzes['no-soportadas'] = lab_quiz('Tipos no soportados', 2, $free, [[
 $quizzes['revision'] = lab_quiz('Revisión completa', 2, $free, [
     [$q['so'], $q['transporte'], $q['kernel']], [$q['bin'], $q['primos'], $q['capital']],
 ]);
-// Revisión sin respuesta correcta ni retroalimentación tras cerrar el intento.
+// Review without correct answer or feedback after the attempt is closed.
 $limited = $free;
 foreach (['immediately', 'open', 'closed'] as $when) {
     $limited["rightanswer$when"] = 0;
@@ -193,23 +193,23 @@ foreach (['immediately', 'open', 'closed'] as $when) {
 }
 $quizzes['revision-limitada'] = lab_quiz('Revisión limitada', 2, $limited, [[$q['so'], $q['ram'], $q['capital']]]);
 
-// --- Intentos --------------------------------------------------------------------
+// --- Attempts --------------------------------------------------------------------
 
 $attempts = [];
-// En curso, con una respuesta guardada para ver "Respuesta guardada".
+// In progress, with a saved answer to see "Respuesta guardada".
 $attempts['una-pagina'] = lab_attempt($quizzes['una-pagina'], [1 => 'Linux']);
 $attempts['libre'] = lab_attempt($quizzes['libre']);
 $attempts['secuencial'] = lab_attempt($quizzes['secuencial']);
 $attempts['imagenes'] = lab_attempt($quizzes['imagenes']);
 $attempts['no-soportadas'] = lab_attempt($quizzes['no-soportadas']);
-// Terminados: aciertos, errores, parcial y una sin responder.
+// Finished: right, wrong, partially right and one not answered.
 $attempts['revision'] = lab_attempt($quizzes['revision'], [
-    1 => 'Linux',            // correcta
-    2 => 'TCP',              // múltiple parcial (falta UDP)
-    3 => ['answer' => '0'],  // incorrecta: «Falso» (verdadero/falso)
-    4 => '12',               // incorrecta
-    // 5 sin responder
-    6 => 'Ciudad de México', // correcta
+    1 => 'Linux',            // correct
+    2 => 'TCP',              // multiple, partial (UDP is missing)
+    3 => ['answer' => '0'],  // incorrect: "Falso" (true/false)
+    4 => '12',               // incorrect
+    // 5 not answered
+    6 => 'Ciudad de México', // correct
 ], true);
 $attempts['revision-limitada'] = lab_attempt($quizzes['revision-limitada'], [1 => 'HTTP', 2 => 'Volátil'], true);
 

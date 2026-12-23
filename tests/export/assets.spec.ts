@@ -10,7 +10,7 @@ async function edgeDoc(): Promise<QuizDocument> {
 }
 
 describe('planAssets', () => {
-  it('nombra cada imagen por su archivo, sin espacios raros, y desambigua repetidos', async () => {
+  it('names each image after its file, without odd spaces, and makes repeated names unique', async () => {
     expect(planAssets(await edgeDoc())).toEqual([
       { url: `${ORIGIN}/pluginfile.php/1/question/questiontext/500/4/9/diagrama%20red.png`, path: 'quiz/diagrama_red.png' },
       { url: 'https://cdn.example.org/logo.png', path: 'quiz/logo.png' },
@@ -19,7 +19,7 @@ describe('planAssets', () => {
     ]);
   });
 
-  it('una misma URL usada dos veces se descarga una sola vez', async () => {
+  it('the same URL used twice is downloaded only once', async () => {
     const doc = await edgeDoc();
     const repeated = doc.questions[3]!.images[0]!;
     doc.questions[0]!.images.push(repeated);
@@ -27,7 +27,7 @@ describe('planAssets', () => {
     expect(plans.filter((p) => p.url === repeated.url)).toHaveLength(1);
   });
 
-  it('usa "imagen" si la URL no tiene nombre de archivo y sufija sin extensión', async () => {
+  it('uses "imagen" if the URL has no file name and adds the suffix without an extension', async () => {
     const doc = await edgeDoc();
     doc.questions = [{ ...doc.questions[0]!, images: [{ url: `${ORIGIN}/`, alt: '' }, { url: `${ORIGIN}/x/`, alt: '' }] }];
     expect(planAssets(doc).map((p) => p.path)).toEqual(['quiz/imagen', 'quiz/imagen-2']);
@@ -40,7 +40,7 @@ describe('fetchAssets', () => {
     { url: 'https://cdn.example.org/b.png', path: 'quiz/b.png' },
   ];
 
-  it('descarga sólo las del mismo origen y avisa de las demás sin pedirlas', async () => {
+  it('downloads only those of the same origin and warns about the others without requesting them', async () => {
     const fetchImage = vi.fn(async () => imageResponse(PNG_BYTES));
     const { files, warnings } = await fetchAssets(plans, ORIGIN, fetchImage);
     expect(fetchImage).toHaveBeenCalledTimes(1);
@@ -49,7 +49,7 @@ describe('fetchAssets', () => {
     expect(warnings).toEqual([{ code: 'image-not-downloaded', detail: 'https://cdn.example.org/b.png' }]);
   });
 
-  it('rechaza respuestas que no son imágenes (p. ej. la página de acceso)', async () => {
+  it('rejects responses that are not images (e.g. the login page)', async () => {
     const { files, warnings } = await fetchAssets(plans.slice(0, 1), ORIGIN, async () =>
       imageResponse(new TextEncoder().encode('<html>login</html>'), 'text/html; charset=utf-8'),
     );
@@ -57,7 +57,7 @@ describe('fetchAssets', () => {
     expect(warnings).toEqual([{ code: 'image-not-downloaded', detail: plans[0]!.url }]);
   });
 
-  it('rechaza errores HTTP, fallos de red e imágenes demasiado grandes', async () => {
+  it('rejects HTTP errors, network failures and images that are too big', async () => {
     const big = new Uint8Array(MAX_IMAGE_BYTES + 1);
     const answers = [
       async () => imageResponse(PNG_BYTES, 'image/png', 404),
@@ -73,7 +73,7 @@ describe('fetchAssets', () => {
     }
   });
 
-  it('acepta el Content-Type en mayúsculas', async () => {
+  it('accepts the Content-Type in upper case', async () => {
     const { files } = await fetchAssets(plans.slice(0, 1), ORIGIN, async () => imageResponse(PNG_BYTES, 'IMAGE/PNG'));
     expect(files.size).toBe(1);
   });

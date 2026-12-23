@@ -1,5 +1,5 @@
-// Arranca Firefox con un perfil temporal y lo maneja por WebDriver BiDi, sin
-// dependencias extra. Lo usan firefox.mjs y lab-clicks.mjs.
+// Starts Firefox with a temporary profile and drives it with WebDriver BiDi, without
+// extra dependencies. firefox.mjs and lab-clicks.mjs use it.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -8,11 +8,11 @@ import { sleep } from './check.mjs';
 
 const CANDIDATES = [process.env.FIREFOX_PATH, '/usr/bin/firefox', '/usr/lib/firefox/firefox'];
 
-// `args` y `env` se añaden a los de siempre; `prefs` son líneas de user.js
-// además de las comunes. Devuelve la carpeta de descargas y el cliente.
+// `args` and `env` are added to the usual ones; `prefs` are lines of user.js on top
+// of the common ones. Returns the downloads folder and the client.
 export async function launchFirefox({ args = [], env = {}, prefs = {} } = {}) {
   const executable = CANDIDATES.find((p) => p && existsSync(p));
-  if (!executable) throw new Error('No se encontró Firefox; define FIREFOX_PATH.');
+  if (!executable) throw new Error('Firefox was not found; set FIREFOX_PATH.');
   const profile = mkdtempSync(join(tmpdir(), 'mqx-smoke-firefox-'));
   const downloads = mkdtempSync(join(tmpdir(), 'mqx-smoke-dl-'));
   const allPrefs = {
@@ -36,8 +36,8 @@ export async function launchFirefox({ args = [], env = {}, prefs = {} } = {}) {
     env: { ...process.env, ...env },
     stdio: ['ignore', 'ignore', 'pipe'],
   });
-  // En un runner frío Firefox puede tardar más de 20 s en abrir BiDi; se
-  // espera hasta 60 s y, si falla, se muestra el final de su stderr.
+  // On a cold runner Firefox can take more than 20 s to open BiDi; this waits
+  // up to 60 s and, if it fails, shows the end of its stderr.
   let stderr = '';
   let exited = false;
   firefox.stderr.on('data', (chunk) => {
@@ -64,7 +64,7 @@ export async function launchFirefox({ args = [], env = {}, prefs = {} } = {}) {
   }
   if (!ws) {
     firefox.kill();
-    throw new Error(`No se pudo conectar con Firefox por WebDriver BiDi${exited ? ' (Firefox terminó)' : ''}.\n${stderr}`);
+    throw new Error(`Could not connect to Firefox with WebDriver BiDi${exited ? ' (Firefox exited)' : ''}.\n${stderr}`);
   }
 
   let nextId = 1;
@@ -82,8 +82,8 @@ export async function launchFirefox({ args = [], env = {}, prefs = {} } = {}) {
       else resolve(msg.result);
     }
   };
-  // Si Firefox se cierra, nadie contestará: lo pendiente falla en vez de esperar.
-  const closed = () => new Error(`Firefox cerró la conexión BiDi.\n${stderr}`);
+  // If Firefox closes, nobody will answer: what is pending fails instead of waiting.
+  const closed = () => new Error(`Firefox closed the BiDi connection.\n${stderr}`);
   ws.onclose = () => {
     for (const { reject } of pending.values()) reject(closed());
     pending.clear();
@@ -110,13 +110,13 @@ export async function launchFirefox({ args = [], env = {}, prefs = {} } = {}) {
       if (await evaluate(context, expression)) return;
       await sleep(200);
     }
-    throw new Error(`Tiempo agotado esperando: ${expression}`);
+    throw new Error(`Timed out waiting for: ${expression}`);
   };
   const close = async () => {
     try {
       await bidi('session.end', {});
     } catch {
-      // Firefox puede cerrar la conexión antes de responder.
+      // Firefox may close the connection before it replies.
     }
     ws.close();
     firefox.kill();

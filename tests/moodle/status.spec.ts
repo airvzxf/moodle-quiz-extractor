@@ -3,7 +3,7 @@ import { readStatus } from '@/moodle/status';
 import { FIXTURE_URL, htmlDocument, loadFixture, ORIGIN } from '../helpers';
 
 describe('readStatus', () => {
-  it('un intento de una página informa título, preguntas y total', () => {
+  it('an attempt with one page reports title, questions and total', () => {
     expect(readStatus(loadFixture('dsop-02'), FIXTURE_URL['dsop-02'])).toEqual({
       kind: 'attempt',
       title: 'Actividad 1. Cuestionario',
@@ -15,17 +15,17 @@ describe('readStatus', () => {
     });
   });
 
-  it('en multipágina distingue lo que hay en esta página del total', () => {
+  it('with several pages it tells what is on this page from the total', () => {
     const status = readStatus(loadFixture('multipage-free-p1'), FIXTURE_URL['multipage-free-p1']);
     expect(status).toMatchObject({ kind: 'attempt', currentPage: 1, pages: [0, 1], onPage: [6, 7, 8, 9, 10], total: 10 });
   });
 
-  it('detecta el formulario de acceso de una sesión caducada', () => {
+  it('detects the login form of an expired session', () => {
     const doc = htmlDocument('<form id="login"><input name="username"><input name="password" type="password"></form>');
     expect(readStatus(doc, `${ORIGIN}/login/index.php`)).toEqual({ kind: 'login' });
   });
 
-  it('otra página de Moodle no es un intento', () => {
+  it('another Moodle page is not an attempt', () => {
     expect(readStatus(loadFixture('dsop-02'), `${ORIGIN}/mod/quiz/summary.php?attempt=1`)).toEqual({ kind: 'not-attempt' });
     expect(readStatus(htmlDocument('<p>hola</p>'), FIXTURE_URL['dsop-02'])).toEqual({ kind: 'not-attempt' });
   });

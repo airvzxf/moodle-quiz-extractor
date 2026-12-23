@@ -1,7 +1,7 @@
-# Pantalla virtual con un navegador para probar la extensión como una persona:
-# Xvfb (pantalla), openbox (ventanas), xdotool (ratón y teclado), AT-SPI
-# (leer lo que hay en pantalla) e ImageMagick (capturas).
-# Dos imágenes sobre la misma base: --target firefox y --target chrome.
+# Virtual screen with a browser, to test the extension as a person would:
+# Xvfb (screen), openbox (windows), xdotool (mouse and keyboard), AT-SPI
+# (reading what is on the screen) and ImageMagick (captures).
+# Two images on the same base: --target firefox and --target chrome.
 FROM docker.io/library/node:24-trixie-slim@sha256:b44e0a7ec392495ac86efbc9de372f1924e45c4921257ff8692af039930cd2bb AS base
 
 # hadolint ignore=DL3008
@@ -15,8 +15,8 @@ ENV LANG=C.UTF-8 NO_AT_BRIDGE=0
 WORKDIR /repo
 ENTRYPOINT ["screen.sh"]
 
-# Para actualizar Firefox: cambiar FIREFOX_VERSION y FIREFOX_SHA256 juntos
-# (archive.mozilla.org publica SHA256SUMS por versión).
+# To update Firefox: change FIREFOX_VERSION and FIREFOX_SHA256 together
+# (archive.mozilla.org publishes SHA256SUMS for each version).
 FROM base AS firefox
 # hadolint ignore=DL3008
 RUN apt-get update \
@@ -36,10 +36,10 @@ ENV FIREFOX_PATH=/opt/firefox/firefox
 COPY screen.sh atspi.py /usr/local/bin/
 USER node
 
-# Chrome for Testing: el Chrome estable normal ignora --load-extension.
-# Para actualizarlo: cambiar CHROME_VERSION y CHROME_SHA256 juntos. Google no
-# publica el SHA-256; se calcula al descargarlo y se compara el MD5 con el que
-# da el servidor (cabecera x-goog-hash).
+# Chrome for Testing: the normal stable Chrome ignores --load-extension.
+# To update it: change CHROME_VERSION and CHROME_SHA256 together. Google does not
+# publish the SHA-256; it is computed after the download, and the MD5 is compared
+# with the one that the server gives (header x-goog-hash).
 FROM base AS chrome
 # hadolint ignore=DL3008
 RUN apt-get update \

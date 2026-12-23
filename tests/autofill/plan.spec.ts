@@ -9,7 +9,7 @@ const plan = (name: FixtureName, text: string) =>
 const labPage = (name: string) => parseAttemptPage(loadLabFixture(name), LAB_URL[name]!);
 const labPlan = (name: string, text: string) => buildFillPlan(parseAnswerList(text).entries, labPage(name));
 
-// Laboratorio, «Una página»: 2 es verdadero/falso, 4 es de opción única (8, 10, 12).
+// Lab, "Una página" (one page): 2 is true/false, 4 is single choice (8, 10, 12).
 const TRUE_FALSE = [
   { letter: 'a', text: 'Verdadero' },
   { letter: 'b', text: 'Falso' },
@@ -21,13 +21,13 @@ const Q4_OPTIONS = [
 ];
 
 describe('buildFillPlan', () => {
-  it('una opción: marca sólo el radio de esa letra', () => {
+  it('one choice: checks only the radio of that letter', () => {
     expect(plan('dsop-02', '2. c').steps).toEqual([
       { number: 2, kind: 'single_choice', check: ['q13963:2_answer2'], uncheck: [] },
     ]);
   });
 
-  it('varias opciones: marca las pedidas y desmarca el resto, en orden de opciones', () => {
+  it('several choices: checks the requested ones and unchecks the rest, in choice order', () => {
     expect(plan('dsop-02', '1. d, a').steps).toEqual([
       {
         number: 1,
@@ -38,42 +38,42 @@ describe('buildFillPlan', () => {
     ]);
   });
 
-  it('ordena pasos y problemas por número de pregunta', () => {
+  it('sorts steps and issues by question number', () => {
     const p = plan('dsop-02', '3. a\n2. b\n12. a\n11. a');
     expect(p.steps.map((s) => s.number)).toEqual([2, 3]);
     expect(p.issues.map((i) => i.number)).toEqual([11, 12]);
   });
 
-  it('una pregunta de otra página no se aplica y dice en qué página está', () => {
+  it('a question of another page is not applied and it says which page it is on', () => {
     const p = plan('multipage-free-p0', '1. a\n7. b');
     expect(p.steps.map((s) => s.number)).toEqual([1]);
     expect(p.issues).toEqual([{ number: 7, reason: 'other-page', page: 1 }]);
   });
 
-  it('un número que no existe en el cuestionario se informa', () => {
+  it('a number that does not exist in the quiz is reported', () => {
     expect(plan('dsop-02', '42. a').issues).toEqual([{ number: 42, reason: 'not-in-quiz' }]);
   });
 
-  it('rechaza letras inexistentes, varias letras en una de opción única y tipos no soportados', () => {
+  it('rejects letters that do not exist, several letters in a single choice question and unsupported types', () => {
     expect(plan('dsop-02', '2. z').issues).toMatchObject([{ number: 2, reason: 'unknown-letter', letter: 'z' }]);
     expect(plan('dsop-02', '2. a,b').issues).toEqual([{ number: 2, reason: 'too-many-letters' }]);
     expect(plan('edge-cases', '2. a').issues).toEqual([{ number: 2, reason: 'unsupported' }]);
     expect(plan('dsop-02', '2. z').steps).toEqual([]);
   });
 
-  it('verdadero/falso se autollena con a y b', () => {
+  it('true/false is autofilled with a and b', () => {
     expect(plan('edge-cases', '1. b').steps).toEqual([
       { number: 1, kind: 'single_choice', check: ['q500:1_answerfalse'], uncheck: [] },
     ]);
   });
 
-  it('una letra inexistente sugiere las opciones de la pregunta (#18)', () => {
+  it('a letter that does not exist suggests the choices of the question (#18)', () => {
     expect(labPlan('attempt-una-pagina', '4. z').issues).toEqual([
       { number: 4, reason: 'unknown-letter', letter: 'z', options: Q4_OPTIONS },
     ]);
   });
 
-  it('verdadero/falso acepta Verdadero/Falso, True/False y V/F/T además de a y b (#18)', () => {
+  it('true/false accepts Verdadero/Falso, True/False and V/F/T besides a and b (#18)', () => {
     const checks = (text: string) => labPlan('attempt-una-pagina', text);
     for (const text of ['2. Falso', '2. falso.', '2. False', '2. F', '2. f)', '2. b']) {
       expect(checks(text), text).toEqual({
@@ -92,19 +92,19 @@ describe('buildFillPlan', () => {
     ]);
   });
 
-  it('en otras preguntas F es la letra f: se aplica si existe y si no, es una opción inexistente', () => {
+  it('in other questions F is the letter f: it is applied if it exists, and if not, it is a choice that does not exist', () => {
     expect(labPlan('attempt-una-pagina', '4. F').issues).toEqual([
       { number: 4, reason: 'unknown-letter', letter: 'f', options: Q4_OPTIONS },
     ]);
     const page = parseAttemptPage(loadFixture('dsop-02'), FIXTURE_URL['dsop-02']);
     const q2 = page.questions.find((q) => q.number === 2)!;
-    q2.choices.push({ ...q2.choices[0]!, letter: 'e', inputId: 'opcion-e' }, { ...q2.choices[0]!, letter: 'f', inputId: 'opcion-f' });
+    q2.choices.push({ ...q2.choices[0]!, letter: 'e', inputId: 'choice-e' }, { ...q2.choices[0]!, letter: 'f', inputId: 'choice-f' });
     expect(buildFillPlan(parseAnswerList('2. F').entries, page).steps).toEqual([
-      { number: 2, kind: 'single_choice', check: ['opcion-f'], uncheck: [] },
+      { number: 2, kind: 'single_choice', check: ['choice-f'], uncheck: [] },
     ]);
   });
 
-  it('Verdadero/Falso escrito en una pregunta que no es de verdadero/falso sugiere las opciones', () => {
+  it('Verdadero/Falso written in a question that is not true/false suggests the choices', () => {
     expect(labPlan('attempt-una-pagina', '4. Falso')).toEqual({
       steps: [],
       issues: [{ number: 4, reason: 'not-true-false', options: Q4_OPTIONS }],
@@ -114,7 +114,7 @@ describe('buildFillPlan', () => {
 });
 
 describe('hintLineErrors', () => {
-  it('añade las opciones de la pregunta a los errores de formato que la nombran (#18)', () => {
+  it('adds the choices of the question to the format errors that name it (#18)', () => {
     const { errors } = parseAnswerList('2. 0\n4. Mi respuesta\n9. 1\nhola\n2. a\n2. b');
     expect(hintLineErrors(errors, labPage('attempt-una-pagina'))).toStrictEqual([
       { line: 1, text: '2. 0', reason: 'format', number: 2, options: TRUE_FALSE },
@@ -125,7 +125,7 @@ describe('hintLineErrors', () => {
     ]);
   });
 
-  it('sin opciones (tipo no soportado) no añade nada', () => {
+  it('without choices (unsupported type) it adds nothing', () => {
     const { errors } = parseAnswerList('2. 0');
     expect(hintLineErrors(errors, parseAttemptPage(loadFixture('edge-cases'), FIXTURE_URL['edge-cases']))).toStrictEqual([
       { line: 1, text: '2. 0', reason: 'format', number: 2 },

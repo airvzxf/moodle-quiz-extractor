@@ -2,50 +2,55 @@
 
 <img src="store/icon.svg" alt="" width="96" align="right">
 
-Extensión para **Firefox y Chrome** que exporta un intento de cuestionario de Moodle™ a
-**Markdown, JSON e imágenes** (en un ZIP) y que **autollena respuestas** a partir de una
-lista en texto plano. **Nunca envía el intento**: el envío final siempre lo haces tú.
+Extension for **Firefox and Chrome** that exports a Moodle™ quiz attempt to
+**Markdown, JSON and images** (in a ZIP) and **autofills answers** from a plain
+text list. **It never submits the attempt**: you always do the final submission yourself.
 
-> **Local.** Todo ocurre en tu navegador con tu sesión de Moodle. La extensión no
-> manda tus cuestionarios ni tus respuestas a ningún servidor
-> ([política de privacidad](PRIVACY.md)).
+> **Local.** Everything happens in your browser with your Moodle session. The extension
+> does not send your quizzes or your answers to any server
+> ([privacy policy](PRIVACY.md)).
 
-Proyecto independiente: **no es oficial de Moodle** ni está afiliado, patrocinado o
-avalado por Moodle Pty Ltd. Moodle™ es una marca de Moodle Pty Ltd o de sus entidades
-asociadas.
+Independent project: it is **not an official Moodle product** and is not affiliated with,
+sponsored or endorsed by Moodle Pty Ltd. Moodle™ is a trademark of Moodle Pty Ltd or its
+associated entities.
 
-## Qué hace
+The interface of the extension is in Spanish only for now. This README quotes its buttons and
+messages as they are, with their meaning where it helps.
 
-- **Exportar** (botón *Descargar ZIP*): lee el intento abierto y, si tiene varias páginas
-  con navegación libre, también las demás. Descarga `<curso-unidad-titulo>.zip` con:
-  - `quiz.md`: el cuestionario legible;
-  - `quiz.json`: los mismos datos en formato estructurado;
-  - `quiz/`: las imágenes del enunciado y de las opciones.
-- **Exportar la revisión**: en la revisión de un intento terminado (`review.php`) el mismo
-  botón descarga `<curso-unidad-titulo>-revision.zip` con lo que contestaste, si cada
-  pregunta y opción fue correcta (✅ ◐ ❌ ➖), la puntuación, el resumen del intento y,
-  cuando Moodle los muestra, la respuesta correcta y la retroalimentación. Si la revisión
-  está paginada, incluye todas las preguntas. En la revisión no hay autollenado.
-- **Modo detallado** (casilla): el Markdown marca con `- [x]` lo que ya está seleccionado y
-  añade datos técnicos (origen, páginas, tipo Moodle, instrucción, imágenes, avisos).
-- **Autollenar**: pegas tus respuestas, pulsas *Revisar* para ver qué se aplicará y
-  *Aplicar en esta página* para marcarlas. En un intento de varias páginas, ve a cada
-  página y vuelve a pulsar *Aplicar*; la lista se conserva mientras dure la sesión del
-  navegador.
+## What it does
 
-Tipos soportados: opción única (incluye verdadero/falso) y opción múltiple. Las demás
-preguntas se exportan con su enunciado y un aviso, y no se autollenan.
+- **Export** (button *Descargar ZIP*, download ZIP): it reads the open attempt and, if it has
+  several pages with free navigation, also the other ones. It downloads
+  `<course-unit-title>.zip` with:
+  - `quiz.md`: the quiz in readable form;
+  - `quiz.json`: the same data in a structured format;
+  - `quiz/`: the images of the question text and of the options.
+- **Export the review**: in the review of a finished attempt (`review.php`) the same button
+  downloads `<course-unit-title>-revision.zip` (*revisión* is the Spanish word for review) with
+  what you answered, whether each question and option was correct (✅ ◐ ❌ ➖), the score, the
+  summary of the attempt and, when Moodle shows them, the correct answer and the feedback. If the
+  review has several pages, it includes all the questions. There is no autofill in the review.
+- **Detailed mode** (checkbox *Modo detallado*): the Markdown marks with `- [x]` what is
+  already selected and adds technical data (source, pages, Moodle type, instruction, images,
+  warnings).
+- **Autofill**: you paste your answers, click *Revisar* (check) to see what will be applied and
+  *Aplicar en esta página* (apply on this page) to select them. In an attempt with several
+  pages, go to each page and click *Aplicar* again; the list is kept for as long as the browser
+  session lasts.
 
-Con navegación **secuencial** Moodle no permite volver atrás, así que sólo se exporta la
-página que estás viendo.
+Supported types: single choice (includes true/false) and multiple choice. The other questions
+are exported with their text and a warning, and are not autofilled.
 
-En **Firefox para Android** se abre en el menú de Firefox → *Extensiones* → *Quiztractor*. Al
-pulsar *Descargar ZIP*, Firefox pide confirmar la descarga. Probado con Firefox 162 en
+With **sequential** navigation Moodle does not allow going back, so only the page you are
+viewing is exported.
+
+In **Firefox for Android** it opens from the Firefox menu → *Extensions* → *Quiztractor*. When
+you tap *Descargar ZIP*, Firefox asks you to confirm the download. Tested with Firefox 162 on
 Android 16.
 
-## Formato de la lista de respuestas
+## Format of the answer list
 
-Una respuesta por línea: número, separador opcional y una o varias letras.
+One answer per line: number, optional separator and one or more letters.
 
 ```text
 1. a
@@ -53,29 +58,32 @@ Una respuesta por línea: número, separador opcional y una o varias letras.
 3. a, c
 4 b d
 5. Falso
-# las líneas que empiezan por # o // se ignoran
+# lines that start with # or // are ignored
 ```
 
-**Verdadero/falso.** Moodle no pone letras en estas preguntas: la extensión las numera
-`a` (Verdadero) y `b` (Falso), en ese orden. También puedes escribir la respuesta como
-texto, sin distinguir mayúsculas: `Verdadero`, `V`, `True` o `T`, y `Falso`, `F` o
-`False`. Como `F` y `T` también son letras, una letra que existe en la pregunta gana:
-`F` es «Falso» sólo en una pregunta de verdadero/falso (que nunca tiene opción `f`), y
-en cualquier otra pregunta sigue siendo la letra `f`.
+**True/false.** Moodle does not put letters on these questions: the extension labels them `a`
+(*Verdadero*, true) and `b` (*Falso*, false), in that order. You can also write the answer as
+text; case does not matter: `Verdadero`, `V`, `True` or `T`, and `Falso`, `F` or `False`.
+As `F` and `T` are also letters, a letter that exists in the question wins: `F` is "Falso"
+only in a true/false question (which never has an option `f`), and in any other question it is
+still the letter `f`.
 
-Si una respuesta no se puede aplicar, *Revisar* lo dice y sugiere las opciones de la
-pregunta, por ejemplo:
+If an answer cannot be applied, *Revisar* says so and suggests the options of the question,
+for example:
 
 ```text
 Pregunta 3: la opción «e» no existe. Opciones: a. Volátil · b. Permanente · c. Óptica.
 Línea 2: formato no reconocido («2. 0»). Opciones de la pregunta 2: a. Verdadero · b. Falso. Ejemplo: «2. a».
 ```
 
-## Formato del Markdown
+The first message says that the option "e" does not exist in question 3; the second one, that
+the format of line 2 was not recognized, with an example of a valid answer.
 
-Pensado para verse bien en GitHub, Obsidian o VS Code: imágenes visibles, opciones como
-casillas y los datos de cada pregunta plegados. Con *Modo detallado* se marcan con
-`- [x]` las opciones seleccionadas y se añaden datos técnicos.
+## Format of the Markdown
+
+Designed to look good in GitHub, Obsidian or VS Code: visible images, options as checkboxes
+and the data of each question collapsed. With *Modo detallado* (detailed mode) the selected
+options are marked with `- [x]` and technical data is added.
 
 ```markdown
 # Actividad 1. Cuestionario
@@ -103,38 +111,38 @@ Selecciona una opción:
 </details>
 ```
 
-## Permisos
+## Permissions
 
-| Permiso | Para qué |
+| Permission | What for |
 |---|---|
-| `activeTab` + `scripting` | Leer la pestaña de Moodle **sólo cuando pulsas el icono**. |
-| `downloads` | Guardar el ZIP. |
-| `storage` | Recordar tu lista de respuestas durante la sesión del navegador (`storage.session`). |
+| `activeTab` + `scripting` | Read the Moodle tab **only when you click the icon**. |
+| `downloads` | Save the ZIP. |
+| `storage` | Remember your answer list during the browser session (`storage.session`). |
 
-No pide acceso a todos los sitios, ni cookies, ni recoge datos.
+It does not ask for access to all sites or for cookies, and it does not collect data.
 
-## Desarrollo
+## Development
 
-Requisitos: Node.js 24 o superior y pnpm 12.
+Requirements: Node.js 24 or later and pnpm 12.
 
 ```bash
 pnpm install
 pnpm exec wxt prepare
-pnpm compile          # TypeScript estricto
+pnpm compile          # strict TypeScript
 pnpm test             # Vitest + jsdom
 pnpm build:firefox    # .output/firefox-mv3
 pnpm build:chrome     # .output/chrome-mv3
-pnpm smoke:chrome     # prueba de humo con Chromium y un Moodle falso local
-pnpm smoke:firefox    # prueba de humo con Firefox (WebDriver BiDi)
-pnpm smoke:lab        # Chromium contra el laboratorio Moodle (ver abajo)
-pnpm smoke:lab:firefox # Firefox contra el laboratorio, con clics reales (ver abajo)
-pnpm smoke:lab:chrome  # lo mismo en Chromium
+pnpm smoke:chrome     # smoke test with Chromium and a fake local Moodle
+pnpm smoke:firefox    # smoke test with Firefox (WebDriver BiDi)
+pnpm smoke:lab        # Chromium against the Moodle lab (see below)
+pnpm smoke:lab:firefox # Firefox against the lab, with real clicks (see below)
+pnpm smoke:lab:chrome  # the same in Chromium
 ```
 
-Cargar en Firefox: `about:debugging#/runtime/this-firefox` → *Cargar complemento
-temporal…* → `.output/firefox-mv3/manifest.json`.
-Cargar en Chrome: `chrome://extensions` → *Modo de desarrollador* → *Cargar
-descomprimida* → `.output/chrome-mv3`.
+Load it in Firefox: `about:debugging#/runtime/this-firefox` → *Load Temporary Add-on…* →
+`.output/firefox-mv3/manifest.json`.
+Load it in Chrome: `chrome://extensions` → *Developer mode* → *Load unpacked* →
+`.output/chrome-mv3`.
 
 ### Build from the source ZIP
 
@@ -154,46 +162,46 @@ the submitted package; the ZIP itself may differ in size, because its compressio
 on the Node.js version. The tests are not in the source ZIP; they are in the
 [repository](https://github.com/airvzxf/quiztractor).
 
-`pnpm check:sources` comprueba todo esto, también en CI: compila el ZIP de fuentes en una
-carpeta vacía y compara el resultado.
+`pnpm check:sources` checks all this, also in CI: it builds the source ZIP in an empty folder
+and compares the result.
 
-### Publicar una versión
+### Publish a version
 
-Empujar un tag firmado `vX.Y.Z` lanza `.github/workflows/release.yml`: comprueba el tag,
-repite todo el CI y crea una [GitHub Release](https://github.com/airvzxf/quiztractor/releases)
-con los ZIP de Firefox, de Chrome y de fuentes, sus sumas (`SHA256SUMS`) y una
-*attestation* que dice de qué commit salieron. Después, si lo apruebas, envía la versión a
-[AMO](https://addons.mozilla.org/firefox/addon/quiztractor/) con esos mismos ZIP.
+Pushing a signed tag `vX.Y.Z` starts `.github/workflows/release.yml`: it checks the tag,
+repeats the whole CI and creates a [GitHub Release](https://github.com/airvzxf/quiztractor/releases)
+with the Firefox, Chrome and source ZIPs, their checksums (`SHA256SUMS`) and an *attestation*
+that says which commit they came from. Then, if you approve it, it submits the version to
+[AMO](https://addons.mozilla.org/firefox/addon/quiztractor/) with those same ZIPs.
 
-1. En una PR: sube `version` en `package.json` y pon en [`CHANGELOG.md`](CHANGELOG.md) la
-   sección `## [X.Y.Z] - AAAA-MM-DD`. Esa sección será el texto de la Release.
-2. Con la PR fusionada y el CI de `main` en verde, firma el tag, compruébalo y empújalo:
+1. In a PR: raise `version` in `package.json` and add to [`CHANGELOG.md`](CHANGELOG.md) the
+   section `## [X.Y.Z] - YYYY-MM-DD`. That section will be the text of the Release.
+2. With the PR merged and the CI of `main` green, sign the tag, check it and push it:
 
    ```bash
    git switch main && git pull
    git tag -s v0.2.0 -m 'Quiztractor 0.2.0'
-   tools/release/verify-tag.sh v0.2.0   # lo mismo que comprobará GitHub
+   tools/release/verify-tag.sh v0.2.0   # the same checks that GitHub will do
    git push origin v0.2.0
    ```
 
-Para ensayar, usa antes un tag `vX.Y.Z-rc.N` sobre el mismo commit: publica los mismos
-paquetes, con la misma versión, como *prerelease*. Si un release falla por algo ajeno al
-código antes de crear la Release, repítelo con `gh workflow run release.yml --ref vX.Y.Z`;
-si la Release ya existe, esa orden falla.
+To rehearse, first use a tag `vX.Y.Z-rc.N` on the same commit: it publishes the same packages,
+with the same version, as a *prerelease*. If a release fails for a reason unrelated to the code
+before the Release is created, repeat it with `gh workflow run release.yml --ref vX.Y.Z`; if the
+Release already exists, that command fails.
 
-El release se detiene antes de compilar si el tag no está firmado con una clave PGP de
-`.github/trusted-signers.asc` (se lee la de `main`), si su commit no está en `main`, si la
-versión no es la de `package.json` o si faltan las notas.
+The release stops before building if the tag is not signed with a PGP key of
+`.github/trusted-signers.asc` (the one in `main` is read), if its commit is not in `main`, if the
+version is not the one in `package.json` or if the notes are missing.
 
-El envío a AMO (job *Enviar a AMO*) espera tu aprobación en GitHub: Actions → la ejecución →
-*Review deployments*. Hazlo antes de 14 días, cuando caducan los paquetes del CI. En un
-`-rc.N`, al aprobarlo, sólo se sube el ZIP de Firefox para que AMO lo valide: no se crea
-ninguna versión, y el job falla si la validación tiene errores.
+The submission to AMO (job *Submit to AMO*) waits for your approval in GitHub: Actions → the
+run → *Review deployments*. Do it within 14 days, which is when the packages of the CI expire. In
+an `-rc.N`, when you approve it, only the Firefox ZIP is uploaded so that AMO validates it: no
+version is created, and the job fails if the validation has errors.
 
-Si sólo falla el envío, repite ese job con `gh run rerun <id> --failed`. AMO no acepta dos
-veces el mismo número de versión y recibe las fuentes en otra petición: si responde que la
-versión ya existe, ábrela en [su panel](https://addons.mozilla.org/developers/), comprueba que
-está enviada y sube allí `quiztractor-X.Y.Z-sources.zip` si falta.
+If only the submission fails, repeat that job with `gh run rerun <id> --failed`. AMO does not
+accept the same version number twice and receives the sources in another request: if it answers
+that the version already exists, open it in [its dashboard](https://addons.mozilla.org/developers/),
+check that it was submitted, and upload `quiztractor-X.Y.Z-sources.zip` there if it is missing.
 
 The job *Submit to the Chrome Web Store* sends the Chrome ZIP to
 [its item](https://chromewebstore.google.com/detail/fjommcoibagimcmfnbbjloibfabcbhpc). It waits
@@ -210,7 +218,7 @@ the CI have expired and the job cannot be rerun: upload the Chrome ZIP of the Gi
 hand in the dashboard.
 
 The API cannot edit the listing: change the texts, the screenshots and the privacy tab by hand in
-the dashboard. The same goes for the demo password of the «Test instructions»: before approving
+the dashboard. The same goes for the demo password of the "Test instructions": before approving
 the job, check that the one in [`store/README.md`](store/README.md) is still the one on the demo's
 login page, and if it changed, update it there and in the dashboard.
 
@@ -222,83 +230,81 @@ The environment `chrome-web-store` of the repository needs three variables and n
 - `CWS_WORKLOAD_IDENTITY_PROVIDER`: the full resource name of the Google Cloud provider that
   trusts the login of this workflow (`projects/…/providers/…`).
 
-Para comprobar un paquete descargado, en la carpeta donde está:
+To check a downloaded package, in the folder where it is:
 
 ```bash
 sha256sum --check --ignore-missing SHA256SUMS
 gh attestation verify quiztractor-0.2.0-firefox.zip --repo airvzxf/quiztractor
 ```
 
-La v0.1.0 salió con el nombre anterior, Quiz Extractor (`moodle-quiz-extractor`), y con otro
-identificador en Firefox: una versión nueva no la sustituye, así que hay que quitarla antes.
-Su *attestation* sólo se comprueba con la ruta antigua del repositorio:
+v0.1.0 came out with the previous name, Quiz Extractor (`moodle-quiz-extractor`), and with another
+identifier in Firefox: a new version does not replace it, so you have to remove it first. Its
+*attestation* can only be checked with the old path of the repository:
 
 ```bash
 gh attestation verify moodle-quiz-extractor-0.1.0-firefox.zip --repo airvzxf/moodle-quiz-extractor
 ```
 
-### Publicar en las tiendas
+### Publish in the stores
 
-Los textos, las capturas y las respuestas de los formularios están en
-[`store/`](store/README.md).
+The texts, the screenshots and the answers to the forms are in [`store/`](store/README.md).
 
-### Laboratorio Moodle
+### Moodle lab
 
-Un Moodle 5.3 real en tu máquina, con cuestionarios inventados que cubren todos los
-casos: una página, varias páginas con navegación libre y secuencial, imágenes, opción
-múltiple, tipos no soportados e intentos terminados para la revisión. Así no hace falta
-usar exámenes reales ni se filtran preguntas, respuestas ni sesiones.
+A real Moodle 5.3 on your machine, with made-up quizzes that cover all the cases: one page,
+several pages with free and sequential navigation, images, multiple choice, unsupported types and
+finished attempts for the review. This way there is no need to use real exams, and no questions,
+answers or sessions leak.
 
-Requisitos: `podman`, unos 2 GB de disco y ~8 minutos la primera vez.
+Requirements: `podman`, about 2 GB of disk and ~8 minutes the first time.
 
 ```bash
-tools/moodle-lab/lab.sh up        # descarga, instala y siembra → http://127.0.0.1:8765
-pnpm smoke:lab                    # Chromium contra el laboratorio, con el popup como pestaña
-pnpm smoke:lab:firefox            # la extensión normal en Firefox, en una pantalla virtual
-pnpm smoke:lab:chrome             # la extensión normal en Chromium, en una pantalla virtual
-pnpm lab:capture                  # vuelve a capturar tests/fixtures/lab/
-tools/moodle-lab/lab.sh seed      # recrea el curso y los intentos
-tools/moodle-lab/lab.sh stop      # lo detiene (conserva datos)
-tools/moodle-lab/lab.sh destroy   # lo borra todo
+tools/moodle-lab/lab.sh up        # downloads, installs and seeds → http://127.0.0.1:8765
+pnpm smoke:lab                    # Chromium against the lab, with the popup as a tab
+pnpm smoke:lab:firefox            # the normal extension in Firefox, on a virtual screen
+pnpm smoke:lab:chrome             # the normal extension in Chromium, on a virtual screen
+pnpm lab:capture                  # captures tests/fixtures/lab/ again
+tools/moodle-lab/lab.sh seed      # recreates the course and the attempts
+tools/moodle-lab/lab.sh stop      # stops it (keeps the data)
+tools/moodle-lab/lab.sh destroy   # deletes everything
 ```
 
-Usuarios: `estudiante1` / `Estudiante-lab-1` y `admin` / `Admin-lab-1` (sólo locales;
-el pod escucha únicamente en `127.0.0.1`). Las preguntas están en
-`tools/moodle-lab/questions.xml` (Moodle XML); `seed.php` crea el curso, los
-cuestionarios y los intentos. Las versiones de Moodle y de las imágenes están fijadas en
-`lab.sh`. Los datos viven en `~/.cache/mqx-moodle-lab` (cámbialo con `MQX_LAB_DIR`). Si
-el puerto 8765 está ocupado, usa otro: `MQX_LAB_PORT=8775 tools/moodle-lab/lab.sh up`.
+Users: `estudiante1` / `Estudiante-lab-1` and `admin` / `Admin-lab-1` (local only; the pod listens
+only on `127.0.0.1`). The questions are in `tools/moodle-lab/questions.xml` (Moodle XML);
+`seed.php` creates the course, the quizzes and the attempts. The versions of Moodle and of the
+images are pinned in `lab.sh`. The data lives in `~/.cache/mqx-moodle-lab` (change it with
+`MQX_LAB_DIR`). If port 8765 is in use, choose another one:
+`MQX_LAB_PORT=8775 tools/moodle-lab/lab.sh up`.
 
-### Clics reales en una pantalla virtual
+### Real clicks on a virtual screen
 
-`pnpm smoke:lab:firefox` y `pnpm smoke:lab:chrome` recorren la lista de comprobación
-M1–M8 (issue #4) sin nadie delante. Usan la extensión **normal**, la misma que se
-empaqueta: abren el popup con un clic real en su icono, así que también prueban el permiso
-`activeTab`. Las demás pruebas de humo abren el popup como pestaña y no lo cubren.
+`pnpm smoke:lab:firefox` and `pnpm smoke:lab:chrome` go through the checklist M1–M8 (issue #4)
+unattended. They use the **normal** extension, the same one that is packaged: they open the popup
+with a real click on its icon, so they also test the `activeTab` permission. The other smoke tests
+open the popup as a tab and do not cover it.
 
-Todo ocurre en un contenedor de `podman` (`tools/browser-box/`) con su propia pantalla,
-ratón y teclado: no toca tu escritorio ni tu navegador. El popup se lee por accesibilidad,
-como lo haría un lector de pantalla. Al terminar quedan las capturas en
-`.output-smoke/firefox-box/` o `.output-smoke/chrome-box/`; si algo falla, `fallo.png` y
-`fallo.json` muestran lo que había en pantalla. Cada prueba tarda alrededor de un minuto y medio; la
-primera vez construye además la imagen (unos minutos y más de 1 GB por navegador).
+Everything happens in a `podman` container (`tools/browser-box/`) with its own screen, mouse and
+keyboard: it does not touch your desktop or your browser. The popup is read through accessibility,
+as a screen reader would do. At the end the captures are in `.output-smoke/firefox-box/` or
+`.output-smoke/chrome-box/`; if something fails, `failure.png` and `failure.json` show what was on
+the screen. Each test takes about a minute and a half; the first time it also builds the image (a
+few minutes and more than 1 GB per browser).
 
-El navegador de Chromium es *Chrome for Testing*, porque el Chrome normal ya no deja cargar
-una extensión desde la línea de órdenes. Conserva su propio aislamiento (*sandbox*) dentro
-del contenedor: el equipo debe permitir espacios de nombres de usuario sin privilegios.
+The Chromium browser is *Chrome for Testing*, because normal Chrome no longer allows loading an
+extension from the command line. It keeps its own isolation (*sandbox*) inside the container: the
+computer must allow unprivileged user namespaces.
 
-Las dos pruebas usan el mismo intento: ejecútalas una después de otra, no a la vez. Vuelven
-a sembrar el laboratorio al empezar y dejan respuestas guardadas en el cuestionario
-«libre»: ejecuta `tools/moodle-lab/lab.sh seed` antes de `pnpm lab:capture`.
+Both tests use the same attempt: run them one after the other, not at the same time. They seed the
+lab again at the start and leave answers saved in the "libre" quiz: run
+`tools/moodle-lab/lab.sh seed` before `pnpm lab:capture`.
 
-### Fixtures de prueba
+### Test fixtures
 
-- `tests/fixtures/lab/`: páginas del laboratorio (`pnpm lab:capture`). Son la referencia
-  para casos nuevos.
-- `tests/fixtures/*.html`: páginas reales de la UnADM **reducidas y sin datos
-  personales**, y fixtures sintéticas. No se añaden más páginas de la UnADM: los casos
-  nuevos salen del laboratorio.
+- `tests/fixtures/lab/`: pages of the lab (`pnpm lab:capture`). They are the reference for new
+  cases.
+- `tests/fixtures/*.html`: real pages of the UnADM, **reduced and without personal data**, and
+  synthetic fixtures. No more pages of the UnADM are added: new cases come from the lab.
 
-## Licencia
+## License
 
 [GNU AGPL v3](LICENSE).

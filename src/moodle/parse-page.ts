@@ -12,17 +12,17 @@ import type {
 } from '@/domain/types';
 import { cleanUrl, normalizeSpace } from '@/shared/text';
 
-/** true si la ruta de `url` termina en /mod/quiz/attempt.php. */
+/** true if the path of `url` ends in /mod/quiz/attempt.php. */
 export function isAttemptUrl(url: string): boolean {
   return quizPageKind(url) === 'attempt';
 }
 
-/** true si la ruta termina en /mod/quiz/attempt.php o /mod/quiz/review.php. */
+/** true if the path ends in /mod/quiz/attempt.php or /mod/quiz/review.php. */
 export function isQuizPageUrl(url: string): boolean {
   return quizPageKind(url) !== null;
 }
 
-/** 'attempt' (attempt.php), 'review' (review.php) o null. */
+/** 'attempt' (attempt.php), 'review' (review.php) or null. */
 export function quizPageKind(url: string): QuizPageKind | null {
   let path: string;
   try {
@@ -36,18 +36,18 @@ export function quizPageKind(url: string): QuizPageKind | null {
 }
 
 /**
- * Selector de las preguntas de la página. En el intento viven en
- * form#responseform; en la revisión no hay ese formulario y van dentro de
- * #region-main (verificado con Moodle 5.3, laboratorio #12).
+ * Selector of the questions of the page. In the attempt they live in
+ * form#responseform; the review does not have that form and they are inside
+ * #region-main (verified with Moodle 5.3, lab #12).
  */
 export function questionSelector(kind: QuizPageKind): string {
   return kind === 'review' ? '#region-main div.que' : 'form#responseform div.que';
 }
 
 /**
- * Lee el bloque de navegación (`a.qnbutton[data-quiz-page]`).
- * - Botones sin número (bloques de información "i") se ignoran.
- * - Sin botones numerados: entries = [], pages = [currentPage], mode = 'sequential'.
+ * Reads the navigation block (`a.qnbutton[data-quiz-page]`).
+ * - Buttons without a number (information blocks "i") are ignored.
+ * - Without numbered buttons: entries = [], pages = [currentPage], mode = 'sequential'.
  */
 export function readNavigation(doc: Document): Navigation {
   const thispage = doc.querySelector('input[name="thispage"]')?.getAttribute('value');
@@ -55,8 +55,8 @@ export function readNavigation(doc: Document): Navigation {
 
   const byNumber = new Map<number, NavEntry>();
   let allFree = true;
-  // Libre: <a class="qnbutton free">. Secuencial: Moodle pinta <span
-  // class="qnbutton sequential"> (verificado con Moodle 5.3, laboratorio #12).
+  // Free: <a class="qnbutton free">. Sequential: Moodle draws <span
+  // class="qnbutton sequential"> (verified with Moodle 5.3, lab #12).
   for (const a of Array.from(doc.querySelectorAll('.qnbutton[data-quiz-page]'))) {
     const match = (a.textContent ?? '').match(/\d+/);
     const page = toInt(a.getAttribute('data-quiz-page'));
@@ -76,11 +76,11 @@ export function readNavigation(doc: Document): Navigation {
 }
 
 /**
- * Lee una página de intento ya cargada. `pageUrl` es la URL con la que se
- * obtuvo el documento: se usa para resolver imágenes relativas y para leer
- * `attempt` y `cmid`. Sólo se leen las preguntas de `questionSelector`: en
- * review.php además el resumen, el resultado de cada pregunta y opción, la
- * respuesta correcta y la retroalimentación (lo que Moodle muestre).
+ * Reads an attempt page that is already loaded. `pageUrl` is the URL that gave
+ * the document: it is used to resolve relative images and to read `attempt` and
+ * `cmid`. Only the questions of `questionSelector` are read: in review.php also
+ * the summary, the result of each question and choice, the correct answer and
+ * the feedback (whatever Moodle shows).
  */
 export function parseAttemptPage(doc: Document, pageUrl: string): ParsedPage {
   const kind = quizPageKind(pageUrl) ?? 'attempt';
@@ -217,7 +217,7 @@ function parseChoice(input: HTMLInputElement, index: number, pageUrl: string): C
   };
 }
 
-/** Clase de resultado de `.que` en la revisión; en un intento no aparece. */
+/** Result class of `.que` in the review; it does not appear in an attempt. */
 function questionOutcome(block: Element): QuestionOutcome | null {
   const c = block.classList;
   if (c.contains('correct')) return 'correct';
@@ -227,7 +227,7 @@ function questionOutcome(block: Element): QuestionOutcome | null {
   return null;
 }
 
-/** Moodle marca así sólo las opciones elegidas (p. ej. <div class="r0 correct">). */
+/** Moodle marks only the chosen choices like this (e.g. <div class="r0 correct">). */
 function choiceOutcome(container: Element): Choice['outcome'] {
   const c = container.classList;
   if (c.contains('correct')) return 'correct';

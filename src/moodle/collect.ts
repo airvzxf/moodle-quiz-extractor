@@ -1,10 +1,10 @@
 import type { ExportWarning, ParsedPage, Question, QuizDocument } from '@/domain/types';
 import { parseAttemptPage, questionSelector, readNavigation } from '@/moodle/parse-page';
 
-/** Carga una página del intento (GET con la sesión de la persona) como Document. */
+/** Loads a page of the attempt (GET with the session of the person) as a Document. */
 export type LoadPage = (url: string) => Promise<Document>;
 
-/** URL de la página `page` del mismo intento: fija `page` y quita el fragmento. */
+/** URL of the page `page` of the same attempt: sets `page` and removes the fragment. */
 export function pageUrl(currentUrl: string, page: number): string {
   const url = new URL(currentUrl);
   url.searchParams.set('page', String(page));
@@ -13,21 +13,21 @@ export function pageUrl(currentUrl: string, page: number): string {
 }
 
 /**
- * Reúne el cuestionario completo a partir de la página actual.
- * - Navegación 'free' con varias páginas: carga las demás páginas EN ORDEN
- *   ascendente con `loadPage(pageUrl(currentUrl, n))`, una a la vez. Una página
- *   se acepta sólo si tiene form#responseform y su `thispage` es n; si no (o si
- *   loadPage lanza), se añade el aviso {code:'page-unavailable', detail:String(n)}.
- * - Navegación 'sequential' con varias páginas: no carga nada y añade
+ * Gathers the whole quiz starting from the current page.
+ * - 'free' navigation with several pages: loads the other pages IN ascending
+ *   ORDER with `loadPage(pageUrl(currentUrl, n))`, one at a time. A page is
+ *   accepted only if it has form#responseform and its `thispage` is n; if not (or
+ *   if loadPage throws), it adds the warning {code:'page-unavailable', detail:String(n)}.
+ * - 'sequential' navigation with several pages: loads nothing and adds
  *   {code:'sequential-navigation', detail:String(currentPage)}.
- * - Cada pregunta 'unsupported' añade {code:'unsupported-question', detail:String(number)}.
- * - Revisión (review.php): si faltan preguntas de la navegación en la página
- *   actual, carga UNA vez la versión con todas (`showAllUrl`); si falla, añade
- *   'page-unavailable' por cada página de la que falten preguntas.
- * Orden de avisos: navegación/páginas primero (por página), luego preguntas (por número).
- * Las preguntas se ordenan por número; un número repetido conserva la primera.
+ * - Each 'unsupported' question adds {code:'unsupported-question', detail:String(number)}.
+ * - Review (review.php): if questions of the navigation are missing on the current
+ *   page, it loads ONCE the version with all of them (`showAllUrl`); if that fails,
+ *   it adds 'page-unavailable' for each page with missing questions.
+ * Order of the warnings: navigation/pages first (by page), then questions (by number).
+ * The questions are sorted by number; for a repeated number the first one is kept.
  */
-/** URL de la revisión con todas las preguntas en una página (showall=1, sin page). */
+/** URL of the review with all the questions on one page (showall=1, without page). */
 export function showAllUrl(currentUrl: string): string {
   const url = new URL(currentUrl);
   url.searchParams.delete('page');

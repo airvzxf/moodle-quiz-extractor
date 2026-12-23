@@ -1,98 +1,98 @@
-// Modelo de datos compartido por todas las capas. Sólo tipos: sin lógica.
+// Data model shared by all the layers. Types only: no logic.
 //
-// Regla: el modelo guarda DATOS deterministas y comparables. Los textos para
-// la persona (Markdown, mensajes del popup) se construyen al presentarlos.
+// Rule: the model holds deterministic, comparable DATA. The texts for the
+// person (Markdown, popup messages) are built when they are shown.
 
-/** Tipo de pregunta según los controles que contiene (no según la clase CSS). */
+/** Question type according to the controls it contains (not to the CSS class). */
 export type QuestionKind = 'single_choice' | 'multiple_choice' | 'unsupported';
 
-/** Página de intento (attempt.php) o de revisión de un intento terminado (review.php). */
+/** Attempt page (attempt.php) or review page of a finished attempt (review.php). */
 export type QuizPageKind = 'attempt' | 'review';
 
-/** Resultado de una pregunta en la revisión (clase de `.que`); null fuera de la revisión. */
+/** Result of a question in the review (class of `.que`); null outside the review. */
 export type QuestionOutcome = 'correct' | 'partial' | 'incorrect' | 'unanswered';
 
-/** Fila del resumen de la revisión (`table.quizreviewsummary`), tal como la muestra Moodle. */
+/** Row of the review summary (`table.quizreviewsummary`), exactly as Moodle shows it. */
 export interface ReviewRow {
   label: string;
   value: string;
 }
 
-/** Imagen referenciada por una pregunta u opción. */
+/** Image referenced by a question or a choice. */
 export interface QuizImage {
-  /** URL absoluta, SIN query ni fragmento (nunca lleva sesskey ni tokens). */
+  /** Absolute URL, WITHOUT query or fragment (it never carries sesskey or tokens). */
   url: string;
-  /** Texto alternativo tal como aparece en la página ('' si no tiene). */
+  /** Alternative text exactly as it appears on the page ('' if it has none). */
   alt: string;
 }
 
 export interface Choice {
-  /** Letra en minúscula: la de `.answernumber` o, si no existe, a, b, c… por orden. */
+  /** Letter in lower case: the one in `.answernumber` or, if there is none, a, b, c… in order. */
   letter: string;
-  /** Texto visible de la opción con espacios normalizados ('' si sólo tiene imagen). */
+  /** Visible text of the choice with normalized spaces ('' if it only has an image). */
   text: string;
-  /** true si el control está marcado en la página exportada. */
+  /** true if the control is checked on the exported page. */
   selected: boolean;
-  /** `id` del <input> en la página (p. ej. "q13963:2_answer1"). */
+  /** `id` of the <input> on the page (e.g. "q13963:2_answer1"). */
   inputId: string;
-  /** Revisión: 'correct' | 'partial' | 'incorrect' si la opción elegida lo indica; si no, null. */
+  /** Review: 'correct' | 'partial' | 'incorrect' if the chosen choice says so; otherwise, null. */
   outcome: Exclude<QuestionOutcome, 'unanswered'> | null;
-  /** Revisión: retroalimentación de la opción (`.specificfeedback` dentro de ella), o null. */
+  /** Review: feedback of the choice (`.specificfeedback` inside it), or null. */
   feedback: string | null;
   images: QuizImage[];
 }
 
 export interface Question {
-  /** Número visible (`.qno`). Nunca el slot. */
+  /** Visible number (`.qno`). Never the slot. */
   number: number;
-  /** Slot de Moodle: último segmento del id "question-<uso>-<slot>". */
+  /** Moodle slot: last segment of the id "question-<usage>-<slot>". */
   slot: number;
-  /** Página del intento (0 = primera), tal como la usa Moodle. */
+  /** Page of the attempt (0 = first), as Moodle uses it. */
   page: number;
   kind: QuestionKind;
-  /** Primera clase después de `que` (p. ej. "multichoice", "truefalse", "shortanswer"). */
+  /** First class after `que` (e.g. "multichoice", "truefalse", "shortanswer"). */
   moodleType: string;
-  /** Enunciado: textContent de `.qtext` con espacios normalizados. */
+  /** Question text: textContent of `.qtext` with normalized spaces. */
   text: string;
-  /** Texto de `legend.prompt` sin el número oculto (p. ej. "Seleccione una:"), o null. */
+  /** Text of `legend.prompt` without the hidden number (e.g. "Seleccione una:"), or null. */
   instruction: string | null;
-  /** Texto de `.info .state` (p. ej. "Sin responder aún"), o null. */
+  /** Text of `.info .state` (e.g. "Sin responder aún"), or null. */
   state: string | null;
-  /** Texto de `.info .grade` (p. ej. "Puntaje de 10.00"), o null. */
+  /** Text of `.info .grade` (e.g. "Puntaje de 10.00"), or null. */
   grade: string | null;
-  /** Revisión: resultado según la clase de `.que`; null en un intento. */
+  /** Review: result according to the class of `.que`; null in an attempt. */
   outcome: QuestionOutcome | null;
-  /** Revisión: texto de `.rightanswer` (p. ej. "La respuesta correcta es: Linux"), o null. */
+  /** Review: text of `.rightanswer` (e.g. "La respuesta correcta es: Linux"), or null. */
   rightAnswer: string | null;
-  /** Revisión: texto de `.generalfeedback`, o null. */
+  /** Review: text of `.generalfeedback`, or null. */
   generalFeedback: string | null;
-  /** Vacío cuando kind === 'unsupported'. */
+  /** Empty when kind === 'unsupported'. */
   choices: Choice[];
-  /** Imágenes del enunciado, en orden de aparición. */
+  /** Images of the question text, in order of appearance. */
   images: QuizImage[];
 }
 
-/** Pregunta según el bloque de navegación (existe aunque esté en otra página). */
+/** Question according to the navigation block (it exists even if it is on another page). */
 export interface NavEntry {
   number: number;
   page: number;
 }
 
 export interface Navigation {
-  /** Una entrada por pregunta numerada, ordenadas por número. */
+  /** One entry per numbered question, sorted by number. */
   entries: NavEntry[];
-  /** Páginas distintas, ordenadas ascendentemente. Nunca vacío si hay entradas. */
+  /** Distinct pages, in ascending order. Never empty if there are entries. */
   pages: number[];
-  /** Página que se está mostrando (input name="thispage"). */
+  /** Page being shown (input name="thispage"). */
   currentPage: number;
-  /** 'free' si todos los botones tienen la clase `free`; 'sequential' si ninguno. */
+  /** 'free' if all the buttons have the class `free`; 'sequential' if none does. */
   mode: 'free' | 'sequential';
 }
 
-/** Lo que se lee de UNA página de intento. */
+/** What is read from ONE attempt page. */
 export interface ParsedPage {
   kind: QuizPageKind;
-  /** Resumen de la revisión; vacío en un intento. */
+  /** Summary of the review; empty in an attempt. */
   summary: ReviewRow[];
   course: string | null;
   unit: string | null;
@@ -101,54 +101,54 @@ export interface ParsedPage {
   attemptId: number | null;
   cmid: number | null;
   navigation: Navigation;
-  /** Sólo las preguntas numeradas de esta página, en orden de documento. */
+  /** Only the numbered questions of this page, in document order. */
   questions: Question[];
 }
 
 export type WarningCode =
-  /** La página N no se pudo leer (sesión caducada, error HTTP, página inesperada). */
+  /** Page N could not be read (expired session, HTTP error, unexpected page). */
   | 'page-unavailable'
-  /** Navegación secuencial: sólo se exporta la página actual. */
+  /** Sequential navigation: only the current page is exported. */
   | 'sequential-navigation'
-  /** Pregunta con controles no soportados: se exporta sin opciones. */
+  /** Question with unsupported controls: it is exported without choices. */
   | 'unsupported-question'
-  /** Imagen que no se pudo descargar; el Markdown enlaza la URL original. */
+  /** Image that could not be downloaded; the Markdown links the original URL. */
   | 'image-not-downloaded';
 
 export interface ExportWarning {
   code: WarningCode;
-  /** Dato determinista que acompaña al código: número de página, de pregunta o URL. */
+  /** Deterministic value that goes with the code: page number, question number or URL. */
   detail: string;
 }
 
-/** Documento canónico de un cuestionario (es lo que se guarda como JSON). */
+/** Canonical document of a quiz (this is what is saved as JSON). */
 export interface QuizDocument {
-  /** 2: añade kind, summary y los campos de revisión de preguntas y opciones. */
+  /** 2: adds kind, summary and the review fields of questions and choices. */
   schemaVersion: 2;
   kind: QuizPageKind;
-  /** Resumen de la revisión; vacío en un intento. */
+  /** Summary of the review; empty in an attempt. */
   summary: ReviewRow[];
   course: string | null;
   unit: string | null;
   title: string;
   section: string | null;
   source: {
-    /** p. ej. "https://moodle.example.test" */
+    /** e.g. "https://moodle.example.test" */
     origin: string;
-    /** "/mod/quiz/attempt.php" o "/mod/quiz/review.php". */
+    /** "/mod/quiz/attempt.php" or "/mod/quiz/review.php". */
     path: string;
     attemptId: number | null;
     cmid: number | null;
   };
   navigation: 'free' | 'sequential';
-  /** Páginas incluidas en la exportación, ascendentes. */
+  /** Pages included in the export, ascending. */
   pages: number[];
-  /** Todas las preguntas exportadas, ordenadas por número. */
+  /** All the exported questions, sorted by number. */
   questions: Question[];
   warnings: ExportWarning[];
 }
 
-/** Estado de la pestaña activa que el popup necesita para dibujarse. */
+/** State of the active tab that the popup needs to draw itself. */
 export type PageStatus =
   | { kind: 'not-attempt' }
   | { kind: 'login' }
@@ -158,15 +158,15 @@ export type PageStatus =
       currentPage: number;
       pages: number[];
       mode: 'free' | 'sequential';
-      /** Números de pregunta en la página actual. */
+      /** Question numbers on the current page. */
       onPage: number[];
-      /** Total de preguntas numeradas según la navegación. */
+      /** Total of numbered questions according to the navigation. */
       total: number;
     }
   | { kind: 'review'; title: string; total: number };
 
 /**
- * Cómo quedó la descarga del ZIP: los estados de browser.downloads o, en
- * Android, 'requested': Firefox pregunta y no avisa de la respuesta.
+ * How the download of the ZIP ended: the states of browser.downloads or, on
+ * Android, 'requested': Firefox asks and does not report the answer.
  */
 export type DownloadResult = 'complete' | 'interrupted' | 'in_progress' | 'requested';

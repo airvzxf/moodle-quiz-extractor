@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// Captura páginas reales del laboratorio Moodle (issue #12) como fixtures.
+// Captures real pages of the Moodle lab (issue #12) as fixtures.
 //
-// Inicia sesión como el estudiante del laboratorio, abre cada intento
-// (attempt.php, todas sus páginas) y cada revisión (review.php), y guarda
-// en tests/fixtures/lab/ sólo las partes que lee la extensión, sin <script>
-// ni <style>, con la sesskey y el origen reemplazados. El contenido es inventado
-// (questions.xml): no hay datos personales.
+// It logs in as the student of the lab, opens each attempt (attempt.php, all
+// its pages) and each review (review.php), and saves in tests/fixtures/lab/
+// only the parts that the extension reads, without <script> or <style>, with
+// the sesskey and the origin replaced. The content is made up (questions.xml):
+// there is no personal data.
 //
-// Uso: node tools/moodle-lab/capture.mjs   (requiere `lab.sh up`)
+// Usage: node tools/moodle-lab/capture.mjs   (requires `lab.sh up`)
 // Variables: MQX_LAB_DIR, CHROMIUM_PATH.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -25,14 +25,14 @@ const origin = new URL(seed.wwwroot).origin;
 
 const CANDIDATES = [process.env.CHROMIUM_PATH, '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome-stable'];
 const executablePath = CANDIDATES.find((p) => p && existsSync(p));
-if (!executablePath) throw new Error('No se encontró Chromium; define CHROMIUM_PATH.');
+if (!executablePath) throw new Error('Chromium was not found; set CHROMIUM_PATH.');
 
 function clean(raw) {
   const { document } = new JSDOM(raw, { virtualConsole: new VirtualConsole() }).window;
   const sesskey = document.querySelector('input[name="sesskey"]')?.getAttribute('value');
-  // Sólo lo que lee la extensión (como tools/make-fixture.mjs): migas de pan,
-  // encabezado, contenido principal (formulario del intento o resumen de la
-  // revisión) y el bloque de navegación del cuestionario.
+  // Only what the extension reads (like tools/make-fixture.mjs): breadcrumbs,
+  // header, main content (form of the attempt or summary of the review) and the
+  // navigation block of the quiz.
   const parts = [
     document.querySelector('ol.breadcrumb')?.closest('nav'),
     document.querySelector('#page-header'),
@@ -59,23 +59,23 @@ function clean(raw) {
   return html
     .replaceAll(origin, FAKE_ORIGIN)
     .replaceAll(encodeURIComponent(origin), encodeURIComponent(FAKE_ORIGIN))
-    .replaceAll(origin.replaceAll('/', '\\/'), FAKE_ORIGIN.replaceAll('/', '\\/')) // JSON con barras escapadas
-    .replaceAll(`${real.hostname.replaceAll('.', '-')}--${real.port}`, fake.hostname.replaceAll('.', '-')); // clase de <body>
+    .replaceAll(origin.replaceAll('/', '\\/'), FAKE_ORIGIN.replaceAll('/', '\\/')) // JSON with escaped slashes
+    .replaceAll(`${real.hostname.replaceAll('.', '-')}--${real.port}`, fake.hostname.replaceAll('.', '-')); // class of <body>
 }
 
 const browser = await chromium.launch({ executablePath, headless: true });
 const page = await browser.newPage();
-// El HTML llega completo del servidor; no hace falta esperar CSS ni JS (la
-// primera carga tras purgar cachés recompila el tema y tarda).
+// The HTML comes complete from the server; there is no need to wait for CSS or JS
+// (the first load after purging the caches recompiles the theme and is slow).
 page.setDefaultTimeout(120_000);
 mkdirSync(OUT_DIR, { recursive: true });
-/** nombre → URL con la que se abrió (origen ficticio), para los tests. */
+/** name → URL with which it was opened (fake origin), for the tests. */
 const manifest = {};
 
 async function save(name, url) {
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   if (new URL(page.url()).pathname !== new URL(url).pathname) {
-    throw new Error(`${name}: Moodle redirigió a ${page.url()}`);
+    throw new Error(`${name}: Moodle redirected to ${page.url()}`);
   }
   writeFileSync(join(OUT_DIR, `${name}.html`), clean(await page.content()));
   manifest[name] = url.replace(origin, FAKE_ORIGIN);
@@ -97,7 +97,7 @@ try {
     const { cmid, attempt } = seed.quizzes[key];
     await save(`review-${key}`, `${origin}/mod/quiz/review.php?attempt=${attempt}&cmid=${cmid}`);
   }
-  // La revisión de un cuestionario de varias páginas, paginada y completa.
+  // The review of a quiz of several pages, one page at a time and complete.
   const rev = seed.quizzes.revision;
   await save('review-revision-p1', `${origin}/mod/quiz/review.php?attempt=${rev.attempt}&cmid=${rev.cmid}&page=1`);
   await save('review-revision-showall', `${origin}/mod/quiz/review.php?attempt=${rev.attempt}&cmid=${rev.cmid}&showall=1`);

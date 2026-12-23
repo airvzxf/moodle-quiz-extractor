@@ -1,9 +1,9 @@
-// Prueba de humo en Firefox con la extensión real compilada (WXT_SMOKE=1),
-// manejada por WebDriver BiDi (sin dependencias extra). Usa un perfil temporal
-// con acceso de sistema para poder leer el popup (página moz-extension):
-// Firefox 159+ lo pide con MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1; las versiones
-// anteriores, con -remote-allow-system-access.
-// Uso: pnpm smoke:firefox   (variable opcional FIREFOX_PATH)
+// Smoke test in Firefox with the real built extension (WXT_SMOKE=1), driven by
+// WebDriver BiDi (no extra dependencies). It uses a temporary profile with
+// system access, to be able to read the popup (a moz-extension page):
+// Firefox 159+ asks for it with MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1; earlier
+// versions, with -remote-allow-system-access.
+// Usage: pnpm smoke:firefox   (optional variable FIREFOX_PATH)
 import { readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { strFromU8, unzipSync } from 'fflate';
@@ -32,7 +32,7 @@ try {
   await bidi('browsingContext.navigate', { context: page, url: moodle.attemptUrl, wait: 'complete' });
   const target = encodeURIComponent('http://127.0.0.1/mod/quiz/attempt.php*');
   const popupUrl = `moz-extension://${EXTENSION_UUID}/popup.html?target=${target}`;
-  // Ventana baja, como el popup de Firefox: el resultado no cabe sin desplazarse.
+  // A short window, like the Firefox popup: the result does not fit without scrolling.
   await bidi('script.evaluate', {
     expression: `window.open(${JSON.stringify(popupUrl)}, '_blank', 'width=380,height=500'); true`,
     target: { context: page },
@@ -45,30 +45,30 @@ try {
     const { contexts } = await bidi('browsingContext.getTree', {});
     popup = contexts.find((c) => c.url.startsWith(`moz-extension://${EXTENSION_UUID}/popup.html`))?.context;
   }
-  if (!popup) throw new Error('No se abrió el popup.');
+  if (!popup) throw new Error('The popup did not open.');
 
   await waitFor(popup, `document.getElementById('status').textContent.includes('Página 1 de 2')`);
-  check(true, 'el popup reconoce el intento y sus 2 páginas');
+  check(true, 'the popup recognizes the attempt and its 2 pages');
 
   await evaluate(popup, `document.getElementById('export-btn').click()`);
   await waitFor(popup, `/Listo|No se pudo/.test(document.getElementById('export-result').textContent)`, 30_000);
   const result = await evaluate(popup, `document.getElementById('export-result').textContent`);
-  check(result.startsWith('Listo: 10 preguntas'), `exporta las 10 preguntas de las 2 páginas (${result})`);
+  check(result.startsWith('Listo: 10 preguntas'), `exports the 10 questions of the 2 pages (${result})`);
 
   let zipName;
   for (let i = 0; i < 50 && !zipName; i++) {
     zipName = readdirSync(downloads).find((f) => f.endsWith('.zip'));
     if (!zipName) await sleep(200);
   }
-  check(zipName !== undefined, 'el ZIP se descargó');
+  check(zipName !== undefined, 'the ZIP was downloaded');
   const files = unzipSync(new Uint8Array(readFileSync(join(downloads, zipName))));
   const names = Object.keys(files);
   const md = strFromU8(files[names.find((n) => n.endsWith('/quiz.md'))]);
   const json = JSON.parse(strFromU8(files[names.find((n) => n.endsWith('/quiz.json'))]));
   const png = files[names.find((n) => n.endsWith('/quiz/A2_Examen_U1.png'))];
-  check((md.match(/^### \d+\. /gm) ?? []).length === 10, 'quiz.md tiene 10 preguntas');
-  check(JSON.stringify(json.pages) === '[0,1]', 'quiz.json incluye las páginas 0 y 1');
-  check(png !== undefined && Buffer.from(png).equals(PNG), 'la imagen se descargó con la sesión de la página (content.fetch)');
+  check((md.match(/^### \d+\. /gm) ?? []).length === 10, 'quiz.md has 10 questions');
+  check(JSON.stringify(json.pages) === '[0,1]', 'quiz.json includes pages 0 and 1');
+  check(png !== undefined && Buffer.from(png).equals(PNG), 'the image was downloaded with the session of the page (content.fetch)');
 
   await evaluate(
     popup,
@@ -76,28 +76,28 @@ try {
   );
   await waitFor(popup, `document.getElementById('fill-result').textContent !== ''`);
   const fill = await evaluate(popup, `document.getElementById('fill-result').textContent`);
-  check(fill === 'Aplicadas en esta página: 1, 2.', `autollenado aplica las de esta página (${fill})`);
+  check(fill === 'Aplicadas en esta página: 1, 2.', `autofill applies the ones on this page (${fill})`);
   const messages = await evaluate(popup, `document.getElementById('fill-messages').textContent`);
-  check(messages.includes('Pregunta 7: está en la página 2.'), 'avisa que la 7 está en la página 2');
+  check(messages.includes('Pregunta 7: está en la página 2.'), 'warns that question 7 is on page 2');
   const inView = await evaluate(
     popup,
     `document.getElementById('fill-result').getBoundingClientRect().top >= 0 &&
       document.getElementById('fill-messages').getBoundingClientRect().bottom <= innerHeight && scrollY > 0`,
   );
-  check(inView, 'el popup se desplaza solo hasta el resultado y sus avisos');
+  check(inView, 'the popup scrolls by itself to the result and its warnings');
   const state = await evaluate(
     page,
     `['q13963:10_choice0', 'q13963:10_choice2', 'q13963:2_answer2'].every((id) => document.getElementById(id).checked)`,
   );
-  check(state, 'los controles quedaron marcados en la página');
+  check(state, 'the controls are checked on the page');
 
   await bidi('storage.deleteCookies', {});
   await evaluate(popup, `document.getElementById('export-btn').click()`);
   await waitFor(popup, `/Listo: 5|No se pudo/.test(document.getElementById('export-result').textContent)`, 30_000);
   const warnings = await evaluate(popup, `document.getElementById('export-warnings').textContent`);
-  check(warnings.includes('No se pudo leer la página 2.'), 'sin sesión, la página 2 cuenta como no disponible');
+  check(warnings.includes('No se pudo leer la página 2.'), 'without a session, page 2 counts as unavailable');
 
-  check(moodle.log.posts.length === 0, 'la extensión nunca hizo POST (nunca envió el intento)');
+  check(moodle.log.posts.length === 0, 'the extension never made a POST (it never submitted the attempt)');
   console.log('SMOKE FIREFOX OK');
 } finally {
   await close();

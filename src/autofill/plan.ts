@@ -2,20 +2,20 @@ import type { AnswerEntry, ChoiceHint, FillIssue, FillPlan, FillStep, LineError 
 import type { Choice, ParsedPage, Question } from '@/domain/types';
 
 /**
- * Decide qué hacer con cada respuesta respecto a la página actual.
- * Para cada entrada (en orden de número):
- * - Pregunta en esta página:
+ * Decides what to do with each answer, given the current page.
+ * For each entry (in number order):
+ * - Question on this page:
  *   - kind 'unsupported'                         → issue 'unsupported'
- *   - verdadero/falso (moodleType 'truefalse') con `truth` y alguna letra que
- *     no existe (p. ej. «F», «Falso»)            → la opción verdadera o falsa
- *   - sólo texto (`truth`, sin letras) en otra pregunta → issue 'not-true-false' (options)
- *   - alguna letra que no existe                 → issue 'unknown-letter' (letter = la primera, options)
- *   - single_choice con más de una letra         → issue 'too-many-letters'
+ *   - true/false (moodleType 'truefalse') with `truth` and some letter that
+ *     does not exist (e.g. "F", "Falso")         → the true or false choice
+ *   - only text (`truth`, no letters) in another question → issue 'not-true-false' (options)
+ *   - some letter that does not exist            → issue 'unknown-letter' (letter = the first one, options)
+ *   - single_choice with more than one letter    → issue 'too-many-letters'
  *   - single_choice                              → step {check:[id], uncheck:[]}
- *   - multiple_choice                            → step {check: ids de las letras,
- *                                                   uncheck: ids del resto}, ambos en orden de opciones
- * - No está en esta página pero sí en la navegación → issue 'other-page' (page)
- * - En ningún sitio                                → issue 'not-in-quiz'
+ *   - multiple_choice                            → step {check: ids of the letters,
+ *                                                   uncheck: ids of the rest}, both in choice order
+ * - Not on this page but in the navigation       → issue 'other-page' (page)
+ * - Nowhere                                      → issue 'not-in-quiz'
  */
 export function buildFillPlan(entries: AnswerEntry[], page: ParsedPage): FillPlan {
   const steps: FillStep[] = [];
@@ -37,7 +37,7 @@ export function buildFillPlan(entries: AnswerEntry[], page: ParsedPage): FillPla
     }
     const letters = new Set(q.choices.map((c) => c.letter));
     const unknown = entry.letters.find((l) => !letters.has(l));
-    // Una letra que existe gana: «F» sólo es «Falso» si la pregunta no tiene opción f.
+    // A letter that exists wins: "F" only means "Falso" if the question has no choice f.
     const truthChoice =
       unknown !== undefined || entry.letters.length === 0 ? findTruthChoice(q, entry.truth) : undefined;
     if (truthChoice) {
@@ -73,9 +73,9 @@ export function buildFillPlan(entries: AnswerEntry[], page: ParsedPage): FillPla
 }
 
 /**
- * Añade a cada error de formato las opciones de su pregunta, si la línea
- * empieza por un número y esa pregunta está en la página con opciones.
- * Los demás errores quedan igual.
+ * Adds to each format error the choices of its question, if the line starts
+ * with a number and that question is on the page and has choices.
+ * The other errors stay the same.
  */
 export function hintLineErrors(errors: LineError[], page: ParsedPage): LineError[] {
   return errors.map((e) => {
@@ -89,9 +89,9 @@ function choiceHints(q: Question): ChoiceHint[] {
 }
 
 /**
- * Opción de una pregunta de verdadero/falso de Moodle que corresponde a
- * `truth`. Moodle nombra los controles «…_answertrue» y «…_answerfalse» en
- * cualquier idioma, así que no depende del texto de la opción.
+ * Choice of a Moodle true/false question that matches `truth`. Moodle names
+ * the controls "…_answertrue" and "…_answerfalse" in every language, so this
+ * does not depend on the text of the choice.
  */
 function findTruthChoice(q: Question, truth: boolean | undefined): Choice | undefined {
   if (truth === undefined || q.moodleType !== 'truefalse') return undefined;

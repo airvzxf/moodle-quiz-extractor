@@ -1,17 +1,17 @@
 #!/usr/bin/env node
-// Convierte una página de intento de Moodle guardada desde el navegador en una
-// fixture mínima y segura para tests:
-//   - conserva sólo lo que lee la extensión: <title>, migas de pan, encabezado,
-//     #responseform y el bloque de navegación del cuestionario;
-//   - elimina <script>, <noscript> y <style>;
-//   - reemplaza la sesskey y el dominio real.
-// Uso: node tools/make-fixture.mjs <entrada.html> <salida.html>
+// Turns a Moodle attempt page saved from the browser into a minimal and safe
+// fixture for tests:
+//   - keeps only what the extension reads: <title>, breadcrumbs, header,
+//     #responseform and the navigation block of the quiz;
+//   - removes <script>, <noscript> and <style>;
+//   - replaces the sesskey and the real domain.
+// Usage: node tools/make-fixture.mjs <input.html> <output.html>
 import { readFileSync, writeFileSync } from 'node:fs';
 import { JSDOM, VirtualConsole } from 'jsdom';
 
 const [input, output] = process.argv.slice(2);
 if (!input || !output) {
-  console.error('Uso: node tools/make-fixture.mjs <entrada.html> <salida.html>');
+  console.error('Usage: node tools/make-fixture.mjs <input.html> <output.html>');
   process.exit(2);
 }
 

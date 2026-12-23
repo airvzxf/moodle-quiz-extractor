@@ -1,10 +1,10 @@
-# Dependabot: acciones de GitHub y dependencias npm (pnpm-lock.yaml).
+# Dependabot: GitHub actions and npm dependencies (pnpm-lock.yaml).
 #
-# * Las acciones están fijadas por SHA; Dependabot actualiza el SHA y el
-#   comentario de versión a la vez.
-# * Un PR por grupo para que cada revisión sea pequeña.
-# * Las mayores de wxt y typescript van solas: suelen romper la
-#   compilación o los tipos generados en .wxt/.
+# * The actions are pinned by SHA; Dependabot updates the SHA and the
+#   version comment at the same time.
+# * One PR per group, so that each review is small.
+# * The major versions of wxt and typescript go alone: they often break the
+#   build or the types generated in .wxt/.
 
 version: 2
 updates:
@@ -36,7 +36,7 @@ updates:
     commit-message:
       prefix: "deps"
       prefix-development: "deps(dev)"
-    # Espera 7 días antes de proponer una versión recién publicada.
+    # Waits 7 days before proposing a version that was just published.
     cooldown:
       default-days: 7
     groups:

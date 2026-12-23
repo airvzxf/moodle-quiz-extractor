@@ -1,7 +1,7 @@
-// Arranca Chromium con un perfil temporal y maneja UNA pestaña por el protocolo
-// de depuración (CDP), sin dependencias extra. Se conecta sólo a esa pestaña a
-// propósito: un popup con depurador no se cierra al perder el foco, así que
-// Playwright, que se conecta a todo, cambiaría lo que se quiere probar.
+// Starts Chromium with a temporary profile and drives ONE tab with the debugging
+// protocol (CDP), without extra dependencies. It connects only to that tab on
+// purpose: a popup with a debugger does not close when it loses the focus, so
+// Playwright, which connects to everything, would change what is being tested.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -12,7 +12,7 @@ const CANDIDATES = [process.env.CHROMIUM_PATH, '/usr/bin/chromium', '/usr/bin/ch
 
 export async function launchChromium({ args = [] } = {}) {
   const executable = CANDIDATES.find((p) => p && existsSync(p));
-  if (!executable) throw new Error('No se encontró Chromium; define CHROMIUM_PATH.');
+  if (!executable) throw new Error('Chromium was not found; set CHROMIUM_PATH.');
   const profile = mkdtempSync(join(tmpdir(), 'mqx-smoke-chromium-'));
   const downloads = mkdtempSync(join(tmpdir(), 'mqx-smoke-dl-'));
   mkdirSync(join(profile, 'Default'));
@@ -29,7 +29,7 @@ export async function launchChromium({ args = [] } = {}) {
   let exited = false;
   chromium.stderr.on('data', (chunk) => {
     stderr = (stderr + chunk).slice(-4000);
-    // Con el puerto 0 Chromium elige uno libre y lo anuncia aquí.
+    // With port 0 Chromium picks a free one and announces it here.
     port ??= stderr.match(/DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)\//)?.[1];
   });
   const exit = new Promise((resolve) => {
@@ -48,17 +48,17 @@ export async function launchChromium({ args = [] } = {}) {
       const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
       target = targets.find((t) => t.type === 'page' && t.url === 'about:blank');
     } catch {
-      // todavía no está listo
+      // not ready yet
     }
   }
   if (!target) {
     chromium.kill();
-    throw new Error(`No se pudo conectar con Chromium por CDP${exited ? ' (Chromium terminó)' : ''}.\n${stderr}`);
+    throw new Error(`Could not connect to Chromium with CDP${exited ? ' (Chromium exited)' : ''}.\n${stderr}`);
   }
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((resolve, reject) => {
     ws.onopen = resolve;
-    ws.onerror = () => reject(new Error('Chromium rechazó la conexión CDP.'));
+    ws.onerror = () => reject(new Error('Chromium refused the CDP connection.'));
   });
 
   let nextId = 1;
@@ -75,20 +75,20 @@ export async function launchChromium({ args = [] } = {}) {
       else resolve(msg.result);
     }
   };
-  // Si Chromium se cierra, nadie contestará: lo pendiente falla en vez de esperar.
-  const closed = () => new Error(`Chromium cerró la conexión CDP.\n${stderr}`);
+  // If Chromium closes, nobody will answer: what is pending fails instead of waiting.
+  const closed = () => new Error(`Chromium closed the CDP connection.\n${stderr}`);
   ws.onclose = () => {
     for (const { reject } of pending.values()) reject(closed());
     pending.clear();
   };
-  // Con un diálogo abierto Chromium no contesta: mejor fallar que esperar siempre.
+  // With a dialog open Chromium does not answer: better to fail than to wait forever.
   const cdp = (method, params = {}, timeout = 60_000) =>
     new Promise((resolve, reject) => {
       if (ws.readyState !== WebSocket.OPEN) return reject(closed());
       const id = nextId++;
       const timer = setTimeout(() => {
         pending.delete(id);
-        reject(new Error(`Chromium no contestó a ${method} en ${timeout / 1000} s.`));
+        reject(new Error(`Chromium did not answer ${method} in ${timeout / 1000} s.`));
       }, timeout);
       const settle = (then) => (value) => {
         clearTimeout(timer);
@@ -102,9 +102,9 @@ export async function launchChromium({ args = [] } = {}) {
 
   await cdp('Page.enable');
   await cdp('Network.enable');
-  // Moodle pregunta antes de salir si hay respuestas sin guardar. Se acepta,
-  // como hace Firefox con WebDriver BiDi. Cualquier otro diálogo deja la página
-  // parada y la siguiente orden falla por tiempo.
+  // Moodle asks before leaving if there are unsaved answers. It is accepted, as
+  // Firefox does with WebDriver BiDi. Any other dialog leaves the page stopped,
+  // and the next command fails by timeout.
   on('Page.javascriptDialogOpening', ({ type }) => {
     if (type === 'beforeunload') cdp('Page.handleJavaScriptDialog', { accept: true }).catch(() => {});
   });
@@ -114,20 +114,20 @@ export async function launchChromium({ args = [] } = {}) {
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
     return r.result.value;
   };
-  // Recién arrancado, Moodle tarda unos 30 s en compilar los estilos del tema.
+  // Just after starting, Moodle takes about 30 s to compile the styles of the theme.
   const go = async (url, timeout = 120_000) => {
     let timer;
     let onLoad;
     const loaded = new Promise((resolve, reject) => {
-      timer = setTimeout(() => reject(new Error(`Tiempo agotado cargando ${url}`)), timeout);
+      timer = setTimeout(() => reject(new Error(`Timed out loading ${url}`)), timeout);
       onLoad = resolve;
       on('Page.loadEventFired', onLoad);
     });
-    // Si navigate falla, nadie llega a esperar `loaded`.
+    // If navigate fails, nobody gets to wait for `loaded`.
     loaded.catch(() => {});
     try {
       const { errorText } = await cdp('Page.navigate', { url });
-      if (errorText) throw new Error(`No se pudo abrir ${url}: ${errorText}`);
+      if (errorText) throw new Error(`Could not open ${url}: ${errorText}`);
       await loaded;
     } finally {
       clearTimeout(timer);
@@ -137,7 +137,7 @@ export async function launchChromium({ args = [] } = {}) {
   const close = async () => {
     ws.close();
     chromium.kill();
-    // Si no se espera, Chromium sigue escribiendo en el perfil que se borra.
+    // Without waiting, Chromium keeps writing to the profile that is being deleted.
     const force = setTimeout(() => chromium.kill('SIGKILL'), 5_000);
     await exit;
     clearTimeout(force);
