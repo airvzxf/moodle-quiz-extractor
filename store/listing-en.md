@@ -53,7 +53,7 @@ Independent, unofficial extension. Not affiliated with, sponsored or endorsed by
 
 ## Screenshot captions
 
-1. `screenshot-1-export.png`: One click saves the quiz as a ZIP, images included.
-2. `screenshot-2-zip.png`: What is inside: readable Markdown, JSON and images.
-3. `screenshot-3-check.png`: "Check" tells you what will be applied before touching the page.
-4. `screenshot-4-apply.png`: "Apply on this page" selects your answers; you submit the attempt.
+1. `images/en/screenshot-1-export.png`: One click saves the quiz as a ZIP, images included.
+2. `images/en/screenshot-2-zip.png`: What is inside: readable Markdown, JSON and images.
+3. `images/en/screenshot-3-check.png`: "Check" tells you what will be applied before touching the page.
+4. `images/en/screenshot-4-apply.png`: "Apply on this page" selects your answers; you submit the attempt.

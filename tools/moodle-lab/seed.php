@@ -1,13 +1,20 @@
 <?php
 // Seeds the Moodle lab (issue #12). It runs inside the container:
-// `tools/moodle-lab/lab.sh seed`.
+// `tools/moodle-lab/lab.sh seed`, which passes it the language: es or en.
 //
 // Creates (or recreates) the course MQX-LAB with quizzes that cover the cases
 // of the extension, a student and their attempts. It uses the test data
-// generators of Moodle itself. All the content is made up.
+// generators of Moodle itself. All the content is made up, and all of it is in
+// that language; the keys, the short name of the course and the user do not change.
 //
 // Prints to standard output a JSON with the cmids and attempt ids that
-// capture.mjs uses.
+// capture.mjs uses, and the language of the interface.
+
+$lablang = $argv[1] ?? '';
+if (!in_array($lablang, ['es', 'en'], true)) {
+    fwrite(STDERR, "Usage: seed.php <es|en>\n");
+    exit(1);
+}
 
 define('CLI_SCRIPT', true);
 require('/var/www/html/config.php');
@@ -27,11 +34,20 @@ const STUDENT_PASSWORD = 'Estudiante-lab-1';
 $gen = new testing_data_generator();
 $quizgen = $gen->get_plugin_generator('mod_quiz');
 
-// Interface language as in the UnADM (es_mx), if the pack is there.
-if (file_exists($CFG->dataroot . '/lang/es_mx/langconfig.php')) {
-    set_config('lang', 'es_mx');
+/** The text in the language of the lab. */
+function lab_text(string $es, string $en): string {
+    global $lablang;
+    return $lablang === 'en' ? $en : $es;
 }
-$lang = get_config('core', 'lang') ?: 'en';
+
+// Interface language: in Spanish, es_mx as in the UnADM. Without its pack Moodle
+// would show English and say nothing.
+$lang = lab_text('es_mx', 'en');
+if ($lang !== 'en' && !file_exists($CFG->dataroot . "/lang/$lang/langconfig.php")) {
+    fwrite(STDERR, "The language pack $lang is missing: run tools/moodle-lab/lab.sh up\n");
+    exit(1);
+}
+set_config('lang', $lang);
 
 // --- Course and student -----------------------------------------------------
 
@@ -39,27 +55,31 @@ if ($old = $DB->get_record('course', ['shortname' => COURSE_SHORTNAME])) {
     delete_course($old, false);
 }
 $course = $gen->create_course([
-    'fullname' => 'Laboratorio MQX – Cuestionarios de prueba',
+    'fullname' => lab_text('Laboratorio MQX – Cuestionarios de prueba', 'MQX Lab – Test quizzes'),
     'shortname' => COURSE_SHORTNAME,
     'numsections' => 2,
 ]);
 course_update_section($course, $DB->get_record('course_sections', ['course' => $course->id, 'section' => 1]),
-    ['name' => 'Unidad 1']);
+    ['name' => lab_text('Unidad 1', 'Unit 1')]);
 course_update_section($course, $DB->get_record('course_sections', ['course' => $course->id, 'section' => 2]),
-    ['name' => 'Unidad 2']);
+    ['name' => lab_text('Unidad 2', 'Unit 2')]);
 
+$profile = [
+    'firstname' => lab_text('Estudiante', 'Lab'),
+    'lastname' => lab_text('Laboratorio', 'Student'),
+    'lang' => $lang,
+];
 $student = $DB->get_record('user', ['username' => STUDENT_USERNAME]);
 if (!$student) {
     $student = $gen->create_user([
         'username' => STUDENT_USERNAME,
         'password' => STUDENT_PASSWORD,
-        'firstname' => 'Estudiante',
-        'lastname' => 'Laboratorio',
         'email' => 'estudiante1@example.invalid',
-        'lang' => $lang,
-    ]);
+    ] + $profile);
 } else {
-    $DB->set_field('user', 'lang', $lang, ['id' => $student->id]);
+    // The record is read again: the attempts are created in the language that it says.
+    $DB->update_record('user', (object)(['id' => $student->id] + $profile));
+    $student = $DB->get_record('user', ['id' => $student->id]);
 }
 $gen->enrol_user($student->id, $course->id, 'student');
 
@@ -83,6 +103,16 @@ $category = question_get_default_category($bankcontext->id, true);
 $xml = preg_replace_callback('/\{\{png:(\d+),(\d+),(\d+),(\d+),(\d+)\}\}/',
     fn($m) => base64_encode(lab_png((int)$m[1], (int)$m[2], (int)$m[3], (int)$m[4], (int)$m[5])),
     file_get_contents(__DIR__ . '/questions.xml'));
+// {{t:Spanish||English}}. The texts may have [[1]] and {1:MULTICHOICE:…}, of Moodle.
+$xml = preg_replace_callback('/\{\{t:(.*?)\}\}/s', function ($m) {
+    $texts = explode('||', $m[1]);
+    return count($texts) === 2 ? lab_text(...$texts) : $m[0];
+}, $xml);
+// A marker with a typo is still there. The comments do not count: one explains the markers.
+if (preg_match('/.*(?:\{\{|\|\||\}\}).*/', preg_replace('/<!--.*?-->/s', '', $xml), $m)) {
+    fwrite(STDERR, "questions.xml has a marker that could not be resolved:\n" . trim($m[0]) . "\n");
+    exit(1);
+}
 $xmlfile = make_request_directory() . '/questions.xml';
 file_put_contents($xmlfile, $xml);
 
@@ -170,18 +200,19 @@ $free = ['navmethod' => QUIZ_NAVMETHOD_FREE];
 $seq = ['navmethod' => QUIZ_NAVMETHOD_SEQ];
 
 $quizzes = [];
-$quizzes['una-pagina'] = lab_quiz('Una página', 1, $free, [[$q['so'], $q['kernel'], $q['ram'], $q['bin']]]);
-$quizzes['libre'] = lab_quiz('Varias páginas (navegación libre)', 1, $free, [
+$quizzes['una-pagina'] = lab_quiz(lab_text('Una página', 'One page'), 1, $free, [[$q['so'], $q['kernel'], $q['ram'], $q['bin']]]);
+$quizzes['libre'] = lab_quiz(lab_text('Varias páginas (navegación libre)', 'Several pages (free navigation)'), 1, $free, [
     [$q['so'], $q['transporte']], [$q['kernel'], $q['diagrama']], [$q['primos'], $q['capital']],
 ]);
-$quizzes['secuencial'] = lab_quiz('Varias páginas (navegación secuencial)', 1, $seq, [
+$quizzes['secuencial'] = lab_quiz(lab_text('Varias páginas (navegación secuencial)', 'Several pages (sequential navigation)'), 1, $seq, [
     [$q['ram'], $q['bin']], [$q['tierra'], $q['capital']],
 ]);
-$quizzes['imagenes'] = lab_quiz('Imágenes en enunciado y opciones', 2, $free, [[$q['diagrama'], $q['colores']]]);
-$quizzes['no-soportadas'] = lab_quiz('Tipos no soportados', 2, $free, [[
+$quizzes['imagenes'] = lab_quiz(lab_text('Imágenes en enunciado y opciones', 'Images in the question and the options'), 2, $free,
+    [[$q['diagrama'], $q['colores']]]);
+$quizzes['no-soportadas'] = lab_quiz(lab_text('Tipos no soportados', 'Unsupported types'), 2, $free, [[
     $q['so'], $q['emparejamiento'], $q['respuesta-corta'], $q['numerica'], $q['ensayo'], $q['huecos'], $q['cloze'],
 ]]);
-$quizzes['revision'] = lab_quiz('Revisión completa', 2, $free, [
+$quizzes['revision'] = lab_quiz(lab_text('Revisión completa', 'Full review'), 2, $free, [
     [$q['so'], $q['transporte'], $q['kernel']], [$q['bin'], $q['primos'], $q['capital']],
 ]);
 // Review without correct answer or feedback after the attempt is closed.
@@ -191,12 +222,13 @@ foreach (['immediately', 'open', 'closed'] as $when) {
     $limited["specificfeedback$when"] = 0;
     $limited["generalfeedback$when"] = 0;
 }
-$quizzes['revision-limitada'] = lab_quiz('Revisión limitada', 2, $limited, [[$q['so'], $q['ram'], $q['capital']]]);
+$quizzes['revision-limitada'] = lab_quiz(lab_text('Revisión limitada', 'Limited review'), 2, $limited,
+    [[$q['so'], $q['ram'], $q['capital']]]);
 
 // --- Attempts --------------------------------------------------------------------
 
 $attempts = [];
-// In progress, with a saved answer to see "Respuesta guardada".
+// In progress, with a saved answer to see "Respuesta guardada" ("Answer saved").
 $attempts['una-pagina'] = lab_attempt($quizzes['una-pagina'], [1 => 'Linux']);
 $attempts['libre'] = lab_attempt($quizzes['libre']);
 $attempts['secuencial'] = lab_attempt($quizzes['secuencial']);
@@ -206,12 +238,13 @@ $attempts['no-soportadas'] = lab_attempt($quizzes['no-soportadas']);
 $attempts['revision'] = lab_attempt($quizzes['revision'], [
     1 => 'Linux',            // correct
     2 => 'TCP',              // multiple, partial (UDP is missing)
-    3 => ['answer' => '0'],  // incorrect: "Falso" (true/false)
+    3 => ['answer' => '0'],  // incorrect: "Falso" or "False" (true/false)
     4 => '12',               // incorrect
     // 5 not answered
-    6 => 'Ciudad de México', // correct
+    6 => lab_text('Ciudad de México', 'Mexico City'), // correct
 ], true);
-$attempts['revision-limitada'] = lab_attempt($quizzes['revision-limitada'], [1 => 'HTTP', 2 => 'Volátil'], true);
+$attempts['revision-limitada'] = lab_attempt($quizzes['revision-limitada'],
+    [1 => 'HTTP', 2 => lab_text('Volátil', 'Volatile')], true);
 
 $out = ['wwwroot' => $CFG->wwwroot, 'courseid' => (int)$course->id, 'lang' => $lang, 'quizzes' => []];
 foreach ($quizzes as $key => $quiz) {

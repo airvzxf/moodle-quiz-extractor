@@ -7,7 +7,7 @@
 // the sesskey and the origin replaced. The content is made up (questions.xml):
 // there is no personal data.
 //
-// Usage: node tools/moodle-lab/capture.mjs   (requires `lab.sh up`)
+// Usage: node tools/moodle-lab/capture.mjs   (requires `lab.sh up`, in Spanish)
 // Variables: MQX_LAB_DIR, CHROMIUM_PATH.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -21,6 +21,8 @@ const OUT_DIR = join(process.cwd(), 'tests', 'fixtures', 'lab');
 const FAKE_ORIGIN = 'https://moodle.example.test';
 
 const seed = JSON.parse(readFileSync(join(LAB_DIR, 'seed.json'), 'utf8'));
+// The fixtures and the tests that use them are in Spanish.
+if (seed.lang === 'en') throw new Error('The lab is in English and the fixtures are in Spanish: run MQX_LAB_LANG=es tools/moodle-lab/lab.sh seed');
 const origin = new URL(seed.wwwroot).origin;
 
 const CANDIDATES = [process.env.CHROMIUM_PATH, '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome-stable'];

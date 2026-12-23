@@ -2,8 +2,9 @@
 // (issue #12): several pages, images with a session, multiple choice,
 // sequential navigation and unsupported types. It does not run in CI: it needs
 // `tools/moodle-lab/lab.sh up`.
-// The quizzes of the lab are in Spanish and the extension runs in English: only
-// our part of each text is in English.
+// The lab must be in Spanish and the extension runs in English, on purpose: this is
+// the only test with a real Moodle in one language and the extension in the other.
+// Only our part of each text is in English.
 // Usage: pnpm smoke:lab   (optional variables MQX_LAB_DIR, CHROMIUM_PATH)
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
@@ -15,6 +16,7 @@ import { loginAsStudent } from '../../tools/moodle-lab/login.mjs';
 
 const LAB_DIR = process.env.MQX_LAB_DIR ?? join(homedir(), '.cache', 'mqx-moodle-lab');
 const seed = JSON.parse(readFileSync(join(LAB_DIR, 'seed.json'), 'utf8'));
+if (seed.lang === 'en') throw new Error('The lab is in English and this test needs it in Spanish: run MQX_LAB_LANG=es tools/moodle-lab/lab.sh seed');
 const origin = new URL(seed.wwwroot).origin;
 const attemptUrl = (key, page = 0) => {
   const { attempt, cmid } = seed.quizzes[key];

@@ -26,6 +26,8 @@ The changes that people who use the extension will notice, by version. The forma
 
 - The messages agree with the number: "1 pregunta" and no longer "1 preguntas" (1 questions), and
   "Aplicada" instead of "Aplicadas" (applied) when there is only one.
+- With a very large font, *Check* and *Apply on this page* go on two lines, and long addresses in the
+  messages are split, instead of going off the screen.
 
 ## [0.2.2] - 2026-12-23
 

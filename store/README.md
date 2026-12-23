@@ -6,7 +6,8 @@ Everything that the forms of [AMO](https://addons.mozilla.org/developers/) and t
 | What | Where |
 |---|---|
 | Name, summary, description and screenshot captions | [`listing-es.md`](listing-es.md), [`listing-en.md`](listing-en.md) |
-| Screenshots (1280×800) and Chrome promo tile (440×280) | [`images/`](images) |
+| Screenshots (1280×800), one set per language | [`images/en/`](images/en), [`images/es/`](images/es) |
+| Chrome promo tile (440×280), the same one for both languages | [`images/promo-tile-440x280.png`](images/promo-tile-440x280.png) |
 | Original icon | [`icon.svg`](icon.svg); the sizes are in `public/icon/` |
 | Privacy policy | <https://github.com/airvzxf/quiztractor/blob/main/PRIVACY.md> |
 
@@ -23,7 +24,9 @@ not imitate its logo, and both listings make clear that the extension is not off
 - **Help:** <https://github.com/airvzxf/quiztractor/issues>
 - **License:** GNU AGPL v3, only that version (`AGPL-3.0-only`, it is in the AMO list).
 - **Category:** *Education* on the Chrome Web Store; *Other* on AMO, which has no education category.
-- **Screenshot captions:** only for AMO. The Chrome Web Store does not ask for them.
+- **Screenshots:** AMO has one set for all the languages: `images/en/`. The Chrome Web Store has one
+  per language (*Localized screenshots*): each set in its own.
+- **Screenshot captions:** only for AMO, in both languages. The Chrome Web Store does not ask for them.
 
 ## Chrome Web Store: privacy tab
 
@@ -113,10 +116,14 @@ pnpm check:sources    # the source ZIP only has what is needed and reproduces th
 ## Regenerate the images
 
 The screenshots come from the Moodle lab, with made-up quizzes: there is no data from any
-real course.
+real course. In each set everything is in its language: the popup, Moodle, the quiz and `quiz.md`.
 
 ```bash
-pnpm store:images icons         # after changing icon.svg
-pnpm smoke:lab:firefox          # goes through the extension and saves the screenshots
-pnpm store:images screenshots   # crops them for the stores
+pnpm store:images icons                 # after changing icon.svg
+MQX_LAB_LANG=en pnpm smoke:lab:firefox  # goes through the extension in English and saves the captures
+pnpm smoke:lab:firefox                  # the same in Spanish
+pnpm store:images screenshots           # crops both sets for the stores
 ```
+
+Run them one after the other: both use the same lab. The lab stays in the language of the last
+run; in this order, in Spanish.
