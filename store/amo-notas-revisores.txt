@@ -1,0 +1,7 @@
+The code is bundled with WXT/Vite, without obfuscation. The source ZIP contains only what is needed to build; see "Build from the source ZIP" in README.md. The result is identical, file by file, to the submitted package.
+
+To test it you need a Moodle quiz attempt (/mod/quiz/attempt.php). Any Moodle site works. The public repository also has a script that installs a local Moodle with sample quizzes (podman): tools/moodle-lab/lab.sh up
+
+Test account for that local Moodle (it only exists on your machine): open the address that the script prints and log in as estudiante1 / Estudiante-lab-1.
+
+The extension never submits the attempt, and it only makes requests to the Moodle site in the current tab.

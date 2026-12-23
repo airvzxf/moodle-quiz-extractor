@@ -1,7 +1,8 @@
 name: Release
 
 # Al empujar un tag de versión firmado (vX.Y.Z, o vX.Y.Z-rc.N para ensayar),
-# repite todo el CI y publica en una GitHub Release los ZIP que salen de él.
+# repite todo el CI, publica en una GitHub Release los ZIP que salen de él y,
+# si se aprueba, los envía a addons.mozilla.org (AMO).
 # Cómo se hace un release: README, «Publicar una versión».
 on:
   push:
@@ -121,3 +122,40 @@ jobs:
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "Quiztractor $version" --notes-file ../notas/notas.md "${options[@]}" \
             "$base"-{chrome,firefox,sources}.zip SHA256SUMS
+
+  # Envía a AMO los ZIP que ya construyó el CI, sin recompilar. El environment
+  # «amo» guarda las claves y retiene el job hasta que el dueño lo aprueba. Con
+  # un tag -rc.N no envía nada: sólo comprueba que los ZIP están y que AMO
+  # acepta las claves.
+  publish-amo:
+    name: Enviar a AMO
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: amo
+      url: https://addons.mozilla.org/firefox/addon/quiztractor/
+    permissions:
+      contents: read
+    steps:
+      # Por commit y no por tag, que pudo moverse mientras se aprobaba.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      # Lee la versión de pnpm de "packageManager" en package.json.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: extension-${{ github.sha }}
+          path: paquetes
+      - name: Enviar la versión
+        env:
+          TAG: ${{ github.ref_name }}
+          FIREFOX_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          FIREFOX_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: tools/release/submit-amo.sh "$TAG" paquetes
