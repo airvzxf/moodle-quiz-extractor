@@ -18,7 +18,8 @@ a Moodle™ quiz attempt or its review, it reads from the page:
 - the options you have already selected;
 - on the review page, also the grades, correct answers and feedback that Moodle shows you.
 
-It also uses the list of answers that you type in its window.
+It also uses the list of answers that you type in its window. And it reads the language of
+your browser, to show itself in English or Spanish; that is not stored or sent.
 
 ## What it does with that data
 
@@ -85,7 +86,8 @@ intento de cuestionario de Moodle™ o su revisión, lee de la página:
 - en la revisión, también las calificaciones, las respuestas correctas y la
   retroalimentación que Moodle te muestre.
 
-También usa la lista de respuestas que escribes en su ventana.
+También usa la lista de respuestas que escribes en su ventana. Y lee el idioma de tu
+navegador, para mostrarse en español o en inglés; ese dato no se guarda ni se envía.
 
 ## Qué hace con esos datos
 

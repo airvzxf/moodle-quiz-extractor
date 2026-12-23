@@ -9,9 +9,9 @@ The changes that people who use the extension will notice, by version. The forma
 ### Added
 
 - The extension is now also in English. It follows the language of the browser: Spanish if the
-  browser is in any Spanish, and English in any other case.
-- A *Language* selector at the top of the popup: *Automatic*, *English* or *Español*. It changes at
-  once everything that is on the screen, and the choice is remembered on that computer.
+  browser is in Spanish, from any country, and English otherwise.
+- A *Language* selector at the top of the popup: *Automatic*, *English* or *Español*. It changes
+  everything on the screen at once, and the choice is remembered on that device.
 
 ### Changed
 

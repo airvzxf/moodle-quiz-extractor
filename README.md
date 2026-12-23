@@ -45,8 +45,9 @@ Android 16.
 ## Language
 
 The extension is in **English and Spanish**. It follows the language of your browser: Spanish if
-the browser is in any Spanish, and English in any other case. To change it, use the *Language*
-selector at the top of its window: *Automatic*, *English* or *Español*. Your choice is remembered.
+the browser is in Spanish, from any country, and English otherwise. To change it, use the
+*Language* selector at the top of its window: *Automatic*, *English* or *Español*. Your choice is
+remembered.
 
 The language also applies to our part of `quiz.md` and of the file names: in Spanish, the ZIP of a
 review ends in `-revision.zip`. What comes from Moodle (titles, questions, options, grades,
@@ -167,7 +168,8 @@ Load it in Chrome: `chrome://extensions` → *Developer mode* → *Load unpacked
 
 All the texts of the extension are in `src/i18n/en.ts` and `src/i18n/es.ts`: a key that is missing
 in Spanish does not compile. `public/_locales/` only has the name and the description of the
-manifest. The smoke tests start the browser in English, whatever the language of the computer is.
+manifest. The smoke tests start the browser in English, whatever the language of the computer is,
+and the Chromium one also starts it in Spanish.
 
 ### Build from the source ZIP
 
@@ -304,9 +306,9 @@ images are pinned in `lab.sh`. The data lives in `~/.cache/mqx-moodle-lab` (chan
 ### Real clicks on a virtual screen
 
 `pnpm smoke:lab:firefox` and `pnpm smoke:lab:chrome` go through the checklist M1–M8 (issue #4)
-unattended, and then change the language. They use the **normal** extension, the same one that is packaged: they open the popup
-with a real click on its icon, so they also test the `activeTab` permission. The other smoke tests
-open the popup as a tab and do not cover it.
+unattended, and then change the language. They use the **normal** extension, the same one that is
+packaged: they open the popup with a real click on its icon, so they also test the `activeTab`
+permission. The other smoke tests open the popup as a tab and do not cover it.
 
 Everything happens in a `podman` container (`tools/browser-box/`) with its own screen, mouse and
 keyboard: it does not touch your desktop or your browser. The popup is read through accessibility,
