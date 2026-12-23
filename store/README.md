@@ -71,11 +71,19 @@ certificaciones (no vender, no usar para otros fines, no usar para solvencia).
 
 **Test instructions** (pestaña propia del panel)
 
+The dashboard has its own fields for the user and the password. They are public: the demo prints
+them on its [login page](https://school.moodledemo.net/login/index.php). The password changes
+about once a year: check it on that page before each submission. If the demo disappears, use the
+local lab (`tools/moodle-lab/lab.sh up`).
+
+- Username: `student`
+- Password: `moodle26`
+
 ```text
-The extension needs a Moodle quiz attempt (/mod/quiz/attempt.php). Any Moodle site works, no paid account is required. To get one locally with sample quizzes (Linux, podman): clone https://github.com/airvzxf/quiztractor and run tools/moodle-lab/lab.sh up. The script prints the address; the test user and password are in README.md.
-1. Open the quiz attempt and click the extension icon.
-2. Click "Descargar ZIP": a ZIP with quiz.md, quiz.json and the images is downloaded.
-3. Type "1. a" in the text box and click "Aplicar en esta página": option a of question 1 is selected. Nothing is submitted.
+Public Moodle demo, not ours. It resets every hour on the hour: if you get logged out, start again. The current "Student" password is on its login page.
+1. Log in at https://school.moodledemo.net/mod/quiz/view.php?id=678&lang=en and start or continue the attempt.
+2. Click the extension icon, then "Descargar ZIP": quiz.md has every question (this quiz has no images).
+3. Type "1. a" in the text box ("1. b" if a is already selected) and click "Aplicar en esta página". Nothing is submitted.
 ```
 
 **Lo que sólo puede rellenar el dueño de la cuenta:** el correo de contacto verificado y la

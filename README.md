@@ -195,6 +195,29 @@ veces el mismo número de versión y recibe las fuentes en otra petición: si re
 versión ya existe, ábrela en [su panel](https://addons.mozilla.org/developers/), comprueba que
 está enviada y sube allí `quiztractor-X.Y.Z-sources.zip` si falta.
 
+The job *Submit to the Chrome Web Store* sends the Chrome ZIP to
+[its item](https://chromewebstore.google.com/detail/fjommcoibagimcmfnbbjloibfabcbhpc). It waits
+for your approval in GitHub like the AMO one, within the same 14 days, but it runs apart: neither
+of them waits for the other. The version goes public as soon as Google approves it. In an
+`-rc.N`, it only checks the login and the item: nothing is uploaded.
+
+If only that job fails, repeat it with `gh run rerun <id> --failed`. The API refuses a version
+number that is not higher than the last uploaded one: if the upload worked and the submission did
+not, submit it from the [developer dashboard](https://chrome.google.com/webstore/devconsole).
+Google does not document what happens when the previous version is still in review: if the upload
+is refused for that reason, wait for the review and rerun the job.
+
+The API cannot edit the listing: change the texts, the screenshots and the privacy tab by hand in
+the dashboard.
+
+The environment `chrome-web-store` of the repository needs three variables and no secrets:
+
+- `CWS_PUBLISHER_ID`: the id of the publisher account that owns the item, from the dashboard.
+- `CWS_SERVICE_ACCOUNT`: the e-mail of the Google Cloud service account that the publisher
+  account allows to use the API.
+- `CWS_WORKLOAD_IDENTITY_PROVIDER`: the full resource name of the Google Cloud provider that
+  trusts the login of this workflow (`projects/…/providers/…`).
+
 Para comprobar un paquete descargado, en la carpeta donde está:
 
 ```bash
