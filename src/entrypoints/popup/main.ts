@@ -3,6 +3,7 @@
 import type { ReplyMap, MqxRequest } from '@/messaging/protocol';
 import type { FillReply } from '@/messaging/protocol';
 import {
+  describeDownload,
   describeFailure,
   describeIssue,
   describeLineError,
@@ -13,9 +14,6 @@ import { download, isAndroid } from './download';
 type Tab = Browser.tabs.Tab;
 
 const android = isAndroid();
-void android.then((yes) => {
-  if (yes) document.documentElement.classList.add('android');
-});
 
 function el<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -37,6 +35,16 @@ const ui = {
   fillResult: el<HTMLParagraphElement>('fill-result'),
   fillMessages: el<HTMLUListElement>('fill-messages'),
 };
+
+void android.then((yes) => {
+  if (!yes) return;
+  document.documentElement.classList.add('android');
+  // El teclado tapa lo que queda debajo de la lista de respuestas. Se mueve el
+  // nodo, no `order` de CSS, para que el foco siga el orden que se ve.
+  ui.answers.before(ui.previewBtn.closest('.row')!);
+  // Con 8 filas, las dos últimas quedan detrás del teclado y se escribe a ciegas.
+  ui.answers.rows = 5;
+});
 
 function setList(list: HTMLUListElement, items: string[]): void {
   list.replaceChildren(
@@ -112,11 +120,10 @@ async function exportQuiz(tabId: number): Promise<void> {
           : 'No se pudo exportar el cuestionario.';
       return;
     }
-    await download(reply.fileName, reply.zipBase64, await android);
-    ui.exportResult.textContent = (await android)
-      ? `ZIP preparado: ${reply.questions} preguntas en ${reply.fileName}. Confirma la descarga en Firefox.`
-      : `Listo: ${reply.questions} preguntas en ${reply.fileName}.`;
-    setList(ui.exportWarnings, reply.warnings.map(describeWarning));
+    const result = await download(reply.fileName, reply.zipBase64, await android);
+    ui.exportResult.textContent = describeDownload(result, reply.questions, reply.fileName);
+    // Sin ZIP no hay nada de lo que avisar.
+    if (result !== 'interrupted') setList(ui.exportWarnings, reply.warnings.map(describeWarning));
   } catch {
     ui.exportResult.textContent = 'No se pudo exportar el cuestionario.';
   } finally {

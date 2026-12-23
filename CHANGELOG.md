@@ -6,6 +6,18 @@ Los cambios que nota quien usa la extensión, por versión. El formato sigue
 
 ## [Sin publicar]
 
+## [0.2.2] - 2026-12-23
+
+### Corregido
+
+- El popup ya no dice «Listo» si la descarga del ZIP se interrumpe, se cancela o el navegador
+  la rechaza: dice que no se pudo descargar y que puedes volver a intentarlo.
+- Si la descarga tarda más de un minuto, el popup dice que sigue en curso, en vez de darla
+  por terminada.
+- En Firefox para Android, *Revisar* y *Aplicar en esta página* están encima de la lista de
+  respuestas: antes los tapaba el teclado. La lista es más corta, para que se vea entera al
+  escribir.
+
 ## [0.2.1] - 2026-12-22
 
 ### Cambiado
@@ -54,7 +66,8 @@ Primera versión, para Firefox 140 o superior y para Chrome.
 - Permisos mínimos: sólo lee la pestaña de Moodle cuando pulsas el icono, no pide acceso a
   todos los sitios y no manda datos a ningún servidor.
 
-[Sin publicar]: https://github.com/airvzxf/quiztractor/compare/v0.2.1...HEAD
+[Sin publicar]: https://github.com/airvzxf/quiztractor/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/airvzxf/quiztractor/releases/tag/v0.2.2
 [0.2.1]: https://github.com/airvzxf/quiztractor/releases/tag/v0.2.1
 [0.2.0]: https://github.com/airvzxf/quiztractor/releases/tag/v0.2.0
 [0.1.0]: https://github.com/airvzxf/quiztractor/releases/tag/v0.1.0

@@ -164,3 +164,9 @@ export type PageStatus =
       total: number;
     }
   | { kind: 'review'; title: string; total: number };
+
+/**
+ * Cómo quedó la descarga del ZIP: los estados de browser.downloads o, en
+ * Android, 'requested': Firefox pregunta y no avisa de la respuesta.
+ */
+export type DownloadResult = 'complete' | 'interrupted' | 'in_progress' | 'requested';

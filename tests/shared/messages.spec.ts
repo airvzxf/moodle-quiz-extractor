@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeFailure, describeIssue, describeLineError, describeWarning } from '@/shared/messages';
+import { describeDownload, describeFailure, describeIssue, describeLineError, describeWarning } from '@/shared/messages';
 
 describe('mensajes para la persona', () => {
   it('muestra las páginas contando desde 1', () => {
@@ -18,6 +18,19 @@ describe('mensajes para la persona', () => {
     );
     expect(describeWarning({ code: 'image-not-downloaded', detail: 'https://x.test/a.png' })).toBe(
       'No se descargó la imagen https://x.test/a.png; se enlaza la dirección original.',
+    );
+  });
+
+  it('describe cómo quedó la descarga y sólo dice «Listo» si terminó', () => {
+    expect(describeDownload('complete', 5, 'x.zip')).toBe('Listo: 5 preguntas en x.zip.');
+    expect(describeDownload('interrupted', 5, 'x.zip')).toBe(
+      'No se pudo descargar el ZIP. Pulsa «Descargar ZIP» para volver a intentarlo.',
+    );
+    expect(describeDownload('in_progress', 5, 'x.zip')).toBe(
+      'La descarga sigue en curso: 5 preguntas en x.zip. Mira en las descargas del navegador si termina.',
+    );
+    expect(describeDownload('requested', 5, 'x.zip')).toBe(
+      'ZIP preparado: 5 preguntas en x.zip. Confirma la descarga en Firefox.',
     );
   });
 

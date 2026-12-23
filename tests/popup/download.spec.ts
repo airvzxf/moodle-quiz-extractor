@@ -33,7 +33,7 @@ beforeEach(() => {
   blobs.clear();
   listeners.clear();
   clicked.length = 0;
-  vi.clearAllMocks();
+  vi.resetAllMocks();
   vi.stubGlobal('browser', { runtime: { getPlatformInfo }, downloads });
   Object.assign(URL, { createObjectURL, revokeObjectURL });
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
@@ -85,39 +85,94 @@ describe('download en Android', () => {
 });
 
 describe('download en escritorio', () => {
-  it('usa downloads.download, espera a que termine y revoca la URL', async () => {
-    let finished = false;
-    const done = download('curso.zip', ZIP, false).then(() => {
-      finished = true;
+  /** Empieza la descarga; `result` queda en undefined mientras no termina. */
+  async function start() {
+    const run: { result?: string } = {};
+    void download('curso.zip', ZIP, false).then((result) => {
+      run.result = result;
     });
-    await vi.waitFor(() => expect(downloads.search).toHaveBeenCalledWith({ id: 7 }));
+    await vi.advanceTimersByTimeAsync(0);
+    return run;
+  }
+
+  function expectReleased() {
+    expect(revokeObjectURL.mock.calls).toEqual([['blob:prueba/1']]);
+    expect(listeners.size).toBe(0);
+    expect(vi.getTimerCount()).toBe(0);
+  }
+
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  it.each(['complete', 'interrupted'])('espera al final (%s), lo devuelve y revoca la URL', async (state) => {
+    const run = await start();
+    expect(downloads.search.mock.calls).toEqual([[{ id: 7 }]]);
     expect(downloads.download.mock.calls).toEqual([
       [{ url: 'blob:prueba/1', filename: 'curso.zip', conflictAction: 'uniquify', saveAs: false }],
     ]);
-    await expectZip('blob:prueba/1');
     // Ni otra descarga ni un cambio sin terminar cuentan.
     emit({ id: 8, state: { current: 'complete' } });
     emit({ id: 7, state: { current: 'in_progress' } });
-    await new Promise((resolve) => setTimeout(resolve));
-    expect(finished).toBe(false);
+    emit({ id: 7 });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(run.result).toBeUndefined();
     expect(revokeObjectURL).not.toHaveBeenCalled();
 
-    emit({ id: 7, state: { current: 'complete' } });
-    await done;
-    expect(revokeObjectURL.mock.calls).toEqual([['blob:prueba/1']]);
-    expect(listeners.size).toBe(0);
+    emit({ id: 7, state: { current: state } });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(run.result).toBe(state);
+    expectReleased();
     expect(clicked).toEqual([]);
+    vi.useRealTimers();
+    await expectZip('blob:prueba/1');
   });
 
-  it('si la descarga ya terminó, no espera ningún aviso', async () => {
-    downloads.search.mockResolvedValueOnce([{ state: 'complete' }]);
-    await download('curso.zip', ZIP, false);
-    expect(revokeObjectURL).toHaveBeenCalledWith('blob:prueba/1');
+  it.each(['complete', 'interrupted'])('si ya había terminado (%s), no espera ningún aviso', async (state) => {
+    downloads.search.mockResolvedValueOnce([{ state }]);
+    expect((await start()).result).toBe(state);
+    expectReleased();
   });
 
-  it('si el navegador rechaza la descarga, falla y revoca la URL', async () => {
+  it('si el navegador rechaza la descarga, cuenta como interrumpida y revoca la URL', async () => {
     downloads.download.mockRejectedValueOnce(new Error('x'));
-    await expect(download('curso.zip', ZIP, false)).rejects.toThrow('x');
-    expect(revokeObjectURL).toHaveBeenCalledWith('blob:prueba/1');
+    expect(await download('curso.zip', ZIP, false)).toBe('interrupted');
+    expectReleased();
+  });
+
+  it('a los 60 s sigue en curso: no revoca la URL y deja de escuchar', async () => {
+    const run = await start();
+    await vi.advanceTimersByTimeAsync(59_999);
+    expect(run.result).toBeUndefined();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(run.result).toBe('in_progress');
+    expect(downloads.search).toHaveBeenCalledTimes(2);
+    expect(revokeObjectURL).not.toHaveBeenCalled();
+    expect(listeners.size).toBe(0);
+  });
+
+  it.each(['complete', 'interrupted'])('a los 60 s vuelve a consultar, por si se perdió el aviso (%s)', async (state) => {
+    const run = await start();
+    downloads.search.mockResolvedValueOnce([{ state }]);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(run.result).toBe(state);
+    expectReleased();
+  });
+
+  it.each([
+    ['con error', () => Promise.reject(new Error('x'))],
+    ['sin elementos', () => Promise.resolve([])],
+  ])('una consulta %s no da la descarga por terminada', async (_, answer) => {
+    // La primera respuesta llega tarde, con la descarga en curso.
+    downloads.search.mockImplementationOnce(() => new Promise((r) => setTimeout(r, 5_000)).then(answer));
+    const run = await start();
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(run.result).toBeUndefined();
+    expect(listeners.size).toBe(1);
+
+    downloads.search.mockImplementationOnce(answer);
+    await vi.advanceTimersByTimeAsync(55_000);
+    expect(run.result).toBe('in_progress');
+    expect(revokeObjectURL).not.toHaveBeenCalled();
+    expect(listeners.size).toBe(0);
   });
 });
