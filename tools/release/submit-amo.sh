@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Envía a addons.mozilla.org (AMO) los ZIP que ya construyó el CI, sin recompilar.
-# Lo usa release.yml. Un tag -rc.N no se publica: sólo comprueba que los ZIP existen y
-# que AMO acepta las claves, no el contenido de los ZIP ni los metadatos.
+# Lo usa release.yml. Un tag -rc.N no se publica: sólo sube el ZIP de Firefox para que
+# AMO lo valide, sin crear ninguna versión. No envía los metadatos ni el ZIP de fuentes.
 # Las claves de la API de AMO se leen del entorno: FIREFOX_JWT_ISSUER y FIREFOX_JWT_SECRET.
 # Uso: tools/release/submit-amo.sh vX.Y.Z[-rc.N] <carpeta con los ZIP>
 set -euo pipefail
@@ -43,18 +43,23 @@ jq -n --rawfile approval "$(dirname "$0")/../../store/amo-notas-revisores.txt" \
         (["es-ES", "es-MX", "es-AR", "es-CL"] | map({ (.): "Notas de la versión: \($url)" }) | add)) } }
   ' >"$tmp/amo.json"
 
-options=()
-[ "$tag" = "v$version" ] || options+=(--dry-run)
-pnpm exec wxt submit \
-  --firefox-zip "$base-firefox.zip" \
-  --firefox-sources-zip "$base-sources.zip" \
-  --firefox-extension-id quiztractor@rovisoft.net \
-  --firefox-channel listed \
-  --firefox-amo-metadata-file "$tmp/amo.json" \
-  "${options[@]}"
-
+submit=(
+  pnpm exec wxt submit
+  --firefox-zip "$base-firefox.zip"
+  --firefox-sources-zip "$base-sources.zip"
+  --firefox-extension-id quiztractor@rovisoft.net
+  --firefox-channel listed
+  --firefox-amo-metadata-file "$tmp/amo.json"
+)
 if [ "$tag" = "v$version" ]; then
+  "${submit[@]}"
   echo "ok - la versión $version se envió a AMO y queda pendiente de revisión"
-else
-  echo "ok - $tag es un ensayo: los ZIP están y AMO acepta las claves; no se envió nada"
+  exit
 fi
+
+# Con esta opción wxt submit sale con 0 aunque la validación tenga errores: sólo lo
+# dice una línea de su salida.
+"${submit[@]}" --firefox-skip-submit-review | tee "$tmp/salida.txt"
+grep -qF 'Validation results: 0 errors,' "$tmp/salida.txt" ||
+  fail "la salida no dice «Validation results: 0 errors,»: AMO encontró errores en el ZIP o wxt submit cambió su texto"
+echo "ok - $tag es un ensayo: AMO aceptó las claves y validó el ZIP; no se creó ninguna versión"

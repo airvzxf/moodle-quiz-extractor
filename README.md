@@ -183,7 +183,8 @@ versión no es la de `package.json` o si faltan las notas.
 
 El envío a AMO (job *Enviar a AMO*) espera tu aprobación en GitHub: Actions → la ejecución →
 *Review deployments*. Hazlo antes de 14 días, cuando caducan los paquetes del CI. En un
-`-rc.N`, al aprobarlo, sólo se comprueban las claves y no se sube nada.
+`-rc.N`, al aprobarlo, sólo se sube el ZIP de Firefox para que AMO lo valide: no se crea
+ninguna versión, y el job falla si la validación tiene errores.
 
 Si sólo falla el envío, repite ese job con `gh run rerun <id> --failed`. AMO no acepta dos
 veces el mismo número de versión y recibe las fuentes en otra petición: si responde que la

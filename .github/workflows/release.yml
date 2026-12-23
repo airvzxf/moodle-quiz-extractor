@@ -125,8 +125,8 @@ jobs:
 
   # Envía a AMO los ZIP que ya construyó el CI, sin recompilar. El environment
   # «amo» guarda las claves y retiene el job hasta que el dueño lo aprueba. Con
-  # un tag -rc.N no envía nada: sólo comprueba que los ZIP están y que AMO
-  # acepta las claves.
+  # un tag -rc.N sólo sube el ZIP de Firefox para que AMO lo valide: no crea
+  # ninguna versión, y el job falla si la validación tiene errores.
   publish-amo:
     name: Enviar a AMO
     needs: publish
