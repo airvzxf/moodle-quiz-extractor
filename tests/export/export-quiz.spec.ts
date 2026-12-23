@@ -7,20 +7,33 @@ import { collectQuiz } from '@/moodle/collect';
 import { parseAttemptPage } from '@/moodle/parse-page';
 import { FIXTURE_URL, imageResponse, loadFixture, PNG_BYTES, type FixtureName } from '../helpers';
 
-const opts = { detailed: false, generatorVersion: '0.1.0', exportedAt: '2026-10-13T12:00:00.000Z' };
+const opts = { detailed: false, generatorVersion: '0.1.0', exportedAt: '2026-10-13T12:00:00.000Z', locale: 'es' } as const;
 const docOf = (n: FixtureName): Promise<QuizDocument> =>
   collectQuiz(parseAttemptPage(loadFixture(n), FIXTURE_URL[n]), FIXTURE_URL[n], vi.fn());
 
 describe('slugFor', () => {
   it('joins course, unit and title without accents or symbols', async () => {
-    expect(slugFor(await docOf('dsop-02'))).toBe('02-sistemas-operativos-dsop-unidad-1-actividad-1-cuestionario');
+    expect(slugFor(await docOf('dsop-02'), 'es')).toBe('02-sistemas-operativos-dsop-unidad-1-actividad-1-cuestionario');
   });
 
   it('cuts to 80 characters without a final hyphen and uses "cuestionario" if nothing is left', async () => {
     const doc = await docOf('edge-cases');
-    expect(slugFor({ ...doc, course: null, title: '¿¿??' })).toBe('cuestionario');
-    const long = slugFor({ ...doc, course: null, title: `${'a'.repeat(79)} b` });
+    expect(slugFor({ ...doc, course: null, title: '¿¿??' }, 'es')).toBe('cuestionario');
+    const long = slugFor({ ...doc, course: null, title: `${'a'.repeat(79)} b` }, 'es');
     expect(long).toBe('a'.repeat(79));
+  });
+
+  it('only what is ours changes with the language: the word without a title and the suffix of the review', async () => {
+    const doc = await docOf('edge-cases');
+    const names = (d: QuizDocument) => [slugFor(d, 'en'), slugFor(d, 'es')];
+    expect(names(doc)).toEqual(['curso-de-prueba-casos-limite', 'curso-de-prueba-casos-limite']);
+    expect(names({ ...doc, kind: 'review' })).toEqual([
+      'curso-de-prueba-casos-limite-review',
+      'curso-de-prueba-casos-limite-revision',
+    ]);
+    expect(names({ ...doc, title: '' })).toEqual(['curso-de-prueba-quiz', 'curso-de-prueba-cuestionario']);
+    expect(names({ ...doc, course: null, title: '' })).toEqual(['quiz', 'cuestionario']);
+    expect(names({ ...doc, course: null, title: '¿¿??', kind: 'review' })).toEqual(['quiz-review', 'cuestionario-revision']);
   });
 });
 
@@ -58,6 +71,25 @@ describe('exportQuiz', () => {
       { code: 'image-not-downloaded', detail: 'https://cdn.example.org/logo.png' },
     ]);
     expect(doc.warnings).toEqual([{ code: 'unsupported-question', detail: '2' }]);
+  });
+
+  it('in the other language, quiz.md and the names change, but quiz.json is the same byte for byte', async () => {
+    const doc: QuizDocument = { ...(await docOf('edge-cases')), kind: 'review', title: '' };
+    doc.questions[0]!.images.push({ url: 'https://moodle.example.test/', alt: '' });
+    const [en, es] = await Promise.all(
+      (['en', 'es'] as const).map((locale) => exportQuiz(doc, async () => imageResponse(PNG_BYTES), { ...opts, detailed: true, locale })),
+    );
+    expect(en!.fileName).toBe('curso-de-prueba-quiz-review.zip');
+    expect(es!.fileName).toBe('curso-de-prueba-cuestionario-revision.zip');
+    const [enFiles, esFiles] = [unzipSync(en!.zip), unzipSync(es!.zip)];
+    const enFile = (name: string) => enFiles[`curso-de-prueba-quiz-review/${name}`]!;
+    const esFile = (name: string) => esFiles[`curso-de-prueba-cuestionario-revision/${name}`]!;
+    expect(enFile('quiz.json')).toEqual(esFile('quiz.json'));
+    expect(strFromU8(enFile('quiz.json'))).toContain('"title": ""');
+    expect(strFromU8(enFile('quiz.md'))).toMatch(/^# Moodle quiz — Review\n/);
+    expect(strFromU8(esFile('quiz.md'))).toMatch(/^# Cuestionario Moodle — Revisión\n/);
+    // An image whose address has no file name: its name is ours too.
+    expect([enFile('quiz/image'), esFile('quiz/imagen')]).toEqual([PNG_BYTES, PNG_BYTES]);
   });
 
   it('is deterministic: same input, same bytes', async () => {

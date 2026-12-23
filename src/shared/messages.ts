@@ -1,64 +1,66 @@
-// Texts for the person. The only source of the messages that the popup and the
-// detailed Markdown show. Pages are stored from 0 and shown from 1.
+// Turns the codes of the export and of the autofill into texts for the person, for
+// the popup and the detailed Markdown. The words are in src/i18n/; here is only
+// which one is used. Pages are stored from 0 and shown from 1.
 import type { DownloadResult, ExportWarning } from '@/domain/types';
 import type { ApplyFailure, ChoiceHint, FillIssue, LineError } from '@/autofill/types';
+import type { Messages } from '@/i18n/locale';
 
-export function describeWarning(w: ExportWarning): string {
+export function describeWarning(w: ExportWarning, t: Messages): string {
   switch (w.code) {
     case 'page-unavailable':
-      return `No se pudo leer la página ${Number(w.detail) + 1}.`;
+      return t.warning.pageUnavailable(Number(w.detail) + 1);
     case 'sequential-navigation':
-      return `Navegación secuencial: sólo se exportó la página ${Number(w.detail) + 1}.`;
+      return t.warning.sequential(Number(w.detail) + 1);
     case 'unsupported-question':
-      return `La pregunta ${w.detail} tiene un tipo no soportado; se exportó sin opciones.`;
+      return t.warning.unsupported(w.detail);
     case 'image-not-downloaded':
-      return `No se descargó la imagen ${w.detail}; se enlaza la dirección original.`;
+      return t.warning.image(w.detail);
   }
 }
 
-export function describeDownload(result: DownloadResult, questions: number, fileName: string): string {
+export function describeDownload(result: DownloadResult, questions: number, fileName: string, t: Messages): string {
   switch (result) {
     case 'complete':
-      return `Listo: ${questions} preguntas en ${fileName}.`;
+      return t.export.complete(questions, fileName);
     case 'interrupted':
-      return 'No se pudo descargar el ZIP. Pulsa «Descargar ZIP» para volver a intentarlo.';
+      return t.export.interrupted;
     case 'in_progress':
-      return `La descarga sigue en curso: ${questions} preguntas en ${fileName}. Mira en las descargas del navegador si termina.`;
+      return t.export.inProgress(questions, fileName);
     case 'requested':
-      return `ZIP preparado: ${questions} preguntas en ${fileName}. Confirma la descarga en Firefox.`;
+      return t.export.requested(questions, fileName);
   }
 }
 
-export function describeLineError(e: LineError): string {
-  if (e.reason === 'duplicate') return `Línea ${e.line}: esa pregunta ya tenía respuesta en una línea anterior.`;
-  const base = `Línea ${e.line}: formato no reconocido («${e.text}»).`;
+export function describeLineError(e: LineError, t: Messages): string {
+  if (e.reason === 'duplicate') return t.fill.duplicate(e.line);
+  const base = t.fill.format(e.line, e.text);
   const options = e.options ?? [];
   const first = options[0];
   if (!first || e.number === undefined) return base;
-  return `${base} Opciones de la pregunta ${e.number}: ${endSentence(describeOptions(options))} Ejemplo: «${e.number}. ${first.letter}».`;
+  return base + t.fill.formatHint(e.number, endSentence(describeOptions(options)), first.letter);
 }
 
-export function describeIssue(i: FillIssue): string {
+export function describeIssue(i: FillIssue, t: Messages): string {
   switch (i.reason) {
     case 'other-page':
-      return `Pregunta ${i.number}: está en la página ${(i.page ?? 0) + 1}. Ve a esa página y vuelve a aplicar.`;
+      return t.fill.otherPage(i.number, (i.page ?? 0) + 1);
     case 'not-in-quiz':
-      return `Pregunta ${i.number}: no existe en este cuestionario.`;
+      return t.fill.notInQuiz(i.number);
     case 'unsupported':
-      return `Pregunta ${i.number}: su tipo no se puede autollenar.`;
+      return t.fill.unsupported(i.number);
     case 'unknown-letter':
-      return `Pregunta ${i.number}: la opción «${i.letter ?? ''}» no existe.${withOptions(i.options)}`;
+      return t.fill.unknownLetter(i.number, i.letter ?? '') + withOptions(i.options, t);
     case 'not-true-false':
-      return `Pregunta ${i.number}: no es de verdadero/falso; responde con la letra.${withOptions(i.options)}`;
+      return t.fill.notTrueFalse(i.number) + withOptions(i.options, t);
     case 'too-many-letters':
-      return `Pregunta ${i.number}: admite una sola respuesta y la lista trae varias.`;
+      return t.fill.tooManyLetters(i.number);
   }
 }
 
 /** Longest text shown for each choice in the suggestions. */
 const OPTION_TEXT_MAX = 40;
 
-/** "a. Verdadero · b. Falso"; long texts are cut with "…". */
+/** "a. True · b. False"; long texts are cut with "…". */
 function describeOptions(options: ChoiceHint[]): string {
   return options
     .map((o) => {
@@ -68,8 +70,8 @@ function describeOptions(options: ChoiceHint[]): string {
     .join(' · ');
 }
 
-function withOptions(options: ChoiceHint[] | undefined): string {
-  return options && options.length > 0 ? ` Opciones: ${endSentence(describeOptions(options))}` : '';
+function withOptions(options: ChoiceHint[] | undefined, t: Messages): string {
+  return options && options.length > 0 ? t.fill.options(endSentence(describeOptions(options))) : '';
 }
 
 /** Adds the final period if the text does not already end in ".", "?", "!" or "…". */
@@ -77,8 +79,6 @@ function endSentence(text: string): string {
   return /[.?!…]$/.test(text) ? text : `${text}.`;
 }
 
-export function describeFailure(f: ApplyFailure): string {
-  return f.reason === 'missing-input'
-    ? `Pregunta ${f.number}: no se encontró el control en la página.`
-    : `Pregunta ${f.number}: no se pudo confirmar la selección.`;
+export function describeFailure(f: ApplyFailure, t: Messages): string {
+  return f.reason === 'missing-input' ? t.fill.missingInput(f.number) : t.fill.notConfirmed(f.number);
 }

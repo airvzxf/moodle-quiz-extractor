@@ -1,4 +1,5 @@
 import type { ExportWarning, QuizDocument, QuizImage } from '@/domain/types';
+import { messagesFor, type Locale } from '@/i18n/locale';
 
 export interface AssetPlan {
   url: string;
@@ -25,18 +26,19 @@ export function documentImages(doc: QuizDocument): QuizImage[] {
 /**
  * Assigns a local path to each distinct URL, in order of appearance.
  * Name = last segment of the URL path, decoded (as is if that fails), with each
- * run of characters outside [A-Za-z0-9._-] replaced by '_' ('imagen' if it ends
- * up empty). If the name was already used: "<base>-2<ext>", "-3"…, where <ext>
- * goes from the last '.' (if there is one and it is not the first character).
+ * run of characters outside [A-Za-z0-9._-] replaced by '_' ('image', in the
+ * language of the export, if it ends up empty). If the name was already used:
+ * "<base>-2<ext>", "-3"…, where <ext> goes from the last '.' (if there is one and
+ * it is not the first character).
  */
-export function planAssets(doc: QuizDocument): AssetPlan[] {
+export function planAssets(doc: QuizDocument, locale: Locale): AssetPlan[] {
   const plans: AssetPlan[] = [];
   const seenUrls = new Set<string>();
   const usedNames = new Set<string>();
   for (const image of documentImages(doc)) {
     if (seenUrls.has(image.url)) continue;
     seenUrls.add(image.url);
-    const base = safeName(image.url);
+    const base = safeName(image.url) || messagesFor(locale).file.image;
     let name = base;
     for (let n = 2; usedNames.has(name); n++) name = withSuffix(base, n);
     usedNames.add(name);
@@ -90,7 +92,7 @@ function safeName(url: string): string {
   } catch {
     decoded = last;
   }
-  return decoded.replace(/[^A-Za-z0-9._-]+/g, '_') || 'imagen';
+  return decoded.replace(/[^A-Za-z0-9._-]+/g, '_');
 }
 
 function withSuffix(name: string, n: number): string {

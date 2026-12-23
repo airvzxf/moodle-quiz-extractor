@@ -3,10 +3,12 @@
 // serializes): that is why the ZIP travels as base64.
 import type { ApplyReport, FillPlan, LineError } from '@/autofill/types';
 import type { ExportWarning, PageStatus } from '@/domain/types';
+import type { Locale } from '@/i18n/locale';
 
 export type MqxRequest =
   | { type: 'mqx:status' }
-  | { type: 'mqx:export'; detailed: boolean; generatorVersion: string; exportedAt: string }
+  /** `locale`: language of quiz.md and of the file names. The script of the tab does not find it out by itself. */
+  | { type: 'mqx:export'; detailed: boolean; generatorVersion: string; exportedAt: string; locale: Locale }
   | { type: 'mqx:preview'; answers: string }
   | { type: 'mqx:apply'; answers: string };
 

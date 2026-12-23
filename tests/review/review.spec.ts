@@ -18,7 +18,12 @@ import { fromBase64 } from '@/shared/base64';
 import { imageResponse, LAB_URL, loadLabFixture, ORIGIN, PNG_BYTES } from '../helpers';
 
 const parse = (name: string) => parseAttemptPage(loadLabFixture(name), LAB_URL[name]!);
-const base = { generatorVersion: '0.1.0', exportedAt: '2026-10-13T12:00:00.000Z', imagePaths: new Map<string, string>() };
+const base = {
+  generatorVersion: '0.1.0',
+  exportedAt: '2026-10-13T12:00:00.000Z',
+  imagePaths: new Map<string, string>(),
+  locale: 'es',
+} as const;
 const golden = (file: string) => readFileSync(join(process.cwd(), 'tests', 'golden', file), 'utf8');
 const docOf = (name: string) => collectQuiz(parse(name), LAB_URL[name]!, vi.fn());
 
@@ -135,6 +140,12 @@ describe('Markdown of the review', () => {
     expect(renderMarkdown(await docOf('review-revision-limitada'), { ...base, detailed: false })).toBe(golden('lab-revision-limitada.md'));
   });
 
+  it('in English (golden)', async () => {
+    const en = { ...base, detailed: false, locale: 'en' } as const;
+    expect(renderMarkdown(await docOf('review-revision'), en)).toBe(golden('en/lab-revision.md'));
+    expect(renderMarkdown(await docOf('review-revision-limitada'), en)).toBe(golden('en/lab-revision-limitada.md'));
+  });
+
   it('result with symbols in the title and next to what was chosen; what was chosen is always marked', async () => {
     const md = renderMarkdown(await docOf('review-revision'), { ...base, detailed: false });
     expect(md).toContain('### 1. ¿Cuál de los siguientes es un sistema operativo? — ✅ Correcta (10.00/10.00)');
@@ -155,10 +166,12 @@ describe('Markdown of the review', () => {
 
 describe('export the review', () => {
   it('the ZIP has a different name from the one of the attempt', async () => {
-    const result = await exportQuiz(await docOf('review-revision'), vi.fn(), { detailed: false, generatorVersion: '0.1.0', exportedAt: base.exportedAt });
+    const result = await exportQuiz(await docOf('review-revision'), vi.fn(), { ...base, detailed: false });
     expect(result.fileName).toBe('mqx-lab-unidad-2-revision-completa-revision.zip');
     const files = unzipSync(result.zip);
     expect(JSON.parse(strFromU8(files['mqx-lab-unidad-2-revision-completa-revision/quiz.json']!)).kind).toBe('review');
+    const en = await exportQuiz(await docOf('review-revision'), vi.fn(), { ...base, detailed: false, locale: 'en' });
+    expect(en.fileName).toBe('mqx-lab-unidad-2-revision-completa-review.zip');
   });
 
   it('handleRequest exports the review and rejects the autofill', async () => {
@@ -168,7 +181,7 @@ describe('export the review', () => {
       loadPage: vi.fn(),
       fetchImage: vi.fn(async () => imageResponse(PNG_BYTES)),
     };
-    const reply = await handleRequest({ type: 'mqx:export', detailed: false, generatorVersion: '0.1.0', exportedAt: base.exportedAt }, env);
+    const reply = await handleRequest({ type: 'mqx:export', detailed: false, generatorVersion: '0.1.0', exportedAt: base.exportedAt, locale: 'es' }, env);
     expect(reply).toMatchObject({ ok: true, questions: 6 });
     if (!('zipBase64' in reply)) throw new Error('unexpected reply');
     expect(Object.keys(unzipSync(fromBase64(reply.zipBase64)))).toContain('mqx-lab-unidad-2-revision-completa-revision/quiz.md');

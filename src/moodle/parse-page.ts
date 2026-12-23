@@ -93,7 +93,7 @@ export function parseAttemptPage(doc: Document, pageUrl: string): ParsedPage {
 
   const h1 = normalizeSpace(doc.querySelector('.page-header-headings h1')?.textContent ?? '');
   const fromTitle = normalizeSpace((doc.title ?? '').split(' | ')[0] ?? '');
-  const title = h1 || fromTitle || 'Cuestionario';
+  const title = h1 || fromTitle;
 
   const sectionText = normalizeSpace(
     doc.querySelector('h3.mod_quiz-section-heading')?.textContent ?? '',

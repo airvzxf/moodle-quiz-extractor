@@ -11,7 +11,7 @@ async function edgeDoc(): Promise<QuizDocument> {
 
 describe('planAssets', () => {
   it('names each image after its file, without odd spaces, and makes repeated names unique', async () => {
-    expect(planAssets(await edgeDoc())).toEqual([
+    expect(planAssets(await edgeDoc(), 'en')).toEqual([
       { url: `${ORIGIN}/pluginfile.php/1/question/questiontext/500/4/9/diagrama%20red.png`, path: 'quiz/diagrama_red.png' },
       { url: 'https://cdn.example.org/logo.png', path: 'quiz/logo.png' },
       { url: `${ORIGIN}/pluginfile.php/1/question/answer/500/4/11/opcion.png`, path: 'quiz/opcion.png' },
@@ -23,14 +23,15 @@ describe('planAssets', () => {
     const doc = await edgeDoc();
     const repeated = doc.questions[3]!.images[0]!;
     doc.questions[0]!.images.push(repeated);
-    const plans = planAssets(doc);
+    const plans = planAssets(doc, 'en');
     expect(plans.filter((p) => p.url === repeated.url)).toHaveLength(1);
   });
 
-  it('uses "imagen" if the URL has no file name and adds the suffix without an extension', async () => {
+  it('uses "image" if the URL has no file name and adds the suffix without an extension', async () => {
     const doc = await edgeDoc();
     doc.questions = [{ ...doc.questions[0]!, images: [{ url: `${ORIGIN}/`, alt: '' }, { url: `${ORIGIN}/x/`, alt: '' }] }];
-    expect(planAssets(doc).map((p) => p.path)).toEqual(['quiz/imagen', 'quiz/imagen-2']);
+    expect(planAssets(doc, 'en').map((p) => p.path)).toEqual(['quiz/image', 'quiz/image-2']);
+    expect(planAssets(doc, 'es').map((p) => p.path)).toEqual(['quiz/imagen', 'quiz/imagen-2']);
   });
 });
 

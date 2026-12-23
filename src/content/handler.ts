@@ -23,8 +23,9 @@ export interface ContentEnv {
  * no state between calls.
  * - 'mqx:status'  → readStatus(doc, url)
  * - 'mqx:export'  → if the status is neither 'attempt' nor 'review': {ok:false, error: 'login'|'not-attempt'};
- *                   otherwise, collectQuiz + exportQuiz → {ok:true, fileName, zipBase64,
- *                   questions: number of questions, warnings: those of the exported document};
+ *                   otherwise, collectQuiz + exportQuiz (in the language of the request) →
+ *                   {ok:true, fileName, zipBase64, questions: number of questions,
+ *                   warnings: those of the exported document};
  *                   if something throws: {ok:false, error:'failed'}.
  * - 'mqx:preview' → only in 'attempt' (in the review: error 'not-attempt').
  *                   parseAnswerList + buildFillPlan; format errors carry the choices of
@@ -46,6 +47,7 @@ export async function handleRequest(req: MqxRequest, env: ContentEnv): Promise<M
         detailed: req.detailed,
         generatorVersion: req.generatorVersion,
         exportedAt: req.exportedAt,
+        locale: req.locale,
       });
       return {
         ok: true,

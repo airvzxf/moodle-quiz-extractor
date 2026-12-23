@@ -30,6 +30,13 @@ describe('parseAttemptPage with the real quizzes', () => {
     expect(page.section).toBe('Actividad 1. Cuestionario');
   });
 
+  it('leaves the title empty when the page has none: the text that replaces it is not data', () => {
+    const doc = loadFixture('dsop-02');
+    doc.querySelector('.page-header-headings h1')!.remove();
+    doc.title = '';
+    expect(parseAttemptPage(doc, FIXTURE_URL['dsop-02']).title).toBe('');
+  });
+
   it('leaves the section as null when the page does not have it', () => {
     expect(parse('ddoo-02').section).toBeNull();
   });
