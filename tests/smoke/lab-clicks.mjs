@@ -20,7 +20,7 @@ import { byId, capture, captureFailure, clearCaptures, clickOn, OUT, press, scre
 const seed = JSON.parse(readFileSync(join(process.env.MQX_LAB_DIR, 'seed.json'), 'utf8'));
 const origin = new URL(seed.wwwroot).origin;
 const attemptUrl = (key) => `${origin}/mod/quiz/attempt.php?attempt=${seed.quizzes[key].attempt}&cmid=${seed.quizzes[key].cmid}`;
-const EXTENSION_NAME = 'Quiz Extractor';
+const EXTENSION_NAME = 'Quiztractor';
 
 // --- Lo que cambia de un navegador a otro -----------------------------------
 // `open` arranca el navegador con la extensión y devuelve la carpeta de

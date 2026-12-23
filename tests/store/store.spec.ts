@@ -1,8 +1,12 @@
 // Requisitos de AMO y Chrome Web Store que se pueden comprobar sin publicar.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { renderMarkdown } from '@/export/markdown';
+import { collectQuiz } from '@/moodle/collect';
+import { parseAttemptPage } from '@/moodle/parse-page';
 import config, { SOURCES_ZIP } from '../../wxt.config';
+import { FIXTURE_URL, htmlDocument, loadFixture } from '../helpers';
 
 const read = (...path: string[]) => readFileSync(join(process.cwd(), ...path), 'utf8');
 type Messages = Record<string, { message: string }>;
@@ -48,6 +52,19 @@ describe('requisitos de tienda', () => {
     expect(Object.keys(messages.en)).toEqual(Object.keys(messages.es));
   });
 
+  it('el popup y la firma del Markdown exportado llevan el nombre del manifiesto', async () => {
+    const popup = htmlDocument(read('src', 'entrypoints', 'popup', 'index.html'));
+    const url = FIXTURE_URL['ddoo-01'];
+    const doc = await collectQuiz(parseAttemptPage(loadFixture('ddoo-01'), url), url, vi.fn());
+    const markdown = renderMarkdown(doc, { detailed: false, generatorVersion: '1.2.3', exportedAt: 'hoy', imagePaths: new Map() });
+    for (const locale of LOCALES) {
+      const name = messages[locale].extName!.message;
+      expect(popup.title).toBe(name);
+      expect(popup.querySelector('h1')?.textContent).toBe(name);
+      expect(markdown.endsWith(`\n> Generado por ${name} v1.2.3 — hoy\n`)).toBe(true);
+    }
+  });
+
   describe.each(LOCALES)('ficha «%s»', (locale) => {
     const listing = read('store', `ficha-${locale}.md`);
     const name = messages[locale].extName!.message;
@@ -66,7 +83,7 @@ describe('requisitos de tienda', () => {
       const description = block(listing, 'Descripción');
       expect(description).toMatch(/no oficial|unofficial/i);
       expect(messages[locale].extDescription!.message).toMatch(/no oficial|unofficial/i);
-      expect(description.match(/moodle(?!-quiz-extractor)/gi)!.length).toBeLessThanOrEqual(5);
+      expect(description.match(/moodle/gi)!.length).toBeLessThanOrEqual(5);
     });
   });
 

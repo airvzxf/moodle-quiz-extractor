@@ -125,7 +125,7 @@ install_moodle() {
   php_cli /var/www/html/admin/cli/install_database.php \
     --agree-license --lang=en --fullname="Moodle laboratorio MQX" --shortname="mqx-lab" \
     --adminuser=admin --adminpass="$ADMIN_PASS" --adminemail=admin@example.invalid \
-    --summary="Laboratorio local de moodle-quiz-extractor" | tail -3
+    --summary="Laboratorio local de quiztractor" | tail -3
 }
 
 # Paquetes de idioma es y es_mx (la UnADM usa es_mx). No tienen versión

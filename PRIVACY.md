@@ -1,10 +1,10 @@
-# Política de privacidad de Quiz Extractor
+# Política de privacidad de Quiztractor
 
-[English below](#privacy-policy-of-quiz-extractor)
+[English below](#privacy-policy-of-quiztractor)
 
 Vigente desde el 21 de diciembre de 2026.
 
-**Quiz Extractor lee el cuestionario que tienes abierto para hacer lo que le pides, y lo
+**Quiztractor lee el cuestionario que tienes abierto para hacer lo que le pides, y lo
 hace en tu navegador. Quien la desarrolla no recibe ningún dato, y nada se vende ni se
 comparte.** No hay servidor propio, cuentas, analítica, publicidad ni código remoto.
 
@@ -52,22 +52,22 @@ la función de la extensión, ni para evaluar solvencia o conceder préstamos.
 ## Cambios y contacto
 
 Los cambios de esta política quedan en el
-[historial de este archivo](https://github.com/airvzxf/moodle-quiz-extractor/commits/main/PRIVACY.md).
+[historial de este archivo](https://github.com/airvzxf/quiztractor/commits/main/PRIVACY.md).
 Para preguntas, abre un
-[issue](https://github.com/airvzxf/moodle-quiz-extractor/issues); es público, así que no
+[issue](https://github.com/airvzxf/quiztractor/issues); es público, así que no
 incluyas datos personales.
 
-Quiz Extractor es un proyecto independiente. No es oficial de Moodle ni está afiliado,
+Quiztractor es un proyecto independiente. No es oficial de Moodle ni está afiliado,
 patrocinado o avalado por Moodle Pty Ltd. Moodle™ es una marca de Moodle Pty Ltd o de sus
 entidades asociadas.
 
 ---
 
-# Privacy policy of Quiz Extractor
+# Privacy policy of Quiztractor
 
 Effective December 21, 2026.
 
-**Quiz Extractor reads the quiz you have open to do what you ask, and it does so in your
+**Quiztractor reads the quiz you have open to do what you ask, and it does so in your
 browser. Its developer receives no data, and nothing is sold or shared.** There is no
 server of ours, no accounts, no analytics, no ads and no remote code.
 
@@ -113,11 +113,11 @@ what the extension does, nor to determine creditworthiness or for lending purpos
 ## Changes and contact
 
 Changes to this policy are kept in the
-[history of this file](https://github.com/airvzxf/moodle-quiz-extractor/commits/main/PRIVACY.md).
+[history of this file](https://github.com/airvzxf/quiztractor/commits/main/PRIVACY.md).
 For questions, open an
-[issue](https://github.com/airvzxf/moodle-quiz-extractor/issues); it is public, so do not
+[issue](https://github.com/airvzxf/quiztractor/issues); it is public, so do not
 include personal data.
 
-Quiz Extractor is an independent project. It is not an official Moodle product and is not
+Quiztractor is an independent project. It is not an official Moodle product and is not
 affiliated with, sponsored or endorsed by Moodle Pty Ltd. Moodle™ is a trademark of Moodle
 Pty Ltd or its associated entities.

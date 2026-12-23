@@ -102,7 +102,7 @@ jobs:
         run: |
           set -euo pipefail
           version=${TAG#v}
-          base=moodle-quiz-extractor-${version%%-*}
+          base=quiztractor-${version%%-*}
           sha256sum "$base"-{chrome,firefox,sources}.zip | tee SHA256SUMS
       - name: Firmar la procedencia (attestation)
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
@@ -115,9 +115,9 @@ jobs:
         run: |
           set -euo pipefail
           version=${TAG#v}
-          base=moodle-quiz-extractor-${version%%-*}
+          base=quiztractor-${version%%-*}
           options=()
           case "$TAG" in *-*) options+=(--prerelease) ;; esac
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "Quiz Extractor $version" --notes-file ../notas/notas.md "${options[@]}" \
+            --title "Quiztractor $version" --notes-file ../notas/notas.md "${options[@]}" \
             "$base"-{chrome,firefox,sources}.zip SHA256SUMS

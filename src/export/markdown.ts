@@ -52,7 +52,7 @@ const KIND_LABEL: Record<Question['kind'], string> = {
  *   <details><summary>Datos</summary>  (lista: tipo, puntaje y estado de
  *                                       Moodle; en detallado también tipo
  *                                       Moodle, página, instrucción e imágenes)
- *   > Generado por Quiz Extractor v<versión> — <fecha>
+ *   > Generado por Quiztractor v<versión> — <fecha>
  *
  * Revisión (review.php, D26, issue #11): el título lleva « — Revisión»; tras
  * el contexto van el resumen de Moodle como lista y un recuento
@@ -103,7 +103,7 @@ export function renderMarkdown(doc: QuizDocument, opts: MarkdownOptions): string
     doc.questions.length > 0
       ? doc.questions.map((q) => renderQuestion(q, opts, review)).join(SEPARATOR)
       : '_Sin preguntas._';
-  const footer = `\n\n> Generado por Quiz Extractor v${opts.generatorVersion} — ${opts.exportedAt}\n`;
+  const footer = `\n\n> Generado por Quiztractor v${opts.generatorVersion} — ${opts.exportedAt}\n`;
   return `${head.join('\n\n')}${SEPARATOR}${body}${footer}`;
 }
 
