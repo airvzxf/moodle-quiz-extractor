@@ -39,6 +39,10 @@ preguntas se exportan con su enunciado y un aviso, y no se autollenan.
 Con navegación **secuencial** Moodle no permite volver atrás, así que sólo se exporta la
 página que estás viendo.
 
+En **Firefox para Android** se abre en el menú de Firefox → *Extensiones* → *Quiztractor*. Al
+pulsar *Descargar ZIP*, Firefox pide confirmar la descarga. Probado con Firefox 162 en
+Android 16.
+
 ## Formato de la lista de respuestas
 
 Una respuesta por línea: número, separador opcional y una o varias letras.
