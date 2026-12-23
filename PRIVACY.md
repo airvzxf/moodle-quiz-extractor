@@ -2,7 +2,7 @@
 
 [Traducción al español, más abajo](#política-de-privacidad-de-quiztractor)
 
-Effective December 21, 2026.
+Effective December 23, 2026.
 
 **Quiztractor reads the quiz you have open to do what you ask, and it does so in your
 browser. Its developer receives no data, and nothing is sold or shared.** There is no
@@ -42,6 +42,11 @@ The list of answers you type is kept in the browser's memory (`storage.session`)
 with the site address and the attempt number, so you do not lose it when you change pages.
 It is not written to disk, it is not synced, and it is erased when you close the browser.
 
+Since version 0.3.0, if you choose a language for the extension, only that choice is written
+to disk, in the local storage of the extension (`storage.local`), with nothing about you or
+your quizzes. It is not synced, and it is erased when you go back to automatic or uninstall
+the extension.
+
 ## Third parties
 
 Nothing is shared with anyone. Data is not used or transferred for purposes unrelated to
@@ -63,7 +68,7 @@ Pty Ltd or its associated entities.
 
 # Política de privacidad de Quiztractor
 
-Vigente desde el 21 de diciembre de 2026.
+Vigente desde el 23 de diciembre de 2026.
 
 **Quiztractor lee el cuestionario que tienes abierto para hacer lo que le pides, y lo
 hace en tu navegador. Quien la desarrolla no recibe ningún dato, y nada se vende ni se
@@ -104,6 +109,11 @@ La lista de respuestas que escribes se guarda en la memoria del navegador
 (`storage.session`), junto con la dirección del sitio y el número del intento, para que no
 la pierdas al cambiar de página. No se escribe en el disco, no se sincroniza y se borra al
 cerrar el navegador.
+
+Desde la versión 0.3.0, si eliges un idioma para la extensión, sólo esa elección se escribe en
+el disco, en el almacenamiento local de la extensión (`storage.local`), sin nada sobre ti ni
+sobre tus cuestionarios. No se sincroniza, y se borra cuando vuelves a automático o
+desinstalas la extensión.
 
 ## Terceros
 

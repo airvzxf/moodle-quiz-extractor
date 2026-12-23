@@ -12,7 +12,7 @@ AMO: up to 250 characters. The Chrome Web Store uses the description of the mani
 (`public/_locales/en/messages.json`).
 
 ```text
-Export your Moodle™ quizzes to Markdown, JSON and images, and select on the page the answers you type. It never submits the attempt. Everything stays in your browser. Unofficial. The interface is in Spanish.
+Export your Moodle™ quizzes to Markdown, JSON and images, and select on the page the answers you type. It never submits the attempt. Everything stays in your browser. Unofficial.
 ```
 
 ## Description
@@ -22,7 +22,7 @@ Quiztractor: quiz exporter for Moodle™.
 
 Quiztractor saves the quiz you have open in Moodle™ to your computer, and spares you from selecting one by one the answers you have already decided on.
 
-PLEASE NOTE: the interface of the extension is in Spanish only.
+In English and Spanish: it follows the language of your browser, and you can change it in the extension.
 
 EXPORT
 • Downloads a ZIP with the quiz in Markdown (quiz.md), the same data in JSON (quiz.json) and its images.
@@ -31,8 +31,8 @@ EXPORT
 
 FILL IN
 • Type your answers, one per line: "1. a", "3. a, c", "5. False".
-• "Revisar" (check) tells you what can be applied and what cannot, without touching the page.
-• "Aplicar en esta página" (apply on this page) selects them. You always submit the attempt yourself.
+• "Check" tells you what can be applied and what cannot, without touching the page.
+• "Apply on this page" selects them. You always submit the attempt yourself.
 
 WHAT IT DOES NOT DO
 • It does not solve questions or suggest which option is correct: it only selects what you type.
@@ -55,5 +55,5 @@ Independent, unofficial extension. Not affiliated with, sponsored or endorsed by
 
 1. `screenshot-1-export.png`: One click saves the quiz as a ZIP, images included.
 2. `screenshot-2-zip.png`: What is inside: readable Markdown, JSON and images.
-3. `screenshot-3-check.png`: "Revisar" tells you what will be applied before touching the page.
-4. `screenshot-4-apply.png`: "Aplicar" selects your answers; you submit the attempt.
+3. `screenshot-3-check.png`: "Check" tells you what will be applied before touching the page.
+4. `screenshot-4-apply.png`: "Apply on this page" selects your answers; you submit the attempt.

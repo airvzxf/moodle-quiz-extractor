@@ -4,7 +4,7 @@
     "description": "Extension name. Without \"Moodle\": its trademark policy does not allow it in the name of a program."
   },
   "extDescription": {
-    "message": "Export Moodle™ quizzes to Markdown, JSON and images; fill in your answers, never submit. Unofficial. Interface in Spanish.",
+    "message": "Export Moodle™ quizzes to Markdown, JSON and images; fill in your answers, never submit. Unofficial.",
     "description": "Manifest description. The Chrome Web Store allows at most 132 characters."
   }
 }

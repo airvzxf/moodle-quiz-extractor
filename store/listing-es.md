@@ -22,6 +22,8 @@ Quiztractor: exportador de cuestionarios para Moodle™.
 
 Quiztractor guarda en tu equipo el cuestionario que tienes abierto en Moodle™ y te ahorra marcar una por una las respuestas que ya decidiste.
 
+En español y en inglés: sigue el idioma de tu navegador y puedes cambiarlo en la extensión.
+
 EXPORTAR
 • Descarga un ZIP con el cuestionario en Markdown (quiz.md), los mismos datos en JSON (quiz.json) y sus imágenes.
 • Si el intento tiene varias páginas y se puede navegar libremente, las incluye todas.
@@ -54,4 +56,4 @@ Extensión independiente y no oficial. No está afiliada, patrocinada ni avalada
 1. `screenshot-1-export.png`: Un clic y el cuestionario queda en un ZIP, con sus imágenes.
 2. `screenshot-2-zip.png`: Lo que hay dentro: Markdown legible, JSON e imágenes.
 3. `screenshot-3-check.png`: «Revisar» dice qué se aplicará antes de tocar la página.
-4. `screenshot-4-apply.png`: «Aplicar» marca tus respuestas; el intento lo envías tú.
+4. `screenshot-4-apply.png`: «Aplicar en esta página» marca tus respuestas; el intento lo envías tú.

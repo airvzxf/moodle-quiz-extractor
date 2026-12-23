@@ -6,6 +6,27 @@ The changes that people who use the extension will notice, by version. The forma
 
 ## [Unreleased]
 
+### Added
+
+- The extension is now also in English. It follows the language of the browser: Spanish if the
+  browser is in any Spanish, and English in any other case.
+- A *Language* selector at the top of the popup: *Automatic*, *English* or *Español*. It changes at
+  once everything that is on the screen, and the choice is remembered on that computer.
+
+### Changed
+
+- If your browser is not in Spanish, the popup and our part of `quiz.md` are now in English (before,
+  in Spanish). To have them in Spanish, choose *Español* in the selector. What comes from Moodle is
+  never translated, and `quiz.json` is the same in both languages.
+- In English, the ZIP of a review ends in `-review.zip`. In Spanish it still ends in `-revision.zip`.
+- If Moodle does not give a title to the quiz, `quiz.json` leaves it empty instead of writing
+  "Cuestionario" (quiz).
+
+### Fixed
+
+- The messages agree with the number: "1 pregunta" and no longer "1 preguntas" (1 questions), and
+  "Aplicada" instead of "Aplicadas" (applied) when there is only one.
+
 ## [0.2.2] - 2026-12-23
 
 ### Fixed

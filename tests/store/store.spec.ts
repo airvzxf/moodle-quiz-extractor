@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { renderMarkdown } from '@/export/markdown';
+import { messagesFor } from '@/i18n/locale';
 import { collectQuiz } from '@/moodle/collect';
 import { parseAttemptPage } from '@/moodle/parse-page';
 import config, { SOURCES_ZIP } from '../../wxt.config';
@@ -88,11 +89,31 @@ describe('store requirements', () => {
     });
   });
 
-  it('the English listing warns that the interface is in Spanish', () => {
-    const listing = read('store', 'listing-en.md');
-    for (const text of [messages.en.extDescription!.message, block(listing, 'Summary'), block(listing, 'Description')]) {
-      expect(text).toMatch(/interface.*in Spanish/i);
+  it('both listings say in one line that it is in two languages, and nothing says that it is only in Spanish', () => {
+    const lines = {
+      en: 'In English and Spanish: it follows the language of your browser, and you can change it in the extension.',
+      es: 'En español y en inglés: sigue el idioma de tu navegador y puedes cambiarlo en la extensión.',
+    };
+    for (const locale of LOCALES) {
+      const listing = read('store', `listing-${locale}.md`);
+      expect(block(listing, 'Description').split('\n')).toContain(lines[locale]);
+      for (const text of [listing, messages[locale].extDescription!.message, read('README.md')]) {
+        expect(text).not.toMatch(/in Spanish only|only in Spanish|interface (is )?in Spanish|sólo en español/i);
+      }
     }
+  });
+
+  it('the listings, the forms and the README name the buttons as they are in the popup', () => {
+    const { en, es } = { en: messagesFor('en').page, es: messagesFor('es').page };
+    const english = [read('store', 'listing-en.md'), read('store', 'README.md'), read('README.md'), read('.github', 'ISSUE_TEMPLATE', 'bug.yml')];
+    for (const text of english) {
+      for (const button of [es.exportButton, es.checkButton, es.applyButton, 'Aplicar']) expect(text).not.toContain(button);
+    }
+    expect(english[0]).toContain(`"${en.checkButton}"`);
+    expect(english[0]).toContain(`"${en.applyButton}"`);
+    for (const text of english.slice(1)) expect(text).toContain(en.exportButton);
+    const spanish = read('store', 'listing-es.md');
+    for (const button of [es.checkButton, es.applyButton]) expect(spanish).toContain(`«${button}»`);
   });
 
   it('each permission of the manifest has its justification', () => {

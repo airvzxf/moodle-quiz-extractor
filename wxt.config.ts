@@ -27,9 +27,10 @@ export default defineConfig({
   // This way Moodle HTML (resources/, tests/fixtures/) never gets in.
   zip: { includeSources: SOURCES_ZIP },
   manifest: {
-    // Texts in public/_locales/. The Chrome Web Store takes from here the main
-    // language of the listing, English, and only accepts another one if the
-    // package declares it this way; the interface is still in Spanish only.
+    // Texts in public/_locales/, only for the manifest. The Chrome Web Store takes
+    // from here the main language of the listing, English, and only accepts another
+    // one if the package declares it this way. Those of the interface are in
+    // src/i18n/: browser.i18n cannot change language while the extension runs.
     default_locale: 'en',
     name: '__MSG_extName__',
     description: '__MSG_extDescription__',

@@ -52,7 +52,7 @@ body:
       label: Steps to reproduce it
       placeholder: |
         1. Open a quiz attempt (attempt.php) with 2 pages.
-        2. Open the popup and click "Descargar ZIP" (download ZIP).
+        2. Open the popup and click "Download ZIP".
     validations:
       required: true
   - type: textarea
