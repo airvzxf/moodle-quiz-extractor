@@ -82,7 +82,14 @@ describe('submit-amo.sh', () => {
   it.each(['v1.2.3', 'v1.2.3-rc.1'])('con %s manda las notas de la versión y nada de la ficha', (tag) => {
     const metadata = JSON.parse(submit(tag).metadata);
     const url = `https://github.com/airvzxf/quiztractor/releases/tag/${tag}`;
-    const release_notes = { 'en-US': `Release notes (in Spanish): ${url}`, 'es-ES': `Notas de la versión: ${url}` };
+    const spanish = `Notas de la versión: ${url}`;
+    const release_notes = {
+      'en-US': `Release notes (in Spanish): ${url}`,
+      'es-ES': spanish,
+      'es-MX': spanish,
+      'es-AR': spanish,
+      'es-CL': spanish,
+    };
     expect(metadata).toEqual({ version: { approval_notes: NOTES, release_notes } });
     // Límite de AMO para cada texto.
     for (const text of [NOTES, ...Object.values(release_notes)]) expect(text.length).toBeLessThanOrEqual(3000);

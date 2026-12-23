@@ -125,7 +125,8 @@ jobs:
 
   # Envía a AMO los ZIP que ya construyó el CI, sin recompilar. El environment
   # «amo» guarda las claves y retiene el job hasta que el dueño lo aprueba. Con
-  # un tag -rc.N no envía nada: sólo comprueba los ZIP y las claves.
+  # un tag -rc.N no envía nada: sólo comprueba que los ZIP están y que AMO
+  # acepta las claves.
   publish-amo:
     name: Enviar a AMO
     needs: publish

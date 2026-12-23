@@ -186,8 +186,9 @@ El envío a AMO (job *Enviar a AMO*) espera tu aprobación en GitHub: Actions �
 `-rc.N`, al aprobarlo, sólo se comprueban las claves y no se sube nada.
 
 Si sólo falla el envío, repite ese job con `gh run rerun <id> --failed`. AMO no acepta dos
-veces el mismo número de versión: si responde que ya existe, es que se creó, y se termina en
-[su panel](https://addons.mozilla.org/developers/).
+veces el mismo número de versión y recibe las fuentes en otra petición: si responde que la
+versión ya existe, ábrela en [su panel](https://addons.mozilla.org/developers/), comprueba que
+está enviada y sube allí `quiztractor-X.Y.Z-sources.zip` si falta.
 
 Para comprobar un paquete descargado, en la carpeta donde está:
 

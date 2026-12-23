@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Envía a addons.mozilla.org (AMO) los ZIP que ya construyó el CI, sin recompilar.
-# Lo usa release.yml. Un tag -rc.N no se publica: sólo comprueba los ZIP y las claves.
+# Lo usa release.yml. Un tag -rc.N no se publica: sólo comprueba que los ZIP existen y
+# que AMO acepta las claves, no el contenido de los ZIP ni los metadatos.
 # Las claves de la API de AMO se leen del entorno: FIREFOX_JWT_ISSUER y FIREFOX_JWT_SECRET.
 # Uso: tools/release/submit-amo.sh vX.Y.Z[-rc.N] <carpeta con los ZIP>
 set -euo pipefail
@@ -30,15 +31,17 @@ done
 
 # AMO no copia las notas para quien revisa de una versión a otra: van en cada envío.
 # Sólo «version»: lo que se ponga fuera de esa clave cambia la ficha.
+# Cada español va aparte: a quien le falta el suyo, AMO le enseña el inglés.
 tmp=$(mktemp -d)
 trap 'rm -rf -- "${tmp:?}"' EXIT
 jq -n --rawfile approval "$(dirname "$0")/../../store/amo-notas-revisores.txt" \
   --arg url "https://github.com/airvzxf/quiztractor/releases/tag/$tag" '
   { version: {
       approval_notes: $approval,
-      release_notes: {
-        "en-US": "Release notes (in Spanish): \($url)",
-        "es-ES": "Notas de la versión: \($url)" } } }' >"$tmp/amo.json"
+      release_notes: (
+        { "en-US": "Release notes (in Spanish): \($url)" } +
+        (["es-ES", "es-MX", "es-AR", "es-CL"] | map({ (.): "Notas de la versión: \($url)" }) | add)) } }
+  ' >"$tmp/amo.json"
 
 options=()
 [ "$tag" = "v$version" ] || options+=(--dry-run)
@@ -53,5 +56,5 @@ pnpm exec wxt submit \
 if [ "$tag" = "v$version" ]; then
   echo "ok - la versión $version se envió a AMO y queda pendiente de revisión"
 else
-  echo "ok - $tag es un ensayo: los ZIP y las claves de AMO valen, y no se envió nada"
+  echo "ok - $tag es un ensayo: los ZIP están y AMO acepta las claves; no se envió nada"
 fi
