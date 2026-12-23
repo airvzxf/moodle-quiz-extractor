@@ -1,21 +1,21 @@
-# Ficha en inglés
+# Listing in English
 
-## Nombre
+## Name
 
 ```text
 Quiztractor
 ```
 
-## Resumen
+## Summary
 
-AMO: hasta 250 caracteres. Chrome Web Store usa la descripción del manifiesto
+AMO: up to 250 characters. The Chrome Web Store uses the description of the manifest
 (`public/_locales/en/messages.json`).
 
 ```text
 Export your Moodle™ quizzes to Markdown, JSON and images, and select on the page the answers you type. It never submits the attempt. Everything stays in your browser. Unofficial. The interface is in Spanish.
 ```
 
-## Descripción
+## Description
 
 ```text
 Quiztractor: quiz exporter for Moodle™.
@@ -51,9 +51,9 @@ Free software (AGPL-3.0). Code, help and bug reports: https://github.com/airvzxf
 Independent, unofficial extension. Not affiliated with, sponsored or endorsed by Moodle Pty Ltd. Moodle™ is a trademark of Moodle Pty Ltd or its associated entities.
 ```
 
-## Textos de las capturas
+## Screenshot captions
 
-1. `captura-1-exportar.png`: One click saves the quiz as a ZIP, images included.
-2. `captura-2-zip.png`: What is inside: readable Markdown, JSON and images.
-3. `captura-3-revisar.png`: "Revisar" tells you what will be applied before touching the page.
-4. `captura-4-aplicar.png`: "Aplicar" selects your answers; you submit the attempt.
+1. `screenshot-1-export.png`: One click saves the quiz as a ZIP, images included.
+2. `screenshot-2-zip.png`: What is inside: readable Markdown, JSON and images.
+3. `screenshot-3-check.png`: "Revisar" tells you what will be applied before touching the page.
+4. `screenshot-4-apply.png`: "Aplicar" selects your answers; you submit the attempt.

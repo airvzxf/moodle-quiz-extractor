@@ -1,7 +1,7 @@
-// Genera las imágenes de la extensión y de las tiendas con Chromium.
-//   icons        store/icon.svg → public/icon/*.png y store/images/mosaico-440x280.png
-//   screenshots  capturas de `pnpm smoke:lab:firefox` → store/images/captura-*.png
-// Uso: pnpm store:images [icons|screenshots]   (sin argumento, las dos cosas)
+// Generates the images of the extension and of the stores with Chromium.
+//   icons        store/icon.svg → public/icon/*.png and store/images/promo-tile-440x280.png
+//   screenshots  captures of `pnpm smoke:lab:firefox` → store/images/screenshot-*.png
+// Usage: pnpm store:images [icons|screenshots]   (without an argument, both)
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { strFromU8, unzipSync } from 'fflate';
@@ -12,11 +12,11 @@ import { chromium } from 'playwright-core';
 const BOX = join('.output-smoke', 'firefox-box');
 const IMAGES = join('store', 'images');
 const what = process.argv[2] ?? 'all';
-if (!['all', 'icons', 'screenshots'].includes(what)) throw new Error(`No existe «${what}»: usa icons o screenshots.`);
+if (!['all', 'icons', 'screenshots'].includes(what)) throw new Error(`"${what}" does not exist: use icons or screenshots.`);
 
 const CANDIDATES = [process.env.CHROMIUM_PATH, '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome-stable'];
 const executablePath = CANDIDATES.find((p) => p && existsSync(p));
-if (!executablePath) throw new Error('No se encontró Chromium; define CHROMIUM_PATH.');
+if (!executablePath) throw new Error('Chromium was not found; set CHROMIUM_PATH.');
 const browser = await chromium.launch({ executablePath });
 const page = await browser.newPage();
 const dataUrl = (bytes, type) => `data:${type};base64,${Buffer.from(bytes).toString('base64')}`;
@@ -33,12 +33,12 @@ async function icons() {
   mkdirSync(join('public', 'icon'), { recursive: true });
   const icon = dataUrl(readFileSync(join('store', 'icon.svg')), 'image/svg+xml');
   for (const size of [16, 32, 48, 96, 128]) {
-    // Chrome Web Store pide el de 128 con el dibujo a 96 y 16 px libres por lado.
+    // The Chrome Web Store asks for the 128 one with the drawing at 96 and 16 px free on each side.
     const margin = size === 128 ? 16 : 0;
     await render(join('public', 'icon', `${size}.png`), size, size,
       `<img src="${icon}" style="display:block;margin:${margin}px;width:${size - 2 * margin}px;height:${size - 2 * margin}px">`);
   }
-  await render(join(IMAGES, 'mosaico-440x280.png'), 440, 280, `
+  await render(join(IMAGES, 'promo-tile-440x280.png'), 440, 280, `
     <div style="width:440px;height:280px;background:#f3f0fb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:'DejaVu Sans',sans-serif;color:#2d1a5e">
       <img src="${icon}" width="120" height="120">
       <div style="font-size:36px;font-weight:bold">Quiztractor</div>
@@ -46,16 +46,16 @@ async function icons() {
 }
 
 async function screenshots() {
-  // Se recorta la barra del navegador: la captura vale para las dos tiendas.
+  // The browser toolbar is cropped: the screenshot works for both stores.
   const TOP = 104;
-  const shots = { '1-exportar': '07-imagenes', '3-revisar': '03-m4-revisar', '4-aplicar': '04-m5-aplicar' };
+  const shots = { '1-export': '07-imagenes', '3-check': '03-m4-revisar', '4-apply': '04-m5-aplicar' };
   for (const [name, source] of Object.entries(shots)) {
     const image = dataUrl(readFileSync(join(BOX, `${source}.png`)), 'image/png');
-    await render(join(IMAGES, `captura-${name}.png`), 1280, 800,
+    await render(join(IMAGES, `screenshot-${name}.png`), 1280, 800,
       `<div style="width:1280px;height:800px;overflow:hidden"><img src="${image}" style="display:block;margin-top:-${TOP}px"></div>`);
   }
 
-  // Lo que hay dentro del ZIP exportado: sus archivos y quiz.md ya dibujado.
+  // What is inside the exported ZIP: its files and quiz.md already rendered.
   const files = Object.entries(unzipSync(new Uint8Array(readFileSync(join(BOX, 'imagenes.zip'))))).filter(([n]) => !n.endsWith('/'));
   const markdown = files.find(([n]) => n.endsWith('quiz.md'));
   const folder = markdown[0].slice(0, -'quiz.md'.length);
@@ -64,7 +64,7 @@ async function screenshots() {
     if (n.endsWith('.png')) html = html.replaceAll(`src="./${n.slice(folder.length)}"`, `src="${dataUrl(bytes, 'image/png')}"`);
   }
   const list = files.map(([n, bytes]) => `<li>${n.slice(folder.length)} <small>${(bytes.length / 1024).toFixed(1)} KB</small></li>`).join('');
-  await render(join(IMAGES, 'captura-2-zip.png'), 1280, 800, `
+  await render(join(IMAGES, 'screenshot-2-zip.png'), 1280, 800, `
     <style>
       .all{display:grid;grid-template-columns:360px 1fr;width:1280px;height:800px;overflow:hidden;background:#fff;color:#1f2328;font:16px/1.5 'DejaVu Sans',sans-serif}
       aside{background:#f3f0fb;padding:32px 28px} aside h2{font-size:18px;margin:0 0 16px;overflow-wrap:anywhere} aside ul{list-style:none;margin:0;padding:0;font:14px/2.2 'DejaVu Sans Mono',monospace;overflow-wrap:anywhere} small{color:#666}
