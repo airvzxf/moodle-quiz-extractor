@@ -17,7 +17,8 @@ imita su logo y las dos fichas aclaran que la extensión no es oficial.
 
 ## Datos comunes
 
-- **Idioma por defecto:** español. Segundo idioma: inglés.
+- **Idioma por defecto:** en AMO, inglés, con español añadido (es-ES, es-MX, es-AR y es-CL).
+  En Chrome Web Store lo decide el paquete (`default_locale`): hoy, español.
 - **Página del proyecto:** <https://github.com/airvzxf/quiztractor>
 - **Ayuda:** <https://github.com/airvzxf/quiztractor/issues>
 - **Licencia:** GNU AGPL v3, sólo esa versión (`AGPL-3.0-only`, está en la lista de AMO).
@@ -89,15 +90,8 @@ declaración de comerciante o no comerciante, que Google
 - **Código fuente:** sí, el código va empaquetado (Vite). Se sube
   `quiztractor-<versión>-sources.zip`.
 
-**Notas para quien revisa**
-
-```text
-The code is bundled with WXT/Vite, without obfuscation. The source ZIP contains only what is needed to build; see "Build from the source ZIP" in README.md. The result is identical, file by file, to the submitted package.
-
-To test it you need a Moodle quiz attempt (/mod/quiz/attempt.php). Any Moodle site works. The public repository also has a script that installs a local Moodle with sample quizzes (podman): tools/moodle-lab/lab.sh up
-
-The extension never submits the attempt, and it only makes requests to the Moodle site in the current tab.
-```
+**Notas para quien revisa:** [`amo-notas-revisores.txt`](amo-notas-revisores.txt), en inglés.
+AMO no las copia de una versión a otra, así que el workflow del release las envía con cada una.
 
 ## Antes de cada envío
 

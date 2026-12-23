@@ -158,7 +158,8 @@ carpeta vacía y compara el resultado.
 Empujar un tag firmado `vX.Y.Z` lanza `.github/workflows/release.yml`: comprueba el tag,
 repite todo el CI y crea una [GitHub Release](https://github.com/airvzxf/quiztractor/releases)
 con los ZIP de Firefox, de Chrome y de fuentes, sus sumas (`SHA256SUMS`) y una
-*attestation* que dice de qué commit salieron.
+*attestation* que dice de qué commit salieron. Después, si lo apruebas, envía la versión a
+[AMO](https://addons.mozilla.org/firefox/addon/quiztractor/) con esos mismos ZIP.
 
 1. En una PR: sube `version` en `package.json` y pon en [`CHANGELOG.md`](CHANGELOG.md) la
    sección `## [X.Y.Z] - AAAA-MM-DD`. Esa sección será el texto de la Release.
@@ -173,11 +174,20 @@ con los ZIP de Firefox, de Chrome y de fuentes, sus sumas (`SHA256SUMS`) y una
 
 Para ensayar, usa antes un tag `vX.Y.Z-rc.N` sobre el mismo commit: publica los mismos
 paquetes, con la misma versión, como *prerelease*. Si un release falla por algo ajeno al
-código, repítelo con `gh workflow run release.yml --ref vX.Y.Z`.
+código antes de crear la Release, repítelo con `gh workflow run release.yml --ref vX.Y.Z`;
+si la Release ya existe, esa orden falla.
 
 El release se detiene antes de compilar si el tag no está firmado con una clave PGP de
 `.github/trusted-signers.asc` (se lee la de `main`), si su commit no está en `main`, si la
 versión no es la de `package.json` o si faltan las notas.
+
+El envío a AMO (job *Enviar a AMO*) espera tu aprobación en GitHub: Actions → la ejecución →
+*Review deployments*. Hazlo antes de 14 días, cuando caducan los paquetes del CI. En un
+`-rc.N`, al aprobarlo, sólo se comprueban las claves y no se sube nada.
+
+Si sólo falla el envío, repite ese job con `gh run rerun <id> --failed`. AMO no acepta dos
+veces el mismo número de versión: si responde que ya existe, es que se creó, y se termina en
+[su panel](https://addons.mozilla.org/developers/).
 
 Para comprobar un paquete descargado, en la carpeta donde está:
 
