@@ -1,6 +1,6 @@
 // Textos para la persona. Única fuente de los mensajes que muestran el popup y
 // el Markdown detallado. Las páginas se guardan desde 0 y se muestran desde 1.
-import type { ExportWarning } from '@/domain/types';
+import type { DownloadResult, ExportWarning } from '@/domain/types';
 import type { ApplyFailure, ChoiceHint, FillIssue, LineError } from '@/autofill/types';
 
 export function describeWarning(w: ExportWarning): string {
@@ -13,6 +13,19 @@ export function describeWarning(w: ExportWarning): string {
       return `La pregunta ${w.detail} tiene un tipo no soportado; se exportó sin opciones.`;
     case 'image-not-downloaded':
       return `No se descargó la imagen ${w.detail}; se enlaza la dirección original.`;
+  }
+}
+
+export function describeDownload(result: DownloadResult, questions: number, fileName: string): string {
+  switch (result) {
+    case 'complete':
+      return `Listo: ${questions} preguntas en ${fileName}.`;
+    case 'interrupted':
+      return 'No se pudo descargar el ZIP. Pulsa «Descargar ZIP» para volver a intentarlo.';
+    case 'in_progress':
+      return `La descarga sigue en curso: ${questions} preguntas en ${fileName}. Mira en las descargas del navegador si termina.`;
+    case 'requested':
+      return `ZIP preparado: ${questions} preguntas en ${fileName}. Confirma la descarga en Firefox.`;
   }
 }
 
