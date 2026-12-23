@@ -7,7 +7,8 @@
 @media (prefers-color-scheme: dark) {
   :root { --muted: #aaa; --warn: #f0b45a; }
 }
-body { font: 14px/1.4 system-ui, sans-serif; margin: 0; padding: 0.8rem; width: 22rem; }
+/* The addresses in the messages are longer than the popup: they are split instead of leaving it. */
+body { font: 14px/1.4 system-ui, sans-serif; margin: 0; overflow-wrap: break-word; padding: 0.8rem; width: 22rem; }
 /* main.ts sets the class when it knows the language, so that the popup is not seen
    in another one. If that fails, the animation shows it anyway after half a second. */
 html:not(.ready) body { visibility: hidden; animation: show 0s 0.5s forwards; }
@@ -27,7 +28,10 @@ section { display: flex; flex-direction: column; gap: var(--gap); }
 section[hidden] { display: none; }
 #status { color: var(--muted); margin: 0; }
 textarea { font: 13px/1.4 ui-monospace, monospace; width: 100%; box-sizing: border-box; }
-.row { display: flex; gap: var(--gap); }
+/* If the buttons do not fit, their labels are split. With a very large font not even that
+   is enough, and the second one goes below the first one. */
+.row { display: flex; flex-wrap: wrap; gap: var(--gap); }
+.row button { flex: 1 1 min-content; max-width: max-content; }
 button { padding: 0.35rem 0.7rem; }
 code { white-space: nowrap; }
 ul { margin: 0; padding-left: 1.1rem; color: var(--warn); }
