@@ -2,6 +2,8 @@
 // (issue #12): several pages, images with a session, multiple choice,
 // sequential navigation and unsupported types. It does not run in CI: it needs
 // `tools/moodle-lab/lab.sh up`.
+// The quizzes of the lab are in Spanish and the extension runs in English: only
+// our part of each text is in English.
 // Usage: pnpm smoke:lab   (optional variables MQX_LAB_DIR, CHROMIUM_PATH)
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
@@ -39,6 +41,8 @@ const context = await chromium.launchPersistentContext(profile, {
   headless: false,
   acceptDownloads: true,
   downloadsPath: downloads,
+  // Language of the browser on Linux, and so of the extension: not the one of the computer.
+  env: { ...process.env, LANGUAGE: 'en' },
   args: ['--headless=new', `--disable-extensions-except=${EXTENSION_DIR}`, `--load-extension=${EXTENSION_DIR}`],
 });
 context.setDefaultTimeout(60_000);
@@ -54,8 +58,8 @@ const popup = await context.newPage();
 
 async function openPopup(script = 'attempt.php') {
   await popup.goto(`chrome-extension://${extensionId}/popup.html?target=${encodeURIComponent(`http://127.0.0.1/mod/quiz/${script}*`)}`);
-  // While it reads the tab, the popup shows "Leyendo la pestaña…".
-  await popup.waitForFunction(() => !/^(Leyendo|\s*$)/.test(document.getElementById('status')?.textContent ?? ''));
+  // While it reads the tab, the popup shows "Reading the tab…".
+  await popup.waitForFunction(() => !/^(Reading|\s*$)/.test(document.getElementById('status')?.textContent ?? ''));
   return popup.textContent('#status');
 }
 
@@ -63,7 +67,7 @@ async function exportZip() {
   // Playwright saves the downloads under a random name: the event is used.
   const download = context.waitForEvent('download', { timeout: 30_000 }).catch(() => null);
   await popup.click('#export-btn');
-  await popup.waitForFunction(() => /Listo|No se pudo/.test(document.getElementById('export-result')?.textContent ?? ''));
+  await popup.waitForFunction(() => /Done|could not/.test(document.getElementById('export-result')?.textContent ?? ''));
   const result = await popup.textContent('#export-result');
   const warnings = await popup.$$eval('#export-warnings li', (lis) => lis.map((li) => li.textContent));
   const event = await download;
@@ -79,9 +83,9 @@ try {
   // Several pages, free navigation.
   await page.goto(attemptUrl('libre'), { waitUntil: 'domcontentloaded' });
   const freeStatus = await openPopup();
-  check(freeStatus.includes('Página 1 de 3'), `free: the popup recognizes 3 pages (${freeStatus})`);
+  check(freeStatus.includes('Page 1 of 3 · 2 of 6 questions here'), `free: the popup recognizes 3 pages (${freeStatus})`);
   let out = await exportZip();
-  check(out.result.startsWith('Listo: 6 preguntas'), `free: exports the 6 questions of the 3 pages (${out.result})`);
+  check(out.result.startsWith('Done: 6 questions in '), `free: exports the 6 questions of the 3 pages (${out.result})`);
   check(JSON.stringify(out.json?.pages) === '[0,1,2]', 'free: quiz.json includes pages 0, 1 and 2');
   check((out.md.match(/^### \d+\. /gm) ?? []).length === 6, 'free: quiz.md has 6 questions');
   const diagramUrl = out.json.questions.find((q) => q.images.length > 0)?.images[0]?.url;
@@ -95,8 +99,8 @@ try {
   await popup.fill('#answers', '1. a\n2. a, c\n5. a, c');
   await popup.click('#apply-btn');
   await popup.waitForFunction(() => (document.getElementById('fill-result')?.textContent ?? '') !== '');
-  check((await popup.textContent('#fill-result')) === 'Aplicadas en esta página: 1, 2.', 'free: autofill applies 1 and 2');
-  check((await popup.textContent('#fill-messages')).includes('Pregunta 5: está en la página 3.'), 'free: warns that question 5 is on page 3');
+  check((await popup.textContent('#fill-result')) === 'Applied on this page: 1, 2.', 'free: autofill applies 1 and 2');
+  check((await popup.textContent('#fill-messages')).includes('Question 5: it is on page 3.'), 'free: warns that question 5 is on page 3');
   const checked = await page.$$eval('#responseform input:checked[type="radio"], #responseform input:checked[type="checkbox"]',
     (inputs) => inputs.filter((i) => !i.name.endsWith(':flagged')).map((i) => i.closest('.que').querySelector('.qno').textContent + ':' + i.closest('[class^="r"]').querySelector('.answernumber').textContent.trim()));
   check(JSON.stringify(checked) === JSON.stringify(['1:a.', '2:a.', '2:c.']), `free: 1a, 2a and 2c are checked (${checked.join(', ')})`);
@@ -107,8 +111,8 @@ try {
   await popup.fill('#answers', '3. Falso\n4. z');
   await popup.click('#apply-btn');
   await popup.waitForFunction(() => (document.getElementById('fill-result')?.textContent ?? '') !== '');
-  check((await popup.textContent('#fill-result')) === 'Aplicadas en esta página: 3.', 'true/false: "3. Falso" is applied');
-  check((await popup.textContent('#fill-messages')).includes('Pregunta 4: la opción «z» no existe. Opciones: a. Topología de estrella · b. Topología de anillo · c. Topología de bus.'),
+  check((await popup.textContent('#fill-result')) === 'Applied on this page: 3.', 'true/false: "3. Falso" is applied');
+  check((await popup.textContent('#fill-messages')).includes('Question 4: option “z” does not exist. Options: a. Topología de estrella · b. Topología de anillo · c. Topología de bus.'),
     'true/false: the choice that does not exist suggests the choices of question 4');
   const truth = await page.$$eval('input[id$="_answertrue"], input[id$="_answerfalse"]', (inputs) => inputs.filter((i) => i.checked).map((i) => i.id.replace(/^q\d+:/, '')));
   check(JSON.stringify(truth) === JSON.stringify(['3_answerfalse']), `true/false: "Falso" is checked in question 3 (${truth.join(', ')})`);
@@ -116,9 +120,9 @@ try {
   // Sequential navigation: only the current page, but it knows how many there are.
   await page.goto(attemptUrl('secuencial'), { waitUntil: 'domcontentloaded' });
   const seqStatus = await openPopup();
-  check(seqStatus.includes('Página 1 de 2') && seqStatus.includes('secuencial'), `sequential: the popup says so (${seqStatus})`);
+  check(seqStatus.includes('Page 1 of 2') && seqStatus.includes('sequential navigation'), `sequential: the popup says so (${seqStatus})`);
   out = await exportZip();
-  check(out.result.startsWith('Listo: 2 preguntas'), `sequential: exports only the current page (${out.result})`);
+  check(out.result.startsWith('Done: 2 questions in '), `sequential: exports only the current page (${out.result})`);
 
   // Images in the question text and in the choices.
   await page.goto(attemptUrl('imagenes'), { waitUntil: 'domcontentloaded' });
@@ -132,19 +136,19 @@ try {
   await page.goto(attemptUrl('no-soportadas'), { waitUntil: 'domcontentloaded' });
   await openPopup();
   out = await exportZip();
-  check(out.result.startsWith('Listo: 7 preguntas'), `unsupported: exports all 7 (${out.result})`);
+  check(out.result.startsWith('Done: 7 questions in '), `unsupported: exports all 7 (${out.result})`);
   check(out.warnings.length === 6, `unsupported: 6 warnings (${out.warnings.length})`);
 
   // Review of a finished attempt: export only, without autofill.
   const rev = seed.quizzes.revision;
   await page.goto(`${origin}/mod/quiz/review.php?attempt=${rev.attempt}&cmid=${rev.cmid}`, { waitUntil: 'domcontentloaded' });
   const revStatus = await openPopup('review.php');
-  check(revStatus === 'Revisión: Revisión completa · 6 preguntas', `review: the popup recognizes it (${revStatus})`);
+  check(revStatus === 'Review: Revisión completa · 6 questions', `review: the popup recognizes it (${revStatus})`);
   check(await popup.isHidden('#fill'), 'review: it does not offer autofill');
   out = await exportZip();
-  check(out.result.startsWith('Listo: 6 preguntas en mqx-lab-unidad-2-revision-completa-revision.zip'), `review: exports all 6 (${out.result})`);
+  check(out.result.startsWith('Done: 6 questions in mqx-lab-unidad-2-revision-completa-review.zip'), `review: exports all 6 (${out.result})`);
   check(out.json?.kind === 'review' && out.json.summary.length === 6, 'review: quiz.json has the kind and the summary');
-  check(out.md.includes('**Resultado:** ✅ 2 correctas · ◐ 1 parcialmente correcta · ❌ 2 incorrectas · ➖ 1 sin contestar'),
+  check(out.md.includes('**Result:** ✅ 2 correct · ◐ 1 partially correct · ❌ 2 incorrect · ➖ 1 not answered'),
     'review: quiz.md has the count of the result');
 
   check(forbidden.length === 0, `the attempt was never submitted (${forbidden.join(', ')})`);
