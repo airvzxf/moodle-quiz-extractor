@@ -41,7 +41,7 @@ async function icons() {
   await render(join(IMAGES, 'mosaico-440x280.png'), 440, 280, `
     <div style="width:440px;height:280px;background:#f3f0fb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:'DejaVu Sans',sans-serif;color:#2d1a5e">
       <img src="${icon}" width="120" height="120">
-      <div style="font-size:36px;font-weight:bold">Quiz Extractor</div>
+      <div style="font-size:36px;font-weight:bold">Quiztractor</div>
     </div>`);
 }
 

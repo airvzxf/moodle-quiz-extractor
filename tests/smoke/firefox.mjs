@@ -12,7 +12,7 @@ import { check, sleep } from './check.mjs';
 import { PNG, SESSION_COOKIE, startFakeMoodle } from './fake-moodle.mjs';
 
 const EXTENSION_DIR = realpathSync(join(process.cwd(), '.output-smoke', 'firefox-mv3'));
-const EXTENSION_ID = 'moodle-quiz-extractor@airvzxf.dev';
+const EXTENSION_ID = 'quiztractor@rovisoft.net';
 const EXTENSION_UUID = '6f1f3c3e-8a51-4d7e-9a7c-5b0d8c3f2a11';
 
 const moodle = await startFakeMoodle();

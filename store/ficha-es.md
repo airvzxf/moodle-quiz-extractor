@@ -3,7 +3,7 @@
 ## Nombre
 
 ```text
-Quiz Extractor
+Quiztractor
 ```
 
 ## Resumen
@@ -18,7 +18,9 @@ Exporta tus cuestionarios de Moodle™ a Markdown, JSON e imágenes, y marca en 
 ## Descripción
 
 ```text
-Quiz Extractor guarda en tu equipo el cuestionario que tienes abierto en Moodle™ y te ahorra marcar una por una las respuestas que ya decidiste.
+Quiztractor: exportador de cuestionarios para Moodle™.
+
+Quiztractor guarda en tu equipo el cuestionario que tienes abierto en Moodle™ y te ahorra marcar una por una las respuestas que ya decidiste.
 
 EXPORTAR
 • Descarga un ZIP con el cuestionario en Markdown (quiz.md), los mismos datos en JSON (quiz.json) y sus imágenes.
@@ -42,7 +44,7 @@ LÍMITES
 
 Úsala de acuerdo con las normas de tu institución.
 
-Es software libre (AGPL-3.0). Código, ayuda y errores: https://github.com/airvzxf/moodle-quiz-extractor
+Es software libre (AGPL-3.0). Código, ayuda y errores: https://github.com/airvzxf/quiztractor
 
 Extensión independiente y no oficial. No está afiliada, patrocinada ni avalada por Moodle Pty Ltd. Moodle™ es una marca de Moodle Pty Ltd o de sus entidades asociadas.
 ```

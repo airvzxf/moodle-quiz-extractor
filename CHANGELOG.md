@@ -6,6 +6,23 @@ Los cambios que nota quien usa la extensión, por versión. El formato sigue
 
 ## [Sin publicar]
 
+## [0.2.0] - 2026-12-22
+
+### Cambiado
+
+- La extensión se llama Quiztractor (antes Quiz Extractor), también en la firma del Markdown
+  exportado y en el nombre de los paquetes.
+- El popup dice, debajo del nombre, para qué sirve: «Exportador de cuestionarios para
+  Moodle™».
+
+### Cómo pasar desde la 0.1.0
+
+- **Firefox:** la extensión tiene otro identificador, así que no sustituye a la 0.1.0. Si
+  cargaste la antigua como complemento temporal, desaparece al reiniciar Firefox; si la
+  instalaste de otra forma, quítala en `about:addons` o quedarán las dos.
+- **Chrome:** quita la antigua en `chrome://extensions` y carga la nueva.
+- No hay ajustes que pasar de una a otra.
+
 ## [0.1.0] - 2026-12-21
 
 Primera versión, para Firefox 140 o superior y para Chrome.
@@ -24,5 +41,6 @@ Primera versión, para Firefox 140 o superior y para Chrome.
 - Permisos mínimos: sólo lee la pestaña de Moodle cuando pulsas el icono, no pide acceso a
   todos los sitios y no manda datos a ningún servidor.
 
-[Sin publicar]: https://github.com/airvzxf/moodle-quiz-extractor/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/airvzxf/moodle-quiz-extractor/releases/tag/v0.1.0
+[Sin publicar]: https://github.com/airvzxf/quiztractor/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/airvzxf/quiztractor/releases/tag/v0.2.0
+[0.1.0]: https://github.com/airvzxf/quiztractor/releases/tag/v0.1.0

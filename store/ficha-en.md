@@ -3,7 +3,7 @@
 ## Nombre
 
 ```text
-Quiz Extractor
+Quiztractor
 ```
 
 ## Resumen
@@ -18,7 +18,9 @@ Export your Moodle™ quizzes to Markdown, JSON and images, and select on the pa
 ## Descripción
 
 ```text
-Quiz Extractor saves the quiz you have open in Moodle™ to your computer, and spares you from selecting one by one the answers you have already decided on.
+Quiztractor: quiz exporter for Moodle™.
+
+Quiztractor saves the quiz you have open in Moodle™ to your computer, and spares you from selecting one by one the answers you have already decided on.
 
 PLEASE NOTE: the interface of the extension is in Spanish only.
 
@@ -44,7 +46,7 @@ LIMITS
 
 Use it in line with the rules of your institution.
 
-Free software (AGPL-3.0). Code, help and bug reports: https://github.com/airvzxf/moodle-quiz-extractor
+Free software (AGPL-3.0). Code, help and bug reports: https://github.com/airvzxf/quiztractor
 
 Independent, unofficial extension. Not affiliated with, sponsored or endorsed by Moodle Pty Ltd. Moodle™ is a trademark of Moodle Pty Ltd or its associated entities.
 ```

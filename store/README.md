@@ -8,7 +8,7 @@ Todo lo que piden los formularios de [AMO](https://addons.mozilla.org/developers
 | Nombre, resumen, descripción y textos de las capturas | [`ficha-es.md`](ficha-es.md), [`ficha-en.md`](ficha-en.md) |
 | Capturas (1280×800) y mosaico de Chrome (440×280) | [`images/`](images) |
 | Icono original | [`icon.svg`](icon.svg); los tamaños están en `public/icon/` |
-| Política de privacidad | <https://github.com/airvzxf/moodle-quiz-extractor/blob/main/PRIVACY.md> |
+| Política de privacidad | <https://github.com/airvzxf/quiztractor/blob/main/PRIVACY.md> |
 
 **Marca.** «Moodle» no va en el nombre: su
 [política de marca](https://github.com/moodle/moodle/blob/main/TRADEMARK.txt) lo prohíbe
@@ -18,8 +18,8 @@ imita su logo y las dos fichas aclaran que la extensión no es oficial.
 ## Datos comunes
 
 - **Idioma por defecto:** español. Segundo idioma: inglés.
-- **Página del proyecto:** <https://github.com/airvzxf/moodle-quiz-extractor>
-- **Ayuda:** <https://github.com/airvzxf/moodle-quiz-extractor/issues>
+- **Página del proyecto:** <https://github.com/airvzxf/quiztractor>
+- **Ayuda:** <https://github.com/airvzxf/quiztractor/issues>
 - **Licencia:** GNU AGPL v3, sólo esa versión (`AGPL-3.0-only`, está en la lista de AMO).
 - **Categoría:** *Education* en Chrome Web Store; *Other* en AMO, que no tiene educación.
 - **Textos de las capturas:** sólo para AMO. Chrome Web Store no los pide.
@@ -71,7 +71,7 @@ certificaciones (no vender, no usar para otros fines, no usar para solvencia).
 **Test instructions** (pestaña propia del panel)
 
 ```text
-The extension needs a Moodle quiz attempt (/mod/quiz/attempt.php). Any Moodle site works, no paid account is required. To get one locally with sample quizzes (Linux, podman): clone https://github.com/airvzxf/moodle-quiz-extractor and run tools/moodle-lab/lab.sh up. The script prints the address; the test user and password are in README.md.
+The extension needs a Moodle quiz attempt (/mod/quiz/attempt.php). Any Moodle site works, no paid account is required. To get one locally with sample quizzes (Linux, podman): clone https://github.com/airvzxf/quiztractor and run tools/moodle-lab/lab.sh up. The script prints the address; the test user and password are in README.md.
 1. Open the quiz attempt and click the extension icon.
 2. Click "Descargar ZIP": a ZIP with quiz.md, quiz.json and the images is downloaded.
 3. Type "1. a" in the text box and click "Aplicar en esta página": option a of question 1 is selected. Nothing is submitted.
@@ -87,7 +87,7 @@ declaración de comerciante o no comerciante, que Google
   (`data_collection_permissions: none`), porque nada sale del equipo.
 - **Firefox para Android:** no marcarlo. No se ha probado.
 - **Código fuente:** sí, el código va empaquetado (Vite). Se sube
-  `moodle-quiz-extractor-<versión>-sources.zip`.
+  `quiztractor-<versión>-sources.zip`.
 
 **Notas para quien revisa**
 

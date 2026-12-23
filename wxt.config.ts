@@ -44,7 +44,7 @@ export default defineConfig({
     action: { default_title: '__MSG_extName__' },
     browser_specific_settings: {
       gecko: {
-        id: 'moodle-quiz-extractor@airvzxf.dev',
+        id: 'quiztractor@rovisoft.net',
         strict_min_version: '140.0',
         data_collection_permissions: { required: ['none'] },
       },

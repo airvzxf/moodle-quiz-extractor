@@ -1,4 +1,4 @@
-# Quiz Extractor
+# Quiztractor
 
 <img src="store/icon.svg" alt="" width="96" align="right">
 
@@ -135,7 +135,7 @@ descomprimida* → `.output/chrome-mv3`.
 ### Build from the source ZIP
 
 For add-on reviewers. `pnpm zip:firefox` also creates
-`moodle-quiz-extractor-<version>-sources.zip`, which contains only what is needed to
+`quiztractor-<version>-sources.zip`, which contains only what is needed to
 build. Tested on Linux with **Node.js 24**, which brings the only tool you need (`npx`).
 From the folder where you extracted it:
 
@@ -145,10 +145,10 @@ npx --yes pnpm@12.6.0 zip:firefox
 ```
 
 The extension is in `.output/firefox-mv3/`, and packaged in
-`.output/moodle-quiz-extractor-<version>-firefox.zip`. Every file inside is identical to
+`.output/quiztractor-<version>-firefox.zip`. Every file inside is identical to
 the submitted package; the ZIP itself may differ in size, because its compression depends
 on the Node.js version. The tests are not in the source ZIP; they are in the
-[repository](https://github.com/airvzxf/moodle-quiz-extractor).
+[repository](https://github.com/airvzxf/quiztractor).
 
 `pnpm check:sources` comprueba todo esto, también en CI: compila el ZIP de fuentes en una
 carpeta vacía y compara el resultado.
@@ -156,7 +156,7 @@ carpeta vacía y compara el resultado.
 ### Publicar una versión
 
 Empujar un tag firmado `vX.Y.Z` lanza `.github/workflows/release.yml`: comprueba el tag,
-repite todo el CI y crea una [GitHub Release](https://github.com/airvzxf/moodle-quiz-extractor/releases)
+repite todo el CI y crea una [GitHub Release](https://github.com/airvzxf/quiztractor/releases)
 con los ZIP de Firefox, de Chrome y de fuentes, sus sumas (`SHA256SUMS`) y una
 *attestation* que dice de qué commit salieron.
 
@@ -166,9 +166,9 @@ con los ZIP de Firefox, de Chrome y de fuentes, sus sumas (`SHA256SUMS`) y una
 
    ```bash
    git switch main && git pull
-   git tag -s v0.1.0 -m 'Quiz Extractor 0.1.0'
-   tools/release/verify-tag.sh v0.1.0   # lo mismo que comprobará GitHub
-   git push origin v0.1.0
+   git tag -s v0.2.0 -m 'Quiztractor 0.2.0'
+   tools/release/verify-tag.sh v0.2.0   # lo mismo que comprobará GitHub
+   git push origin v0.2.0
    ```
 
 Para ensayar, usa antes un tag `vX.Y.Z-rc.N` sobre el mismo commit: publica los mismos
@@ -183,6 +183,14 @@ Para comprobar un paquete descargado, en la carpeta donde está:
 
 ```bash
 sha256sum --check --ignore-missing SHA256SUMS
+gh attestation verify quiztractor-0.2.0-firefox.zip --repo airvzxf/quiztractor
+```
+
+La v0.1.0 salió con el nombre anterior, Quiz Extractor (`moodle-quiz-extractor`), y con otro
+identificador en Firefox: una versión nueva no la sustituye, así que hay que quitarla antes.
+Su *attestation* sólo se comprueba con la ruta antigua del repositorio:
+
+```bash
 gh attestation verify moodle-quiz-extractor-0.1.0-firefox.zip --repo airvzxf/moodle-quiz-extractor
 ```
 
