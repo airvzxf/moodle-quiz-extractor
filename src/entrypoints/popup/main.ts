@@ -13,6 +13,9 @@ import { download, isAndroid } from './download';
 type Tab = Browser.tabs.Tab;
 
 const android = isAndroid();
+void android.then((yes) => {
+  if (yes) document.documentElement.classList.add('android');
+});
 
 function el<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
