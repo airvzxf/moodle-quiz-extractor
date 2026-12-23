@@ -1,11 +1,11 @@
-// Script que el popup inyecta en la pestaña activa (scripting.executeScript).
-// Sólo conecta el navegador con content/handler.ts; la lógica vive allí.
+// Script that the popup injects into the active tab (scripting.executeScript).
+// It only connects the browser to content/handler.ts; the logic lives there.
 import { handleRequest, type ContentEnv } from '@/content/handler';
 import type { MqxRequest } from '@/messaging/protocol';
 
-// Firefox: `content.fetch` hace la petición como la propia página (mismo
-// origen y cookies). Chrome no lo tiene: su fetch de content script ya actúa
-// con el origen de la página.
+// Firefox: `content.fetch` makes the request as the page itself (same origin
+// and cookies). Chrome does not have it: its content script fetch already acts
+// with the origin of the page.
 declare const content: { fetch?: typeof fetch } | undefined;
 
 const REQUEST_TYPES = new Set(['mqx:status', 'mqx:export', 'mqx:preview', 'mqx:apply']);
@@ -39,7 +39,7 @@ export default defineUnlistedScript(() => {
     fetchImage: (url) => pageFetch(url, { credentials: 'include' }),
   });
 
-  // Chrome sólo admite respuestas asíncronas con sendResponse + `return true`.
+  // Chrome only supports asynchronous replies with sendResponse + `return true`.
   browser.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) => {
     if (!isRequest(message)) return false;
     handleRequest(message, env()).then(sendResponse, () => sendResponse(null));

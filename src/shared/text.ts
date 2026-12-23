@@ -1,11 +1,11 @@
-/** Colapsa cualquier secuencia de espacios (incluido &nbsp;) en uno y recorta. */
+/** Collapses any run of spaces (including &nbsp;) into one and trims. */
 export function normalizeSpace(value: string): string {
   return value.replace(/\s+/g, ' ').trim();
 }
 
 /**
- * Resuelve `raw` contra `base` y devuelve la URL absoluta SIN query ni
- * fragmento. Devuelve null si no es http(s) o no se puede interpretar.
+ * Resolves `raw` against `base` and returns the absolute URL WITHOUT query or
+ * fragment. Returns null if it is not http(s) or cannot be parsed.
  */
 export function cleanUrl(raw: string | null, base: string): string | null {
   if (raw === null || raw.trim() === '') return null;

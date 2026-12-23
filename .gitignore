@@ -4,5 +4,5 @@ node_modules/
 .wxt/
 coverage/
 *.log
-# HTML crudo de Moodle con sesskey y datos personales: nunca se versiona.
+# Raw Moodle HTML with sesskey and personal data: never committed.
 resources/

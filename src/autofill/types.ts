@@ -1,41 +1,41 @@
-// Tipos del autollenado. Sólo tipos: sin lógica.
+// Types of the autofill. Types only: no logic.
 
-/** Una línea válida de la lista de respuestas. */
+/** A valid line of the answer list. */
 export interface AnswerEntry {
-  /** Número visible de la pregunta (>= 1). */
+  /** Visible number of the question (>= 1). */
   number: number;
   /**
-   * Letras en minúscula, sin repetir, en el orden en que aparecen. Vacío sólo
-   * si la respuesta es una palabra de verdadero/falso (ver `truth`).
+   * Letters in lower case, without repeats, in order of appearance. Empty only
+   * if the answer is a true/false word (see `truth`).
    */
   letters: string[];
   /**
-   * Respuesta de verdadero/falso escrita como texto: true con Verdadero, True,
-   * V o T; false con Falso, False o F. Sin distinguir mayúsculas. Ausente en
-   * cualquier otra respuesta. V, F y T también quedan en `letters`: el plan
-   * decide si son letras o texto según la pregunta.
+   * True/false answer written as text: true for Verdadero, True, V or T; false
+   * for Falso, False or F. Case does not matter. Absent in any other answer.
+   * V, F and T are also kept in `letters`: the plan decides whether they are
+   * letters or text, depending on the question.
    */
   truth?: boolean;
-  /** Línea de origen (desde 1). */
+  /** Source line (from 1). */
   line: number;
 }
 
-/** Una opción de la pregunta, para sugerirla en los mensajes. */
+/** A choice of the question, to suggest it in the messages. */
 export interface ChoiceHint {
   letter: string;
-  /** Texto visible de la opción ('' si sólo tiene imagen). */
+  /** Visible text of the choice ('' if it only has an image). */
   text: string;
 }
 
 export interface LineError {
   line: number;
-  /** La línea original recortada. */
+  /** The original line, trimmed. */
   text: string;
-  /** 'format': no sigue el formato; 'duplicate': el número ya apareció antes. */
+  /** 'format': does not follow the format; 'duplicate': the number already appeared. */
   reason: 'format' | 'duplicate';
-  /** Sólo con 'format': número de pregunta si la línea empieza por uno (>= 1). */
+  /** Only with 'format': question number if the line starts with one (>= 1). */
   number?: number;
-  /** Sólo con 'format': opciones de esa pregunta si está en la página actual. */
+  /** Only with 'format': choices of that question if it is on the current page. */
   options?: ChoiceHint[];
 }
 
@@ -44,13 +44,13 @@ export interface ParsedAnswers {
   errors: LineError[];
 }
 
-/** Lo que hay que hacer en una pregunta de la página actual. */
+/** What to do in a question of the current page. */
 export interface FillStep {
   number: number;
   kind: 'single_choice' | 'multiple_choice';
-  /** ids de los <input> que deben quedar marcados (orden de las opciones). */
+  /** ids of the <input>s that must end up checked (choice order). */
   check: string[];
-  /** ids de los <input> que deben quedar desmarcados (sólo multiple_choice; orden de las opciones). */
+  /** ids of the <input>s that must end up unchecked (only multiple_choice; choice order). */
   uncheck: string[];
 }
 
@@ -65,18 +65,18 @@ export type FillIssueReason =
 export interface FillIssue {
   number: number;
   reason: FillIssueReason;
-  /** Sólo con 'other-page': página (desde 0) donde está la pregunta. */
+  /** Only with 'other-page': page (from 0) where the question is. */
   page?: number;
-  /** Sólo con 'unknown-letter': la primera letra que no existe. */
+  /** Only with 'unknown-letter': the first letter that does not exist. */
   letter?: string;
-  /** Con 'unknown-letter' y 'not-true-false': las opciones de la pregunta. */
+  /** With 'unknown-letter' and 'not-true-false': the choices of the question. */
   options?: ChoiceHint[];
 }
 
 export interface FillPlan {
-  /** Ordenados por número de pregunta. */
+  /** Sorted by question number. */
   steps: FillStep[];
-  /** Ordenados por número de pregunta. */
+  /** Sorted by question number. */
   issues: FillIssue[];
 }
 
@@ -86,7 +86,7 @@ export interface ApplyFailure {
 }
 
 export interface ApplyReport {
-  /** Números aplicados y confirmados, en el orden del plan. */
+  /** Numbers applied and confirmed, in the order of the plan. */
   applied: number[];
   failed: ApplyFailure[];
 }

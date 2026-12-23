@@ -1,5 +1,5 @@
-// Popup: interfaz "tonta". Inyecta el script en la pestaña, le pide cosas por
-// mensajes y dibuja las respuestas. Los textos vienen de shared/messages.ts.
+// Popup: "dumb" interface. It injects the script into the tab, asks it for things
+// with messages and draws the replies. The texts come from shared/messages.ts.
 import type { ReplyMap, MqxRequest } from '@/messaging/protocol';
 import type { FillReply } from '@/messaging/protocol';
 import {
@@ -39,10 +39,10 @@ const ui = {
 void android.then((yes) => {
   if (!yes) return;
   document.documentElement.classList.add('android');
-  // El teclado tapa lo que queda debajo de la lista de respuestas. Se mueve el
-  // nodo, no `order` de CSS, para que el foco siga el orden que se ve.
+  // The keyboard covers whatever is below the answer list. The node is moved,
+  // instead of using the CSS `order`, so that the focus follows the visible order.
   ui.answers.before(ui.previewBtn.closest('.row')!);
-  // Con 8 filas, las dos últimas quedan detrás del teclado y se escribe a ciegas.
+  // With 8 rows, the last two are behind the keyboard and you type blindly.
   ui.answers.rows = 5;
 });
 
@@ -56,8 +56,8 @@ function setList(list: HTMLUListElement, items: string[]): void {
   );
 }
 
-// Sólo en compilaciones de prueba (WXT_SMOKE=1): la pestaña se elige por URL
-// porque las pruebas abren el popup como una pestaña normal.
+// Only in test builds (WXT_SMOKE=1): the tab is chosen by URL because the tests
+// open the popup as a normal tab.
 async function targetTab(): Promise<Tab | undefined> {
   if (import.meta.env.WXT_SMOKE === '1') {
     const target = new URLSearchParams(location.search).get('target');
@@ -122,7 +122,7 @@ async function exportQuiz(tabId: number): Promise<void> {
     }
     const result = await download(reply.fileName, reply.zipBase64, await android);
     ui.exportResult.textContent = describeDownload(result, reply.questions, reply.fileName);
-    // Sin ZIP no hay nada de lo que avisar.
+    // Without a ZIP there is nothing to warn about.
     if (result !== 'interrupted') setList(ui.exportWarnings, reply.warnings.map(describeWarning));
   } catch {
     ui.exportResult.textContent = 'No se pudo exportar el cuestionario.';
@@ -141,8 +141,8 @@ async function main(): Promise<void> {
   let status: ReplyMap['mqx:status'];
   try {
     await browser.scripting.executeScript({ target: { tabId }, files: ['/moodle.js'] });
-    // En algunas páginas del navegador (about:support) Firefox da por buena la
-    // inyección sin hacerla: lo que falla es el primer mensaje.
+    // On some browser pages (about:support) Firefox reports the injection as
+    // done without doing it: what fails is the first message.
     status = await send(tabId, { type: 'mqx:status' });
   } catch {
     ui.status.textContent =
@@ -163,7 +163,7 @@ async function main(): Promise<void> {
   ui.exportSection.hidden = false;
   ui.exportBtn.addEventListener('click', () => void exportQuiz(tabId));
   if (status.kind === 'review') {
-    // En la revisión no hay nada que llenar: sólo se exporta.
+    // In the review there is nothing to fill in: it is only exported.
     ui.status.textContent = `Revisión: ${status.title} · ${status.total} preguntas`;
     return;
   }
@@ -197,8 +197,8 @@ async function main(): Promise<void> {
     } catch {
       ui.fillResult.textContent = 'No se pudo comunicar con la pestaña. Recarga la página y vuelve a intentarlo.';
     } finally {
-      // Firefox limita el popup a 600 px de alto: sin esto el resultado puede
-      // quedar debajo de lo visible y parece que el botón no hizo nada.
+      // Firefox limits the popup to 600 px in height: without this the result may
+      // end up below the visible part, as if the button had done nothing.
       ui.fillResult.scrollIntoView({ block: 'start' });
       ui.previewBtn.disabled = false;
       ui.applyBtn.disabled = false;

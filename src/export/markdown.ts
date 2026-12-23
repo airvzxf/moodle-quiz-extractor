@@ -2,12 +2,12 @@ import type { Choice, Question, QuestionOutcome, QuizDocument, QuizImage } from 
 import { describeWarning } from '@/shared/messages';
 
 export interface MarkdownOptions {
-  /** Modo detallado: añade metadatos técnicos y marca con - [x] lo seleccionado. */
+  /** Detailed mode: adds technical metadata and marks what is selected with - [x]. */
   detailed: boolean;
   generatorVersion: string;
-  /** Fecha ISO 8601 que se escribe en el pie (y en el encabezado si es detallado). */
+  /** ISO 8601 date written in the footer (and in the header if detailed). */
   exportedAt: string;
-  /** url → ruta dentro de la carpeta del ZIP ("quiz/x.png"). Sin entrada: se enlaza la URL. */
+  /** url → path inside the folder of the ZIP ("quiz/x.png"). No entry: the URL is linked. */
   imagePaths: ReadonlyMap<string, string>;
 }
 
@@ -20,7 +20,7 @@ const OUTCOME_SYMBOL: Record<QuestionOutcome, string> = {
   unanswered: '➖',
 };
 
-/** [singular, plural] para el recuento del resultado de la revisión. */
+/** [singular, plural] for the count of the review result. */
 const OUTCOME_COUNT: Record<QuestionOutcome, [string, string]> = {
   correct: ['correcta', 'correctas'],
   partial: ['parcialmente correcta', 'parcialmente correctas'],
@@ -35,36 +35,35 @@ const KIND_LABEL: Record<Question['kind'], string> = {
 };
 
 /**
- * Markdown del cuestionario pensado para verse bien al renderizarse
- * (GitHub, Obsidian, VS Code). Formato (D25, issue #14):
+ * Markdown of the quiz, designed to look good when rendered (GitHub, Obsidian,
+ * VS Code). Format (D25, issue #14):
  *
- *   # <título>                         ("Cuestionario Moodle" si no hay)
- *   **Curso:** … · **Unidad:** … · **Sección:** …   (sólo lo que exista; la
- *                                       sección se omite si es igual al título)
- *   <details> "Datos del cuestionario"   (sólo detallado: origen, intento,
- *                                       cmid, navegación, páginas, total,
- *                                       fecha y un "Aviso" por advertencia)
- *   ---                                (antes de cada pregunta)
- *   ### <n>. <enunciado>
- *   ![alt](ruta)                       (una por imagen, en su propio párrafo)
+ *   # <title>                          ("Cuestionario Moodle" if there is none)
+ *   **Curso:** … · **Unidad:** … · **Sección:** …   (only what exists; the
+ *                                       section is left out if it equals the title)
+ *   <details> "Datos del cuestionario"   (only detailed: origin, attempt,
+ *                                       cmid, navigation, pages, total,
+ *                                       date and one "Aviso" per warning)
+ *   ---                                (before each question)
+ *   ### <n>. <question text>
+ *   ![alt](path)                       (one per image, in its own paragraph)
  *   Selecciona una opción: | Selecciona una o más opciones:
- *   - [ ] <letra>. <texto> ![alt](ruta)   ("- [x]" si está marcada y es detallado)
- *   <details><summary>Datos</summary>  (lista: tipo, puntaje y estado de
- *                                       Moodle; en detallado también tipo
- *                                       Moodle, página, instrucción e imágenes)
- *   > Generado por Quiztractor v<versión> — <fecha>
+ *   - [ ] <letter>. <text> ![alt](path)   ("- [x]" if checked and detailed)
+ *   <details><summary>Datos</summary>  (list: type, grade and state from
+ *                                       Moodle; in detailed mode also Moodle
+ *                                       type, page, instruction and images)
+ *   > Generado por Quiztractor v<version> — <date>
  *
- * Revisión (review.php, D26, issue #11): el título lleva « — Revisión»; tras
- * el contexto van el resumen de Moodle como lista y un recuento
- * («**Resultado:** ✅ 2 correctas · ◐ 1 parcialmente correcta…»); cada pregunta
- * lleva « — <símbolo> <estado> (<obtenido>/<máximo>)» en el título, las
- * opciones elegidas siempre como «- [x]» con ✅/❌/◐, y debajo, si Moodle las
- * muestra, «Respuesta correcta», «Retroalimentación» y «Retroalimentación
- * general».
+ * Review (review.php, D26, issue #11): the title ends with " — Revisión"; after
+ * the context come the Moodle summary as a list and a count
+ * ("**Resultado:** ✅ 2 correctas · ◐ 1 parcialmente correcta…"); each question
+ * has " — <symbol> <state> (<obtained>/<maximum>)" in its title, the chosen
+ * choices are always "- [x]" with ✅/❌/◐, and below, if Moodle shows them,
+ * "Respuesta correcta", "Retroalimentación" and "Retroalimentación general".
  *
- * El texto que viene de Moodle se escapa para que no se interprete como
- * Markdown ni HTML. Cada dato va en su propia línea de lista o párrafo: nunca
- * dos líneas seguidas que el renderizador junte en un párrafo.
+ * The text that comes from Moodle is escaped so that it is not read as Markdown
+ * or HTML. Each value goes in its own list line or paragraph: never two lines in
+ * a row that the renderer would join in one paragraph.
  */
 export function renderMarkdown(doc: QuizDocument, opts: MarkdownOptions): string {
   const review = doc.kind === 'review';
@@ -141,7 +140,7 @@ function renderQuestion(q: Question, opts: MarkdownOptions, review: boolean): st
 }
 
 function renderChoice(c: Choice, opts: MarkdownOptions, review: boolean): string {
-  // En la revisión lo elegido es el contenido principal: siempre se marca.
+  // In the review, what was chosen is the main content: it is always marked.
   const mark = (review || opts.detailed) && c.selected ? 'x' : ' ';
   const symbol = review && c.selected && c.outcome !== null ? OUTCOME_SYMBOL[c.outcome] : '';
   const label = [escapeText(c.text), ...c.images.map((i) => imageMarkdown(i, opts)), symbol]
@@ -150,7 +149,7 @@ function renderChoice(c: Choice, opts: MarkdownOptions, review: boolean): string
   return label ? `- [${mark}] ${c.letter}. ${label}` : `- [${mark}] ${c.letter}.`;
 }
 
-/** « — ✅ Correcta (10.00/10.00)» a partir del resultado, el estado y el puntaje de Moodle. */
+/** " — ✅ Correcta (10.00/10.00)" from the result, the state and the grade of Moodle. */
 function reviewHeading(q: Question): string {
   const parts = [q.outcome ? OUTCOME_SYMBOL[q.outcome] : '', q.state ? escapeText(q.state) : ''].filter((p) => p !== '');
   const numbers = q.grade?.match(/\d+(?:[.,]\d+)?/g) ?? [];
@@ -159,23 +158,23 @@ function reviewHeading(q: Question): string {
   return parts.length > 0 ? ` — ${parts.join(' ')}` : '';
 }
 
-/** "La respuesta correcta es: Linux" → "Linux"; sin «: », el texto entero. */
+/** "La respuesta correcta es: Linux" → "Linux"; without ": ", the whole text. */
 function afterLabel(text: string): string {
   const i = text.indexOf(': ');
   return i > 0 && i < 60 ? text.slice(i + 2) : text;
 }
 
-/** Bloque plegable; las líneas en blanco permiten Markdown dentro del HTML. */
+/** Collapsible block; the blank lines allow Markdown inside the HTML. */
 function details(summary: string, items: string[]): string {
   return `<details><summary>${summary}</summary>\n\n${items.map((i) => `- ${i}`).join('\n')}\n\n</details>`;
 }
 
-/** "**Clave:** valor". `value` ya debe venir escapado o ser Markdown propio. */
+/** "**Key:** value". `value` must already be escaped or be our own Markdown. */
 function keyValue(key: string, value: string): string {
   return `**${key}:** ${value}`;
 }
 
-/** Autoenlace CommonMark: la URL no necesita escaparse. */
+/** CommonMark autolink: the URL does not need escaping. */
 function autolink(url: string): string {
   return `<${url.replace(/[\s<>]/g, encodeURIComponent)}>`;
 }
@@ -187,7 +186,7 @@ function imageMarkdown(image: QuizImage, opts: MarkdownOptions): string {
   return `![${alt}](${/[\s()<>]/.test(target) ? `<${target}>` : target})`;
 }
 
-/** Escapa lo que CommonMark/GFM interpretaría en texto de Moodle. */
+/** Escapes what CommonMark/GFM would interpret in text from Moodle. */
 function escapeText(text: string): string {
   return text.replace(/[\\`*_[\]<>~]/g, '\\$&');
 }

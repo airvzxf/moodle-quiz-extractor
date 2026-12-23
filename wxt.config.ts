@@ -1,7 +1,7 @@
 import { defineConfig } from 'wxt';
 
-// Permisos mínimos: la extensión sólo actúa sobre la pestaña activa cuando la
-// persona pulsa el icono (activeTab). No hay host_permissions ni <all_urls>.
+// Minimal permissions: the extension only acts on the active tab when the person
+// clicks the icon (activeTab). There are no host_permissions and no <all_urls>.
 export const MANIFEST_PERMISSIONS = ['activeTab', 'scripting', 'storage', 'downloads'];
 
 export const SOURCES_ZIP = [
@@ -16,20 +16,20 @@ export const SOURCES_ZIP = [
   'wxt.config.ts',
 ];
 
-// WXT_SMOKE=1 sólo para las pruebas de humo: el popup se abre como pestaña y no
-// recibe activeTab, así que se concede el servidor local de pruebas.
+// WXT_SMOKE=1 only for the smoke tests: the popup opens as a tab and does not
+// get activeTab, so it is granted access to the local test server.
 const smoke = process.env.WXT_SMOKE === '1';
 
 export default defineConfig({
   srcDir: 'src',
   outDir: smoke ? '.output-smoke' : '.output',
-  // El ZIP de fuentes se envía a AMO. Lista cerrada: sólo lo necesario para
-  // compilar. Así nunca entra HTML de Moodle (resources/, tests/fixtures/).
+  // The source ZIP is sent to AMO. Closed list: only what is needed to build.
+  // This way Moodle HTML (resources/, tests/fixtures/) never gets in.
   zip: { includeSources: SOURCES_ZIP },
   manifest: {
-    // Textos en public/_locales/. Chrome Web Store toma de aquí el idioma
-    // principal de la ficha, inglés, y sólo admite otro si el paquete lo declara
-    // así; la interfaz sigue sólo en español.
+    // Texts in public/_locales/. The Chrome Web Store takes from here the main
+    // language of the listing, English, and only accepts another one if the
+    // package declares it this way; the interface is still in Spanish only.
     default_locale: 'en',
     name: '__MSG_extName__',
     description: '__MSG_extDescription__',
@@ -37,8 +37,8 @@ export default defineConfig({
     ...(smoke
       ? {
           host_permissions: ['http://127.0.0.1/*'],
-          // Firefox (BiDi) no deja navegar a moz-extension://; la prueba abre
-          // el popup desde la página falsa con window.open.
+          // Firefox (BiDi) does not allow navigating to moz-extension://; the
+          // test opens the popup from the fake page with window.open.
           web_accessible_resources: [{ resources: ['popup.html'], matches: ['http://127.0.0.1/*'] }],
         }
       : {}),

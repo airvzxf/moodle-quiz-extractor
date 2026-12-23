@@ -6,7 +6,7 @@ import { renderMarkdown } from '@/export/markdown';
 export interface ExportOptions {
   detailed: boolean;
   generatorVersion: string;
-  /** Fecha ISO 8601 de la exportación. */
+  /** ISO 8601 date of the export. */
   exportedAt: string;
 }
 
@@ -14,19 +14,19 @@ export interface ExportResult {
   /** "<slug>.zip" */
   fileName: string;
   zip: Uint8Array;
-  /** El documento tal como se guardó en quiz.json (incluye avisos de imágenes). */
+  /** The document exactly as saved in quiz.json (includes the image warnings). */
   document: QuizDocument;
 }
 
-/** Fecha fija de los archivos dentro del ZIP: mismo contenido → mismos bytes. */
+/** Fixed date of the files inside the ZIP: same content → same bytes. */
 const ZIP_MTIME = new Date(2000, 0, 1);
 
 /**
- * Nombre base de los archivos: curso, unidad y título unidos por espacio,
- * sin acentos (NFD sin marcas), en minúsculas, cada racha fuera de [a-z0-9]
- * cambiada por '-', sin '-' al inicio ni al final, cortado a 80 caracteres
- * (y vuelto a limpiar de '-' final). Vacío → "cuestionario". En la revisión
- * se añade "-revision" para no pisar la exportación del intento.
+ * Base name of the files: course, unit and title joined by a space, without
+ * accents (NFD without marks), in lower case, each run outside [a-z0-9]
+ * replaced by '-', without '-' at the start or the end, cut to 80 characters
+ * (and the final '-' cleaned again). Empty → "cuestionario". In the review,
+ * "-revision" is added so as not to overwrite the export of the attempt.
  */
 export function slugFor(doc: QuizDocument): string {
   const raw = [doc.course, doc.unit, doc.title].filter((p) => p !== null).join(' ');
@@ -43,12 +43,12 @@ export function slugFor(doc: QuizDocument): string {
 }
 
 /**
- * Exporta el cuestionario a un ZIP con una carpeta "<slug>/" que contiene:
- *   quiz.md      renderMarkdown(document, …) con imagePaths de las imágenes descargadas
+ * Exports the quiz to a ZIP with a folder "<slug>/" that contains:
+ *   quiz.md      renderMarkdown(document, …) with imagePaths of the downloaded images
  *   quiz.json    JSON.stringify(document, null, 2) + "\n"
- *   quiz/<img>   cada imagen descargada
- * `document` = doc con los avisos de fetchAssets añadidos al final de warnings.
- * Todas las entradas usan ZIP_MTIME.
+ *   quiz/<img>   each downloaded image
+ * `document` = doc with the warnings of fetchAssets added at the end of warnings.
+ * All the entries use ZIP_MTIME.
  */
 export async function exportQuiz(
   doc: QuizDocument,

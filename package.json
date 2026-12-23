@@ -1,6 +1,6 @@
 {
   "name": "quiztractor",
-  "description": "Extensión de navegador (Firefox y Chrome) para exportar cuestionarios de Moodle a Markdown, JSON e imágenes, con autollenado seguro.",
+  "description": "Browser extension (Firefox and Chrome) to export Moodle quizzes to Markdown, JSON and images, with safe autofill.",
   "private": true,
   "version": "0.2.2",
   "type": "module",

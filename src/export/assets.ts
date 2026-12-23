@@ -2,7 +2,7 @@ import type { ExportWarning, QuizDocument, QuizImage } from '@/domain/types';
 
 export interface AssetPlan {
   url: string;
-  /** Ruta dentro de la carpeta del ZIP, siempre "quiz/<nombre>". */
+  /** Path inside the folder of the ZIP, always "quiz/<name>". */
   path: string;
 }
 
@@ -11,23 +11,23 @@ export interface FetchedAsset {
   bytes: Uint8Array;
 }
 
-/** Descarga una URL con la sesión de la persona. */
+/** Downloads a URL with the session of the person. */
 export type FetchImage = (url: string) => Promise<Response>;
 
-/** Tamaño máximo aceptado por imagen. */
+/** Maximum accepted size per image. */
 export const MAX_IMAGE_BYTES = 15 * 1024 * 1024;
 
-/** Todas las imágenes del documento en orden: por pregunta, enunciado y luego opciones. */
+/** All the images of the document in order: per question, question text and then choices. */
 export function documentImages(doc: QuizDocument): QuizImage[] {
   return doc.questions.flatMap((q) => [...q.images, ...q.choices.flatMap((c) => c.images)]);
 }
 
 /**
- * Asigna una ruta local a cada URL distinta, en orden de aparición.
- * Nombre = último segmento de la ruta de la URL, decodificado (si falla, tal
- * cual), con cada racha de caracteres fuera de [A-Za-z0-9._-] cambiada por '_'
- * ('imagen' si queda vacío). Si el nombre ya se usó: "<base>-2<ext>", "-3"…,
- * donde <ext> es desde el último '.' (si existe y no es el primer carácter).
+ * Assigns a local path to each distinct URL, in order of appearance.
+ * Name = last segment of the URL path, decoded (as is if that fails), with each
+ * run of characters outside [A-Za-z0-9._-] replaced by '_' ('imagen' if it ends
+ * up empty). If the name was already used: "<base>-2<ext>", "-3"…, where <ext>
+ * goes from the last '.' (if there is one and it is not the first character).
  */
 export function planAssets(doc: QuizDocument): AssetPlan[] {
   const plans: AssetPlan[] = [];
@@ -46,12 +46,12 @@ export function planAssets(doc: QuizDocument): AssetPlan[] {
 }
 
 /**
- * Descarga las imágenes planificadas, una a la vez y en orden.
- * Sólo se piden URLs del mismo `origin`; el resto no se pide.
- * Una imagen se acepta si la respuesta es ok, su Content-Type empieza por
- * "image/" y pesa como máximo MAX_IMAGE_BYTES. Cada imagen no aceptada (o cuya
- * descarga lanza) produce {code:'image-not-downloaded', detail:url}.
- * Devuelve el mapa url → archivo sólo para las aceptadas.
+ * Downloads the planned images, one at a time and in order.
+ * Only URLs of the same `origin` are requested; the rest are not requested.
+ * An image is accepted if the response is ok, its Content-Type starts with
+ * "image/" and it is at most MAX_IMAGE_BYTES in size. Each image that is not
+ * accepted (or whose download throws) gives {code:'image-not-downloaded', detail:url}.
+ * Returns the map url → file only for the accepted ones.
  */
 export async function fetchAssets(
   plans: AssetPlan[],
