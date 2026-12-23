@@ -101,6 +101,11 @@ describe('requisitos de tienda', () => {
     }
   });
 
+  it('the test instructions fit in the 500 characters of the Chrome Web Store', () => {
+    const [, instructions] = /^\*\*Test instructions\*\*[^]*?```text\n([^]+?)\n```$/m.exec(read('store', 'README.md'))!;
+    expect(instructions!.length).toBeLessThanOrEqual(500);
+  });
+
   it('el README da a quien revisa la misma versión de pnpm que usa el proyecto', () => {
     const { packageManager } = JSON.parse(read('package.json')) as { packageManager: string };
     const versions = new Set(read('README.md').match(/pnpm@[\d.]+/g));
