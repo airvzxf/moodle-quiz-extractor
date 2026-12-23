@@ -8,9 +8,10 @@ import { sleep } from './check.mjs';
 
 const CANDIDATES = [process.env.FIREFOX_PATH, '/usr/bin/firefox', '/usr/lib/firefox/firefox'];
 
-// `args` and `env` are added to the usual ones; `prefs` are lines of user.js on top
-// of the common ones. Returns the downloads folder and the client.
-export async function launchFirefox({ args = [], env = {}, prefs = {} } = {}) {
+// `language` is the one of the browser: en or es. `args` and `env` are added to the
+// usual ones; `prefs` are lines of user.js on top of the common ones. Returns the
+// downloads folder and the client.
+export async function launchFirefox({ language = 'en', args = [], env = {}, prefs = {} } = {}) {
   const executable = CANDIDATES.find((p) => p && existsSync(p));
   if (!executable) throw new Error('Firefox was not found; set FIREFOX_PATH.');
   const profile = mkdtempSync(join(tmpdir(), 'mqx-smoke-firefox-'));
@@ -22,9 +23,10 @@ export async function launchFirefox({ args = [], env = {}, prefs = {} } = {}) {
     'browser.download.always_ask_before_handling_new_types': false,
     'browser.shell.checkDefaultBrowser': false,
     'datareporting.policy.dataSubmissionEnabled': false,
-    // The extension follows the language of the browser. This way the tests always
-    // see it in English: neither the system nor the build (es-MX in the lab) decides.
-    'intl.locale.requested': 'en-US',
+    // The extension follows the language of the browser. This way the test chooses it,
+    // and not the system or the build. Spanish needs a build that has it, like the
+    // es-MX one of tools/browser-box/Containerfile: an en-US one stays in English.
+    'intl.locale.requested': language === 'es' ? 'es-MX' : 'en-US',
     ...prefs,
   };
   writeFileSync(

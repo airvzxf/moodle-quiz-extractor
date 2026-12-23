@@ -10,7 +10,8 @@ import { sleep } from './check.mjs';
 
 const CANDIDATES = [process.env.CHROMIUM_PATH, '/usr/bin/chromium', '/usr/bin/chromium-browser'];
 
-export async function launchChromium({ args = [] } = {}) {
+// `language` is the one of the browser: en or es. `args` are added to the usual ones.
+export async function launchChromium({ language = 'en', args = [] } = {}) {
   const executable = CANDIDATES.find((p) => p && existsSync(p));
   if (!executable) throw new Error('Chromium was not found; set CHROMIUM_PATH.');
   const profile = mkdtempSync(join(tmpdir(), 'mqx-smoke-chromium-'));
@@ -24,9 +25,9 @@ export async function launchChromium({ args = [] } = {}) {
     `--user-data-dir=${profile}`, '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check',
     '--password-store=basic', ...args, 'about:blank',
   ], {
-    // The extension follows the language of the browser, which on Linux is this one:
-    // the tests do not depend on the language of the computer.
-    env: { ...process.env, LANGUAGE: 'en' },
+    // The extension follows the language of the browser, which on Linux is this one.
+    // This way the test chooses it, and not the computer.
+    env: { ...process.env, LANGUAGE: language },
     stdio: ['ignore', 'ignore', 'pipe'],
   });
   let stderr = '';

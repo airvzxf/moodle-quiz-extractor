@@ -4,11 +4,12 @@
 // and the keyboard are those of xdotool, and the popup is read through
 // accessibility. The debugging protocol of the browser is only used for the
 // Moodle page.
-// The quizzes of the lab are in Spanish and the extension runs in English (bidi.mjs
-// and cdp.mjs start the browser that way): only our part of each text is in English.
+// The browser, and so the extension, is in the language of the lab: Moodle, the
+// quizzes, the popup and quiz.md are all in English or all in Spanish. The captures
+// of the stores come from here (tools/store-images.mjs).
 // It does not run in CI: it needs `tools/moodle-lab/lab.sh up`.
-// Usage: pnpm smoke:lab:firefox | pnpm smoke:lab:chrome
-//        (captures in .output-smoke/<browser>-box/)
+// Usage: [MQX_LAB_LANG=en] pnpm smoke:lab:firefox | pnpm smoke:lab:chrome
+//        (captures in .output-smoke/<browser>-box/<en|es>/)
 import { createHash } from 'node:crypto';
 import { copyFileSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -24,6 +25,64 @@ const origin = new URL(seed.wwwroot).origin;
 const attemptUrl = (key) => `${origin}/mod/quiz/attempt.php?attempt=${seed.quizzes[key].attempt}&cmid=${seed.quizzes[key].cmid}`;
 const EXTENSION_NAME = 'Quiztractor';
 
+// --- What is read in each language ------------------------------------------
+// Written by hand and not taken from src/i18n: this is an independent check.
+
+const TEXTS = {
+  en: {
+    reading: 'Reading the tab…',
+    firstPage: 'Page 1 of 3 · 2 of 6 questions here',
+    secondPage: 'Page 2 of 3',
+    sequentialPage: 'Page 1 of 2',
+    // Whole: the title of that quiz also says "sequential navigation".
+    sequential: ' · sequential navigation: only this page is exported',
+    exportEnded: /Done|could not|expired/,
+    exported: 'Done: 6 questions in ',
+    checkEnded: /^(Can be applied|No answer can be applied)/,
+    applicable: 'Can be applied on this page: 1, 2.',
+    applyEnded: /^(Applied|No answer was applied)/,
+    applied: 'Applied on this page: 1, 2.',
+    appliedOne: 'Applied on this page: 3.',
+    otherPages: ['Question 3: it is on page 2.', 'Question 5: it is on page 3.'],
+    checkButton: 'Check',
+    applyButton: 'Apply on this page',
+    notAttempt: 'This tab is not a Moodle quiz attempt',
+    noAccess: 'Open an attempt',
+    // The word of Moodle for the second option of a true/false question.
+    false: 'False',
+    // The selector, and the letters that mark each option in its list.
+    name: 'English',
+    letters: 'En',
+    automatic: 'Automatic',
+  },
+  es: {
+    reading: 'Leyendo la pestaña…',
+    firstPage: 'Página 1 de 3 · 2 de 6 preguntas aquí',
+    secondPage: 'Página 2 de 3',
+    sequentialPage: 'Página 1 de 2',
+    sequential: ' · navegación secuencial: sólo se exporta esta página',
+    exportEnded: /Listo|No se pudo|caducó/,
+    exported: 'Listo: 6 preguntas en ',
+    checkEnded: /^(Se pueden? aplicar|Ninguna respuesta se puede aplicar)/,
+    applicable: 'Se pueden aplicar en esta página: 1, 2.',
+    applyEnded: /^(Aplicadas? en|No se aplicó ninguna respuesta)/,
+    applied: 'Aplicadas en esta página: 1, 2.',
+    appliedOne: 'Aplicada en esta página: 3.',
+    otherPages: ['Pregunta 3: está en la página 2.', 'Pregunta 5: está en la página 3.'],
+    checkButton: 'Revisar',
+    applyButton: 'Aplicar en esta página',
+    notAttempt: 'Esta pestaña no es un intento de cuestionario de Moodle',
+    noAccess: 'Abre un intento',
+    false: 'Falso',
+    name: 'Español',
+    letters: 'Es',
+    automatic: 'Automático',
+  },
+};
+const language = seed.lang === 'en' ? 'en' : 'es';
+const texts = TEXTS[language];
+const other = TEXTS[language === 'en' ? 'es' : 'en'];
+
 // --- What changes from one browser to another --------------------------------
 // `open` starts the browser with the extension and returns the downloads folder
 // and how to drive the page: go, evaluate, onRequest and close.
@@ -37,6 +96,7 @@ const BROWSERS = {
     restricted: ['about:support', 'about:newtab'],
     async open(extensionDir) {
       const { downloads, bidi, on, evaluate, close } = await launchFirefox({
+        language,
         prefs: { 'signon.rememberSignons': false, 'browser.aboutwelcome.enabled': false },
       });
       await bidi('webExtension.install', { extensionData: { type: 'path', path: extensionDir } });
@@ -58,6 +118,7 @@ const BROWSERS = {
     restricted: ['chrome://version/', 'chrome://new-tab-page/'],
     async open(extensionDir) {
       const { downloads, on, evaluate, go, close } = await launchChromium({
+        language,
         args: ['--force-renderer-accessibility', '--window-position=0,0', '--window-size=1280,1000', `--load-extension=${extensionDir}`],
       });
       return { downloads, close, go, evaluate, onRequest: (listener) => on('Network.requestWillBeSent', ({ request }) => listener(request)) };
@@ -81,7 +142,7 @@ async function openPopup() {
   await clickOn(entry);
   return until('the status of the popup', async () => {
     const status = await textOf('status');
-    return status && !/^(Reading|Leyendo)/.test(status) ? status : '';
+    return status && ![texts, other].some(({ reading }) => status.startsWith(reading)) ? status : '';
   });
 }
 async function closePopup() {
@@ -121,7 +182,7 @@ async function exportZip() {
   await clickInPopup('export-btn');
   const result = await until('the result of the export', async () => {
     const text = await textOf('export-result');
-    return /Done|could not|expired/.test(text) ? text : '';
+    return texts.exportEnded.test(text) ? text : '';
   }, 40_000);
   const zip = await until('the ZIP to download', () => {
     const names = readdirSync(downloads);
@@ -134,7 +195,7 @@ async function exportZip() {
 async function fill(button) {
   await clickInPopup(button);
   // After the click, the text changes; this waits for the one of this action.
-  const expected = button === 'apply-btn' ? /^(Applied|No answer was applied)/ : /^(Can be applied|No answer can be applied)/;
+  const expected = button === 'apply-btn' ? texts.applyEnded : texts.checkEnded;
   const result = await until('the result of the autofill', async () => {
     const text = await textOf('fill-result');
     return expected.test(text) ? text : '';
@@ -184,29 +245,29 @@ try {
   check((await checked()).length === 0, 'the attempt starts without answers');
   const status = await openPopup();
   await capture('m1-popup');
-  check(status.includes('Page 1 of 3 · 2 of 6 questions here'), `M1: the click on the icon opens the popup, which recognizes the attempt (${status})`);
+  check(status.includes(texts.firstPage), `M1: the click on the icon opens the popup, which recognizes the attempt (${status})`);
 
   let out = await exportZip();
   await capture('m2-exported');
-  check(out.result.startsWith('Done: 6 questions in '), `M2: exports the 6 questions of the 3 pages (${out.result})`);
+  check(out.result.startsWith(texts.exported), `M2: exports the 6 questions of the 3 pages (${out.result})`);
   check(JSON.stringify(out.json.pages) === '[0,1,2]' && (out.md.match(/^### \d+\. /gm) ?? []).length === 6, 'M2: quiz.json and quiz.md have the 3 pages');
   check(out.warnings.length === 0 && !out.md.includes('- [x]'), `M2: no warnings and no choices checked (${out.warnings.join(' | ')})`);
 
-  const answers = '1. a\n2. a, c\n3. Falso\n5. a, c';
+  const answers = `1. a\n2. a, c\n3. ${texts.false}\n5. a, c`;
   await clickInPopup('answers');
   await type(answers);
   let filled = await fill('preview-btn');
   await capture('m4-check');
-  check(filled.visible, 'M4: the result of "Check" and its warnings are in view');
-  check(filled.result === 'Can be applied on this page: 1, 2.', `M4: "Check" says what can be applied (${filled.result})`);
-  check((await checked()).length === 0, 'M4: "Check" does not change the page');
+  check(filled.visible, `M4: the result of "${texts.checkButton}" and its warnings are in view`);
+  check(filled.result === texts.applicable, `M4: "${texts.checkButton}" says what can be applied (${filled.result})`);
+  check((await checked()).length === 0, `M4: "${texts.checkButton}" does not change the page`);
 
   const before = await evaluate('location.href');
   filled = await fill('apply-btn');
   await capture('m5-apply');
-  check(filled.visible, 'M5: the result of "Apply on this page" and its warnings are in view');
-  check(filled.result === 'Applied on this page: 1, 2.', `M5: it checks the ones on this page (${filled.result})`);
-  check(filled.messages.includes('Question 3: it is on page 2.') && filled.messages.includes('Question 5: it is on page 3.'), 'M5: warns about the ones on other pages');
+  check(filled.visible, `M5: the result of "${texts.applyButton}" and its warnings are in view`);
+  check(filled.result === texts.applied, `M5: it checks the ones on this page (${filled.result})`);
+  check(texts.otherPages.every((warning) => filled.messages.includes(warning)), 'M5: warns about the ones on other pages');
   check(JSON.stringify(await checked()) === JSON.stringify(['1:a.', '2:a.', '2:c.']), `M5: 1a, 2a and 2c are checked (${(await checked()).join(', ')})`);
   check((await evaluate('location.href')) === before && submissions.length === 0, `M5: the URL does not change and nothing is submitted (${submissions.join(', ')})`);
 
@@ -234,12 +295,12 @@ try {
     new DOMParser().parseFromString(html, 'text/html').querySelectorAll('#responseform .answer input:checked').length)`);
   check(saved === 3, `M6: Moodle saved the 3 choices that the extension checked (${saved})`);
   const second = await openPopup();
-  check(second.includes('Page 2 of 3'), `M6: on page 2 the popup recognizes it (${second})`);
+  check(second.includes(texts.secondPage), `M6: on page 2 the popup recognizes it (${second})`);
   check((await textOf('answers')) === answers, 'M6: the list is still there after changing the page');
   filled = await fill('apply-btn');
   await capture('m6-page-2');
-  check(filled.result === 'Applied on this page: 3.', `M6: it checks the one on this page (${filled.result})`);
-  check(await evaluate(`document.querySelector('input[id$="3_answerfalse"]').checked`), 'M6: "Falso" is checked in question 3');
+  check(filled.result === texts.appliedOne, `M6: it checks the one on this page (${filled.result})`);
+  check(await evaluate(`document.querySelector('input[id$="3_answerfalse"]').checked`), `M6: "${texts.false}" is checked in question 3`);
   check(submissions.length === 0, 'M6: the extension never submitted the attempt');
   await closePopup();
 
@@ -262,7 +323,7 @@ try {
   // Sequential navigation: only the current page can be exported.
   await go(attemptUrl('secuencial'));
   const sequential = await openPopup();
-  check(sequential.includes('Page 1 of 2') && sequential.includes('sequential navigation'), `sequential: the popup says so (${sequential})`);
+  check(sequential.includes(texts.sequentialPage) && sequential.endsWith(texts.sequential), `sequential: the popup says so (${sequential})`);
   await closePopup();
 
   // Moodle leads to the review, and not to the attempt, if the attempt is finished.
@@ -276,7 +337,7 @@ try {
   await go(`${origin}/my/`);
   const notAttempt = await openPopup();
   await capture('m8-not-an-attempt');
-  check(notAttempt.startsWith('This tab is not a Moodle quiz attempt'), `M8: on another Moodle page it explains it (${notAttempt})`);
+  check(notAttempt.startsWith(texts.notAttempt), `M8: on another Moodle page it explains it (${notAttempt})`);
   for (const url of browser.restricted) {
     await closePopup();
     await press('ctrl+l');
@@ -285,19 +346,19 @@ try {
     await until(url, async () => (await screen()).some((el) => el.role === 'document web' && el.url === url));
     const restricted = await openPopup();
     await capture(`m8-${url.replace(/\W+/g, '-').replace(/-$/, '')}`);
-    check(restricted.startsWith('Open an attempt'), `M8: in ${url} it explains it (${restricted})`);
+    check(restricted.startsWith(texts.noAccess), `M8: in ${url} it explains it (${restricted})`);
   }
 
   // Language, in the popup that is still open. It goes last because the captures are
   // numbered in order, and tools/store-images.mjs uses some of the ones from before.
-  const spanish = await chooseLanguage('Es', 'Abre un intento');
-  await capture('language-spanish');
-  check(true, `language: the selector changes the popup to Spanish (${spanish})`);
+  const changed = await chooseLanguage(other.letters, other.noAccess);
+  await capture('language-changed');
+  check(true, `language: the selector changes the popup to "${other.name}" (${changed})`);
   await closePopup();
   const reopened = await openPopup();
-  check(reopened === spanish, `language: it is still in Spanish when the popup opens again (${reopened})`);
-  const automatic = await chooseLanguage('Au', 'Open an attempt');
-  check(true, `language: with "Automatic" it goes back to the one of the browser (${automatic})`);
+  check(reopened === changed, `language: it is still in "${other.name}" when the popup opens again (${reopened})`);
+  const automatic = await chooseLanguage('Au', texts.noAccess);
+  check(true, `language: with "${other.automatic}" it goes back to the one of the browser (${automatic})`);
   await closePopup();
 
   check(submissions.length === 0, `the extension never submitted an attempt (${submissions.join(', ')})`);
