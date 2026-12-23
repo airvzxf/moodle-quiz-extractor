@@ -2,17 +2,17 @@
 // mensajes y dibuja las respuestas. Los textos vienen de shared/messages.ts.
 import type { ReplyMap, MqxRequest } from '@/messaging/protocol';
 import type { FillReply } from '@/messaging/protocol';
-import { fromBase64 } from '@/shared/base64';
 import {
   describeFailure,
   describeIssue,
   describeLineError,
   describeWarning,
 } from '@/shared/messages';
+import { download, isAndroid } from './download';
 
 type Tab = Browser.tabs.Tab;
 
-const DOWNLOAD_WAIT_MS = 60_000;
+const android = isAndroid();
 
 function el<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -64,42 +64,6 @@ function answersKey(tab: Tab): string {
   return `answers:${url.origin}:${url.searchParams.get('attempt') ?? ''}`;
 }
 
-async function download(fileName: string, zipBase64: string): Promise<void> {
-  const blob = new Blob([fromBase64(zipBase64)], { type: 'application/zip' });
-  const url = URL.createObjectURL(blob);
-  try {
-    const id = await browser.downloads.download({
-      url,
-      filename: fileName,
-      conflictAction: 'uniquify',
-      saveAs: false,
-    });
-    // El blob debe seguir vivo hasta que la descarga termine.
-    await new Promise<void>((resolve) => {
-      const timer = setTimeout(done, DOWNLOAD_WAIT_MS);
-      function done(): void {
-        clearTimeout(timer);
-        browser.downloads.onChanged.removeListener(listener);
-        resolve();
-      }
-      function listener(delta: { id: number; state?: { current?: string } }): void {
-        if (delta.id === id && delta.state?.current && delta.state.current !== 'in_progress') done();
-      }
-      browser.downloads.onChanged.addListener(listener);
-      // Un ZIP pequeño puede terminar antes de que exista el listener;
-      // sin esta consulta se esperaría DOWNLOAD_WAIT_MS completo.
-      void browser.downloads.search({ id }).then(
-        ([item]) => {
-          if (item && item.state !== 'in_progress') done();
-        },
-        () => {},
-      );
-    });
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
 function renderFill(reply: FillReply, applying: boolean): void {
   if (!reply.ok) {
     ui.fillResult.textContent = 'Esta pestaña ya no muestra un intento de cuestionario.';
@@ -145,8 +109,10 @@ async function exportQuiz(tabId: number): Promise<void> {
           : 'No se pudo exportar el cuestionario.';
       return;
     }
-    await download(reply.fileName, reply.zipBase64);
-    ui.exportResult.textContent = `Listo: ${reply.questions} preguntas en ${reply.fileName}.`;
+    await download(reply.fileName, reply.zipBase64, await android);
+    ui.exportResult.textContent = (await android)
+      ? `ZIP preparado: ${reply.questions} preguntas en ${reply.fileName}. Confirma la descarga en Firefox.`
+      : `Listo: ${reply.questions} preguntas en ${reply.fileName}.`;
     setList(ui.exportWarnings, reply.warnings.map(describeWarning));
   } catch {
     ui.exportResult.textContent = 'No se pudo exportar el cuestionario.';
