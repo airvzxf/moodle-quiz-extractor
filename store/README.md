@@ -97,9 +97,9 @@ trader or non-trader declaration, which Google
 
 - **Data collected:** none; the manifest already declares it
   (`data_collection_permissions: none`), because nothing leaves the computer.
-- **Firefox for Android:** compatible. Tested on 2026-12-22 with Firefox 162 on Android 16; the
-  manifest accepts Firefox 142 and later, and 142 has not been tested. AMO marks it by itself,
-  because the manifest has `gecko_android`.
+- **Firefox for Android:** compatible. Version 0.3.0 was tested on 2026-12-23 with Firefox 162 on
+  Android 16; the manifest accepts Firefox 142 and later, and 142 has not been tested. AMO marks it
+  by itself, because the manifest has `gecko_android`.
 - **Source code:** yes, the code is bundled (Vite). Upload
   `quiztractor-<version>-sources.zip`.
 
