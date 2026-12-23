@@ -1,6 +1,67 @@
-# Política de privacidad de Quiztractor
+# Privacy policy of Quiztractor
 
-[English below](#privacy-policy-of-quiztractor)
+[Traducción al español, más abajo](#política-de-privacidad-de-quiztractor)
+
+Effective December 21, 2026.
+
+**Quiztractor reads the quiz you have open to do what you ask, and it does so in your
+browser. Its developer receives no data, and nothing is sold or shared.** There is no
+server of ours, no accounts, no analytics, no ads and no remote code.
+
+## What the extension reads, and when
+
+It only acts when you click its icon, and only on the tab in front of you. If that tab is
+a Moodle™ quiz attempt or its review, it reads from the page:
+
+- the address of the page, with the attempt number;
+- the course, the title and the questions, with their options and images;
+- the options you have already selected;
+- on the review page, also the grades, correct answers and feedback that Moodle shows you.
+
+It also uses the list of answers that you type in its window.
+
+## What it does with that data
+
+- **Export.** It creates a ZIP file and saves it to your downloads folder. The ZIP is
+  yours: it may contain your answers, your grade and the address of the quiz, so check it
+  before you share it.
+- **Fill in.** It selects on the page the answers that you typed. The extension never
+  submits the attempt. Moodle may save the selection on its own, just as if you had
+  selected it yourself.
+
+## Network connections
+
+When you export, the extension asks **your own Moodle site**, with your session, for the
+other pages of the quiz and its images. It does not ask any other site for anything: an
+image hosted outside your Moodle is not downloaded. If your Moodle redirects a request, for
+example to your institution's login page because the session expired, the browser follows it.
+
+## What it stores
+
+The list of answers you type is kept in the browser's memory (`storage.session`), together
+with the site address and the attempt number, so you do not lose it when you change pages.
+It is not written to disk, it is not synced, and it is erased when you close the browser.
+
+## Third parties
+
+Nothing is shared with anyone. Data is not used or transferred for purposes unrelated to
+what the extension does, nor to determine creditworthiness or for lending purposes.
+
+## Changes and contact
+
+Changes to this policy are kept in the
+[history of this file](https://github.com/airvzxf/quiztractor/commits/main/PRIVACY.md).
+For questions, open an
+[issue](https://github.com/airvzxf/quiztractor/issues); it is public, so do not
+include personal data.
+
+Quiztractor is an independent project. It is not an official Moodle product and is not
+affiliated with, sponsored or endorsed by Moodle Pty Ltd. Moodle™ is a trademark of Moodle
+Pty Ltd or its associated entities.
+
+---
+
+# Política de privacidad de Quiztractor
 
 Vigente desde el 21 de diciembre de 2026.
 
@@ -60,64 +121,3 @@ incluyas datos personales.
 Quiztractor es un proyecto independiente. No es oficial de Moodle ni está afiliado,
 patrocinado o avalado por Moodle Pty Ltd. Moodle™ es una marca de Moodle Pty Ltd o de sus
 entidades asociadas.
-
----
-
-# Privacy policy of Quiztractor
-
-Effective December 21, 2026.
-
-**Quiztractor reads the quiz you have open to do what you ask, and it does so in your
-browser. Its developer receives no data, and nothing is sold or shared.** There is no
-server of ours, no accounts, no analytics, no ads and no remote code.
-
-## What the extension reads, and when
-
-It only acts when you click its icon, and only on the tab in front of you. If that tab is
-a Moodle™ quiz attempt or its review, it reads from the page:
-
-- the address of the page, with the attempt number;
-- the course, the title and the questions, with their options and images;
-- the options you have already selected;
-- on the review page, also the grades, correct answers and feedback that Moodle shows you.
-
-It also uses the list of answers that you type in its window.
-
-## What it does with that data
-
-- **Export.** It creates a ZIP file and saves it to your downloads folder. The ZIP is
-  yours: it may contain your answers, your grade and the address of the quiz, so check it
-  before you share it.
-- **Fill in.** It selects on the page the answers that you typed. The extension never
-  submits the attempt. Moodle may save the selection on its own, just as if you had
-  selected it yourself.
-
-## Network connections
-
-When you export, the extension asks **your own Moodle site**, with your session, for the
-other pages of the quiz and its images. It does not ask any other site for anything: an
-image hosted outside your Moodle is not downloaded. If your Moodle redirects a request, for
-example to your institution's login page because the session expired, the browser follows it.
-
-## What it stores
-
-The list of answers you type is kept in the browser's memory (`storage.session`), together
-with the site address and the attempt number, so you do not lose it when you change pages.
-It is not written to disk, it is not synced, and it is erased when you close the browser.
-
-## Third parties
-
-Nothing is shared with anyone. Data is not used or transferred for purposes unrelated to
-what the extension does, nor to determine creditworthiness or for lending purposes.
-
-## Changes and contact
-
-Changes to this policy are kept in the
-[history of this file](https://github.com/airvzxf/quiztractor/commits/main/PRIVACY.md).
-For questions, open an
-[issue](https://github.com/airvzxf/quiztractor/issues); it is public, so do not
-include personal data.
-
-Quiztractor is an independent project. It is not an official Moodle product and is not
-affiliated with, sponsored or endorsed by Moodle Pty Ltd. Moodle™ is a trademark of Moodle
-Pty Ltd or its associated entities.
