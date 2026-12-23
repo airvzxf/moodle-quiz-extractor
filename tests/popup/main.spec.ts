@@ -276,7 +276,7 @@ describe('language of the popup', () => {
     expect(HTML).toContain('<html lang="en">');
   });
 
-  it('opens in English, and in Spanish if the browser is in some Spanish', async () => {
+  it('opens in English, and in Spanish if the browser is in Spanish, from any country', async () => {
     await runPopup();
     expectEnglish();
     expect(select().value).toBe('auto');
@@ -383,7 +383,12 @@ describe('language of the popup', () => {
   it.each([
     ['a tab that is not an attempt', () => replyWith({ kind: 'not-attempt' }), /^This tab is not a Moodle/, /^Esta pestaña no es/],
     ['a tab with the session expired', () => replyWith({ kind: 'login' }), /^Your Moodle session has expired/, /^Tu sesión de Moodle caducó/],
-    ['a tab that it cannot read', () => executeScript.mockRejectedValue(new Error('x')), /^Open an attempt/, /^Abre un intento/],
+    [
+      'a tab that it cannot read',
+      () => executeScript.mockRejectedValue(new Error('x')),
+      /^Open an attempt .* and open the extension again\.$/,
+      /^Abre un intento .* y vuelve a abrir la extensión\.$/,
+    ],
     ['a review', () => replyWith({ kind: 'review', title: 'Tema 1', total: 1 }), /^Review: Tema 1 · 1 question$/, /^Revisión: Tema 1 · 1 pregunta$/],
     [
       'a sequential attempt without a title',
@@ -420,6 +425,16 @@ describe('language of the popup', () => {
     await flush();
     expectEnglish();
     expect(select().value).toBe('en');
+
+    // Also if what they chose is to go back to automatic.
+    local.get.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    await reopen();
+    await choose('en');
+    await choose('auto');
+    answer({ language: 'es' });
+    await flush();
+    expectEnglish();
+    expect(select().value).toBe('auto');
   });
 
   it('if the storage fails, it is shown in the language of the browser and the change works', async () => {

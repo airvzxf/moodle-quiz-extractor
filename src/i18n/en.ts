@@ -29,7 +29,7 @@ export const en = {
     reading: 'Reading the tab…',
     noTab: 'There is no active tab.',
     noAccess:
-      'Open an attempt (…/mod/quiz/attempt.php) or its review (…/mod/quiz/review.php) and click the icon again.',
+      'Open an attempt (…/mod/quiz/attempt.php) or its review (…/mod/quiz/review.php) and open the extension again.',
     login: 'Your Moodle session has expired. Log in and open the attempt again.',
     notAttempt:
       'This tab is not a Moodle quiz attempt (…/mod/quiz/attempt.php) or its review (…/mod/quiz/review.php).',
@@ -54,7 +54,7 @@ export const en = {
     pageUnavailable: (page: number) => `Page ${page} could not be read.`,
     sequential: (page: number) => `Sequential navigation: only page ${page} was exported.`,
     unsupported: (question: string) => `Question ${question} has an unsupported type; it was exported without options.`,
-    image: (url: string) => `The image ${url} was not downloaded; its original address is linked instead.`,
+    image: (url: string) => `The image ${url} was not downloaded; the original URL is linked instead.`,
   },
   fill: {
     noAttempt: 'This tab no longer shows a quiz attempt.',
@@ -66,7 +66,7 @@ export const en = {
     duplicate: (line: number) => `Line ${line}: that question already had an answer on an earlier line.`,
     format: (line: number, text: string) => `Line ${line}: format not recognized (“${text}”).`,
     formatHint: (question: number, options: string, letter: string) =>
-      ` Options of question ${question}: ${options} Example: “${question}. ${letter}”.`,
+      ` Options for question ${question}: ${options} Example: “${question}. ${letter}”.`,
     options: (options: string) => ` Options: ${options}`,
     otherPage: (question: number, page: number) =>
       `Question ${question}: it is on page ${page}. Go to that page and apply again.`,
@@ -75,7 +75,7 @@ export const en = {
     unknownLetter: (question: number, letter: string) => `Question ${question}: option “${letter}” does not exist.`,
     notTrueFalse: (question: number) => `Question ${question}: it is not true/false; answer with the letter.`,
     tooManyLetters: (question: number) =>
-      `Question ${question}: it takes a single answer and the list has several.`,
+      `Question ${question}: it takes a single answer and the list has more than one.`,
     missingInput: (question: number) => `Question ${question}: its control was not found on the page.`,
     notConfirmed: (question: number) => `Question ${question}: the selection could not be confirmed.`,
   },

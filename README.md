@@ -76,7 +76,7 @@ If an answer cannot be applied, *Check* says so and suggests the options of the 
 for example:
 
 ```text
-Line 2: format not recognized (“2. 0”). Options of question 2: a. True · b. False. Example: “2. a”.
+Line 2: format not recognized (“2. 0”). Options for question 2: a. True · b. False. Example: “2. a”.
 Question 3: option “e” does not exist. Options: a. Volatile · b. Permanent · c. Optical.
 ```
 

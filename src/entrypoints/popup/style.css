@@ -14,8 +14,10 @@ html:not(.ready) body { visibility: hidden; animation: show 0s 0.5s forwards; }
 @keyframes show { to { visibility: visible; } }
 /* In Firefox for Android the popup takes the whole screen; main.ts sets the class. */
 .android body { width: auto; }
-.title { display: flex; align-items: center; gap: 0.4rem; }
-.title label { color: var(--muted); font-size: 12px; margin-left: auto; }
+/* On a narrow screen or with a large font the selector goes below the name, with its label. */
+.title, .language { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.4rem; }
+.language { margin-left: auto; }
+.language label { color: var(--muted); font-size: 12px; }
 select { font: inherit; font-size: 12px; padding: 0.2rem; }
 .android select { font-size: 14px; padding: 0.35rem; }
 h1 { font-size: 1rem; margin: 0; }

@@ -14,7 +14,7 @@ export function isLocale(value: unknown): value is Locale {
 
 /**
  * Language for a browser whose interface is in `tag` ("es", "es-MX", "es_419",
- * "ES-es"…). English unless it is some Spanish: also without an answer.
+ * "ES-es"…): Spanish from any country, and English otherwise, also without an answer.
  */
 export function detectLocale(tag: string | null | undefined): Locale {
   return /^es(?![a-z0-9])/i.test(tag?.trim() ?? '') ? 'es' : 'en';

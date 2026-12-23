@@ -24,7 +24,7 @@ export const es: Messages = {
     reading: 'Leyendo la pestaña…',
     noTab: 'No hay una pestaña activa.',
     noAccess:
-      'Abre un intento (…/mod/quiz/attempt.php) o su revisión (…/mod/quiz/review.php) y vuelve a pulsar el icono.',
+      'Abre un intento (…/mod/quiz/attempt.php) o su revisión (…/mod/quiz/review.php) y vuelve a abrir la extensión.',
     login: 'Tu sesión de Moodle caducó. Inicia sesión y vuelve a abrir el intento.',
     notAttempt:
       'Esta pestaña no es un intento de cuestionario de Moodle (…/mod/quiz/attempt.php) ni su revisión (…/mod/quiz/review.php).',

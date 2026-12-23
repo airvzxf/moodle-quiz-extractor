@@ -72,15 +72,18 @@ async function startLanguage(): Promise<void> {
   showPageTexts();
   show(ui.status, (t) => t.status.reading);
   useLanguage(null);
+  let chosen = false;
   ui.language.addEventListener('change', () => {
+    chosen = true;
     const { value } = ui.language;
     const choice = isLocale(value) ? value : null;
     useLanguage(choice);
     void savePreference(choice);
   });
   const saved = await readPreference();
-  // If the storage is so slow that the person has already chosen, what they chose wins.
-  if (saved !== null && ui.language.value === 'auto') {
+  // If the storage is so slow that the person has already used the selector, what they
+  // chose wins, also if they went back to automatic.
+  if (saved !== null && !chosen) {
     ui.language.value = saved;
     useLanguage(saved);
   }

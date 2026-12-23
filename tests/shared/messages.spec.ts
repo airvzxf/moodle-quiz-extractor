@@ -27,7 +27,7 @@ describe('messages for the person', () => {
       'La pregunta 2 tiene un tipo no soportado; se exportó sin opciones.',
     ]);
     expect(both((t) => describeWarning({ code: 'image-not-downloaded', detail: 'https://x.test/a.png' }, t))).toEqual([
-      'The image https://x.test/a.png was not downloaded; its original address is linked instead.',
+      'The image https://x.test/a.png was not downloaded; the original URL is linked instead.',
       'No se descargó la imagen https://x.test/a.png; se enlaza la dirección original.',
     ]);
   });
@@ -65,7 +65,7 @@ describe('messages for the person', () => {
       'Pregunta 3: la opción «z» no existe.',
     ]);
     expect(both((t) => describeIssue({ number: 1, reason: 'too-many-letters' }, t))).toEqual([
-      'Question 1: it takes a single answer and the list has several.',
+      'Question 1: it takes a single answer and the list has more than one.',
       'Pregunta 1: admite una sola respuesta y la lista trae varias.',
     ]);
     expect(both((t) => describeLineError({ line: 4, text: '4. hello', reason: 'format' }, t))).toEqual([
@@ -101,7 +101,7 @@ describe('messages for the person', () => {
       'Pregunta 1: no es de verdadero/falso; responde con la letra. Opciones: a. 8 · b. 10.',
     ]);
     expect(both((t) => describeLineError({ line: 2, text: '2. 0', reason: 'format', number: 2, options: trueFalse }, t))).toEqual([
-      'Line 2: format not recognized (“2. 0”). Options of question 2: a. Verdadero · b. Falso. Example: “2. a”.',
+      'Line 2: format not recognized (“2. 0”). Options for question 2: a. Verdadero · b. Falso. Example: “2. a”.',
       'Línea 2: formato no reconocido («2. 0»). Opciones de la pregunta 2: a. Verdadero · b. Falso. Ejemplo: «2. a».',
     ]);
     expect(both((t) => describeLineError({ line: 3, text: '9. 0', reason: 'format', number: 9 }, t))).toEqual([
