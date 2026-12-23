@@ -18,24 +18,24 @@ const EDGE_PATHS = new Map([
   ['https://moodle.example.test/pluginfile.php/1/question/questiontext/500/4/9/diagrama%20red.png', 'quiz/diagrama_red.png'],
 ]);
 
-describe('renderMarkdown, formato por defecto', () => {
-  it.each(REAL_FIXTURES)('%s coincide byte a byte con el contrato', async (name) => {
+describe('renderMarkdown, default format', () => {
+  it.each(REAL_FIXTURES)('%s matches the contract byte for byte', async (name) => {
     const doc = await docOf(name);
     const imagePaths = new Map(doc.questions.flatMap((q) => q.images).map((i) => [i.url, `quiz/${i.url.split('/').pop()}`]));
     expect(renderMarkdown(doc, { ...base, detailed: false, imagePaths })).toBe(golden(`${name}.md`));
   });
 
-  it('casos límite: sin unidad, no soportadas, imágenes no descargadas enlazan la URL original', async () => {
+  it('edge cases: no unit, unsupported questions, images not downloaded link the original URL', async () => {
     const md = renderMarkdown(await docOf('edge-cases'), { ...base, detailed: false, imagePaths: EDGE_PATHS });
     expect(md).toBe(golden('edge-cases.md'));
   });
 
-  it('nunca marca [x] aunque haya opciones seleccionadas', async () => {
+  it('never marks [x] even if there are selected choices', async () => {
     const md = renderMarkdown(await docOf('edge-cases'), { ...base, detailed: false, imagePaths: new Map() });
     expect(md).not.toContain('[x]');
   });
 
-  it('las opciones son una lista de tareas de Markdown (- [ ] / - [x])', async () => {
+  it('the choices are a Markdown task list (- [ ] / - [x])', async () => {
     const doc = await docOf('edge-cases');
     const plain = renderMarkdown(doc, { ...base, detailed: false, imagePaths: new Map() });
     const detailed = renderMarkdown(doc, { ...base, detailed: true, imagePaths: new Map() });
@@ -44,14 +44,14 @@ describe('renderMarkdown, formato por defecto', () => {
     expect(`${plain}\n${detailed}`).not.toMatch(/^\[( |x)\] /m);
   });
 
-  it('no inventa puntaje ni estado cuando la página no los trae', async () => {
+  it('does not make up a grade or a state when the page does not have them', async () => {
     const doc = await docOf('edge-cases');
     doc.questions = [{ ...doc.questions[0]!, grade: null, state: null }];
     const md = renderMarkdown(doc, { ...base, detailed: false, imagePaths: new Map() });
     expect(md).toContain('<details><summary>Datos</summary>\n\n- **Tipo:** opción única\n\n</details>');
   });
 
-  it('sin curso ni unidad sólo pone el título, y sin preguntas lo dice', async () => {
+  it('without course and unit it only writes the title, and without questions it says so', async () => {
     const doc = await docOf('edge-cases');
     const md = renderMarkdown(
       { ...doc, course: null, unit: null, section: null, questions: [] },
@@ -60,18 +60,18 @@ describe('renderMarkdown, formato por defecto', () => {
     expect(md).toBe('# Casos límite\n\n---\n\n_Sin preguntas._\n\n> Generado por Quiztractor v0.1.0 — 2026-10-13T12:00:00.000Z\n');
   });
 
-  it('sin título usa "Cuestionario Moodle"', async () => {
+  it('without a title it uses "Cuestionario Moodle"', async () => {
     const doc = await docOf('edge-cases');
     const md = renderMarkdown({ ...doc, title: '' }, { ...base, detailed: false, imagePaths: new Map() });
     expect(md.startsWith('# Cuestionario Moodle\n')).toBe(true);
   });
 });
 
-describe('renderMarkdown se ve bien al renderizar (CommonMark + GFM)', () => {
+describe('renderMarkdown looks good when rendered (CommonMark + GFM)', () => {
   const html = (md: string) => new JSDOM(micromark(md, { extensions: [gfm()], htmlExtensions: [gfmHtml()], allowDangerousHtml: true })).window.document;
   const modes = [false, true].map((detailed) => ({ ...base, detailed, imagePaths: EDGE_PATHS }));
 
-  it.each(modes)('ningún párrafo junta varias líneas (detallado: $detailed)', async (opts) => {
+  it.each(modes)('no paragraph joins several lines (detailed: $detailed)', async (opts) => {
     for (const name of [...REAL_FIXTURES, 'edge-cases'] as const) {
       const doc = html(renderMarkdown(await docOf(name), opts));
       const merged = [...doc.querySelectorAll('p')].map((p) => p.textContent ?? '').filter((t) => t.includes('\n'));
@@ -79,7 +79,7 @@ describe('renderMarkdown se ve bien al renderizar (CommonMark + GFM)', () => {
     }
   });
 
-  it.each(modes)('opciones como casillas e imágenes visibles (detallado: $detailed)', async (opts) => {
+  it.each(modes)('choices as checkboxes and visible images (detailed: $detailed)', async (opts) => {
     const doc = html(renderMarkdown(await docOf('edge-cases'), opts));
     const boxes = [...doc.querySelectorAll('li > input[type="checkbox"]')] as HTMLInputElement[];
     expect(boxes).toHaveLength(7);
@@ -93,7 +93,7 @@ describe('renderMarkdown se ve bien al renderizar (CommonMark + GFM)', () => {
     ]);
   });
 
-  it('los datos de cada pregunta van plegados en <details> como lista', async () => {
+  it('the data of each question is collapsed in <details> as a list', async () => {
     const doc = html(renderMarkdown(await docOf('edge-cases'), { ...base, detailed: false, imagePaths: EDGE_PATHS }));
     const details = [...doc.querySelectorAll('details')];
     expect(details).toHaveLength(4);
@@ -105,9 +105,9 @@ describe('renderMarkdown se ve bien al renderizar (CommonMark + GFM)', () => {
     ]);
   });
 
-  it('el texto del examen no se interpreta como Markdown ni HTML', async () => {
+  it('the text of the exam is not interpreted as Markdown or HTML', async () => {
     const doc = await docOf('edge-cases');
-    // Una URL suelta sí puede volverse enlace (autoenlace GFM); [texto](destino) no.
+    // A bare URL can become a link (GFM autolink); [text](target) cannot.
     const tricky = 'Calcula 2*3*4, usa _x_ y <b>no</b> [enlace](pagina.html) `code` ~~no~~';
     doc.questions = [{ ...doc.questions[0]!, text: tricky, choices: [{ ...doc.questions[0]!.choices[0]!, text: tricky }] }];
     const out = html(renderMarkdown(doc, { ...base, detailed: false, imagePaths: new Map() }));
@@ -118,8 +118,8 @@ describe('renderMarkdown se ve bien al renderizar (CommonMark + GFM)', () => {
   });
 });
 
-describe('renderMarkdown con páginas del laboratorio Moodle 5.3', () => {
-  it('imágenes en enunciado y opciones (golden)', async () => {
+describe('renderMarkdown with pages of the Moodle 5.3 lab', () => {
+  it('images in the question text and in the choices (golden)', async () => {
     const url = LAB_URL['attempt-imagenes']!;
     const doc = await collectQuiz(parseAttemptPage(loadLabFixture('attempt-imagenes'), url), url, vi.fn());
     const paths = new Map(
@@ -131,20 +131,20 @@ describe('renderMarkdown con páginas del laboratorio Moodle 5.3', () => {
   });
 });
 
-describe('renderMarkdown, modo detallado', () => {
+describe('renderMarkdown, detailed mode', () => {
   const opts: MarkdownOptions = { ...base, detailed: true, imagePaths: EDGE_PATHS };
 
-  it('añade metadatos técnicos, avisos y marca lo seleccionado', async () => {
+  it('adds technical metadata and warnings, and marks what is selected', async () => {
     expect(renderMarkdown(await docOf('edge-cases'), opts)).toBe(golden('edge-cases.detailed.md'));
   });
 
-  it('muestra las páginas exportadas contando desde 1 y la navegación secuencial', async () => {
+  it('shows the exported pages counting from 1 and the sequential navigation', async () => {
     const doc = await docOf('edge-cases');
     const md = renderMarkdown({ ...doc, pages: [0, 2], navigation: 'sequential' }, opts);
     expect(md).toContain('\n- **Navegación:** secuencial\n- **Páginas exportadas:** 1, 3\n');
   });
 
-  it('omite intento y módulo si no se conocen', async () => {
+  it('leaves out the attempt and the module if they are not known', async () => {
     const doc = await docOf('edge-cases');
     const md = renderMarkdown({ ...doc, source: { ...doc.source, attemptId: null, cmid: null } }, opts);
     expect(md).not.toContain('**Intento:**');

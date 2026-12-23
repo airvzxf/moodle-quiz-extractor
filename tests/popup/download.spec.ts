@@ -1,4 +1,4 @@
-// La descarga del ZIP con un navegador falso: jsdom no trae browser.* ni
+// The download of the ZIP with a fake browser: jsdom does not have browser.* or
 // URL.createObjectURL.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { download, isAndroid } from '@/entrypoints/popup/download';
@@ -13,7 +13,7 @@ const blobs = new Map<string, Blob>();
 const listeners = new Set<(delta: Delta) => void>();
 const clicked: { href: string; name: string; connected: boolean }[] = [];
 const createObjectURL = vi.fn((blob: Blob) => {
-  const url = `blob:prueba/${blobs.size + 1}`;
+  const url = `blob:test/${blobs.size + 1}`;
   blobs.set(url, blob);
   return url;
 });
@@ -56,39 +56,39 @@ describe('isAndroid', () => {
   it.each([
     ['android', true],
     ['linux', false],
-  ])('con %s dice %s', async (os, expected) => {
+  ])('with %s it says %s', async (os, expected) => {
     getPlatformInfo.mockResolvedValue({ os });
     expect(await isAndroid()).toBe(expected);
   });
 
-  it('si el navegador no lo dice, cuenta como escritorio', async () => {
+  it('if the browser does not say it, it counts as desktop', async () => {
     getPlatformInfo.mockRejectedValue(new Error('x'));
     expect(await isAndroid()).toBe(false);
   });
 });
 
-describe('download en Android', () => {
-  it('pulsa un enlace del documento con el nombre y el ZIP, y lo quita, sin usar downloads', async () => {
-    await download('curso.zip', ZIP, true);
-    expect(clicked).toEqual([{ href: 'blob:prueba/1', name: 'curso.zip', connected: true }]);
+describe('download on Android', () => {
+  it('clicks a link of the document with the name and the ZIP, and removes it, without using downloads', async () => {
+    await download('course.zip', ZIP, true);
+    expect(clicked).toEqual([{ href: 'blob:test/1', name: 'course.zip', connected: true }]);
     expect(document.querySelector('a')).toBeNull();
-    await expectZip('blob:prueba/1');
+    await expectZip('blob:test/1');
     expect(downloads.download).not.toHaveBeenCalled();
   });
 
-  it('no revoca ninguna URL, tampoco al exportar otra vez', async () => {
-    await download('uno.zip', ZIP, true);
-    await download('dos.zip', ZIP, true);
-    expect(clicked.map(({ name }) => name)).toEqual(['uno.zip', 'dos.zip']);
+  it('does not revoke any URL, not even when exporting again', async () => {
+    await download('one.zip', ZIP, true);
+    await download('two.zip', ZIP, true);
+    expect(clicked.map(({ name }) => name)).toEqual(['one.zip', 'two.zip']);
     expect(revokeObjectURL).not.toHaveBeenCalled();
   });
 });
 
-describe('download en escritorio', () => {
-  /** Empieza la descarga; `result` queda en undefined mientras no termina. */
+describe('download on desktop', () => {
+  /** Starts the download; `result` stays undefined until it ends. */
   async function start() {
     const run: { result?: string } = {};
-    void download('curso.zip', ZIP, false).then((result) => {
+    void download('course.zip', ZIP, false).then((result) => {
       run.result = result;
     });
     await vi.advanceTimersByTimeAsync(0);
@@ -96,7 +96,7 @@ describe('download en escritorio', () => {
   }
 
   function expectReleased() {
-    expect(revokeObjectURL.mock.calls).toEqual([['blob:prueba/1']]);
+    expect(revokeObjectURL.mock.calls).toEqual([['blob:test/1']]);
     expect(listeners.size).toBe(0);
     expect(vi.getTimerCount()).toBe(0);
   }
@@ -104,13 +104,13 @@ describe('download en escritorio', () => {
   beforeEach(() => void vi.useFakeTimers());
   afterEach(() => void vi.useRealTimers());
 
-  it.each(['complete', 'interrupted'])('espera al final (%s), lo devuelve y revoca la URL', async (state) => {
+  it.each(['complete', 'interrupted'])('waits for the end (%s), returns it and revokes the URL', async (state) => {
     const run = await start();
     expect(downloads.search.mock.calls).toEqual([[{ id: 7 }]]);
     expect(downloads.download.mock.calls).toEqual([
-      [{ url: 'blob:prueba/1', filename: 'curso.zip', conflictAction: 'uniquify', saveAs: false }],
+      [{ url: 'blob:test/1', filename: 'course.zip', conflictAction: 'uniquify', saveAs: false }],
     ]);
-    // Ni otra descarga ni un cambio sin terminar cuentan.
+    // Neither another download nor a change that is not the end counts.
     emit({ id: 8, state: { current: 'complete' } });
     emit({ id: 7, state: { current: 'in_progress' } });
     emit({ id: 7 });
@@ -124,22 +124,22 @@ describe('download en escritorio', () => {
     expectReleased();
     expect(clicked).toEqual([]);
     vi.useRealTimers();
-    await expectZip('blob:prueba/1');
+    await expectZip('blob:test/1');
   });
 
-  it.each(['complete', 'interrupted'])('si ya había terminado (%s), no espera ningún aviso', async (state) => {
+  it.each(['complete', 'interrupted'])('if it had already ended (%s), it does not wait for any event', async (state) => {
     downloads.search.mockResolvedValueOnce([{ state }]);
     expect((await start()).result).toBe(state);
     expectReleased();
   });
 
-  it('si el navegador rechaza la descarga, cuenta como interrumpida y revoca la URL', async () => {
+  it('if the browser refuses the download, it counts as interrupted and the URL is revoked', async () => {
     downloads.download.mockRejectedValueOnce(new Error('x'));
-    expect(await download('curso.zip', ZIP, false)).toBe('interrupted');
+    expect(await download('course.zip', ZIP, false)).toBe('interrupted');
     expectReleased();
   });
 
-  it('a los 60 s sigue en curso: no revoca la URL y deja de escuchar', async () => {
+  it('after 60 s it is still in progress: it does not revoke the URL and stops listening', async () => {
     const run = await start();
     await vi.advanceTimersByTimeAsync(59_999);
     expect(run.result).toBeUndefined();
@@ -150,7 +150,7 @@ describe('download en escritorio', () => {
     expect(listeners.size).toBe(0);
   });
 
-  it.each(['complete', 'interrupted'])('a los 60 s vuelve a consultar, por si se perdió el aviso (%s)', async (state) => {
+  it.each(['complete', 'interrupted'])('after 60 s it queries again, in case the event was missed (%s)', async (state) => {
     const run = await start();
     downloads.search.mockResolvedValueOnce([{ state }]);
     await vi.advanceTimersByTimeAsync(60_000);
@@ -159,10 +159,10 @@ describe('download en escritorio', () => {
   });
 
   it.each([
-    ['con error', () => Promise.reject(new Error('x'))],
-    ['sin elementos', () => Promise.resolve([])],
-  ])('una consulta %s no da la descarga por terminada', async (_, answer) => {
-    // La primera respuesta llega tarde, con la descarga en curso.
+    ['with an error', () => Promise.reject(new Error('x'))],
+    ['without items', () => Promise.resolve([])],
+  ])('a query %s does not report the download as finished', async (_, answer) => {
+    // The first answer arrives late, with the download in progress.
     downloads.search.mockImplementationOnce(() => new Promise((r) => setTimeout(r, 5_000)).then(answer));
     const run = await start();
     await vi.advanceTimersByTimeAsync(5_000);

@@ -1,5 +1,5 @@
-// Páginas reales de Moodle 5.3 (laboratorio, issue #12): el parser debe
-// leerlas igual que las sintéticas. Contenido en tools/moodle-lab/questions.xml.
+// Real pages of Moodle 5.3 (lab, issue #12): the parser must read them just
+// like the synthetic ones. Content in tools/moodle-lab/questions.xml.
 import { describe, expect, it } from 'vitest';
 import { parseAttemptPage, readNavigation } from '@/moodle/parse-page';
 import { LAB_URL, loadLabFixture } from '../helpers';
@@ -13,8 +13,8 @@ const summary = (name: string) =>
     choices: q.choices.map((c) => `${c.letter}${c.selected ? '*' : ''} ${c.text}`),
   }));
 
-describe('laboratorio Moodle 5.3: páginas de intento', () => {
-  it('una página: opción única, verdadero/falso y una respuesta guardada', () => {
+describe('Moodle 5.3 lab: attempt pages', () => {
+  it('one page: single choice, true/false and a saved answer', () => {
     expect(summary('attempt-una-pagina')).toEqual([
       { n: 1, kind: 'single_choice', type: 'multichoice', choices: ['a* Linux', 'b HTTP', 'c HTML', 'd TCP'] },
       { n: 2, kind: 'single_choice', type: 'truefalse', choices: ['a Verdadero', 'b Falso'] },
@@ -30,7 +30,7 @@ describe('laboratorio Moodle 5.3: páginas de intento', () => {
     expect(page.title).toBe('Una página');
   });
 
-  it('varias páginas con navegación libre: cada página trae sus preguntas', () => {
+  it('several pages with free navigation: each page has its questions', () => {
     expect(parse('attempt-libre-p0').questions.map((q) => q.number)).toEqual([1, 2]);
     expect(parse('attempt-libre-p1').questions.map((q) => q.number)).toEqual([3, 4]);
     expect(parse('attempt-libre-p2').questions.map((q) => q.number)).toEqual([5, 6]);
@@ -40,7 +40,7 @@ describe('laboratorio Moodle 5.3: páginas de intento', () => {
     expect(parse('attempt-libre-p0').questions[1]!.instruction).toBe('Seleccione una o más de una:');
   });
 
-  it('navegación libre: todas las páginas y la página actual', () => {
+  it('free navigation: all the pages and the current page', () => {
     const nav = readNavigation(loadLabFixture('attempt-libre-p1'));
     expect(nav.mode).toBe('free');
     expect(nav.pages).toEqual([0, 1, 2]);
@@ -51,7 +51,7 @@ describe('laboratorio Moodle 5.3: páginas de intento', () => {
     ]);
   });
 
-  it('navegación secuencial: Moodle usa <span class="qnbutton sequential">, no enlaces', () => {
+  it('sequential navigation: Moodle uses <span class="qnbutton sequential">, not links', () => {
     const nav = readNavigation(loadLabFixture('attempt-secuencial'));
     expect(nav.mode).toBe('sequential');
     expect(nav.pages).toEqual([0, 1]);
@@ -61,7 +61,7 @@ describe('laboratorio Moodle 5.3: páginas de intento', () => {
     ]);
   });
 
-  it('imágenes de pluginfile.php en el enunciado y en las opciones, sin query', () => {
+  it('images of pluginfile.php in the question text and in the choices, without query', () => {
     const [diagram, colors] = parse('attempt-imagenes').questions;
     expect(diagram!.images).toHaveLength(1);
     expect(diagram!.images[0]!.alt).toBe('Diagrama de red');
@@ -74,7 +74,7 @@ describe('laboratorio Moodle 5.3: páginas de intento', () => {
     expect(colors!.choices[1]!.images[0]!.url).toMatch(/\/question\/answer\/.+\/verde\.png$/);
   });
 
-  it('tipos no soportados: se reconocen como unsupported con su tipo Moodle', () => {
+  it('unsupported types: recognized as unsupported with their Moodle type', () => {
     expect(parse('attempt-no-soportadas').questions.map((q) => [q.kind, q.moodleType])).toEqual([
       ['single_choice', 'multichoice'],
       ['unsupported', 'match'],

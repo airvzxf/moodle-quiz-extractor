@@ -1,6 +1,6 @@
-// Exportar la revisión de un intento terminado (issue #11), con páginas reales
-// de Moodle 5.3 del laboratorio (tools/moodle-lab: cuestionarios «Revisión
-// completa» y «Revisión limitada»).
+// Export the review of a finished attempt (issue #11), with real Moodle 5.3
+// pages from the lab (tools/moodle-lab: quizzes "Revisión completa", full
+// review, and "Revisión limitada", limited review).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { strFromU8, unzipSync } from 'fflate';
@@ -22,15 +22,15 @@ const base = { generatorVersion: '0.1.0', exportedAt: '2026-10-13T12:00:00.000Z'
 const golden = (file: string) => readFileSync(join(process.cwd(), 'tests', 'golden', file), 'utf8');
 const docOf = (name: string) => collectQuiz(parse(name), LAB_URL[name]!, vi.fn());
 
-describe('reconocer la revisión', () => {
-  it('isQuizPageUrl acepta attempt.php y review.php, nada más', () => {
+describe('recognize the review', () => {
+  it('isQuizPageUrl accepts attempt.php and review.php, nothing else', () => {
     expect(isQuizPageUrl(`${ORIGIN}/mod/quiz/attempt.php?attempt=1&cmid=2`)).toBe(true);
     expect(isQuizPageUrl(`${ORIGIN}/mod/quiz/review.php?attempt=1&cmid=2`)).toBe(true);
     expect(isQuizPageUrl(`${ORIGIN}/mod/quiz/summary.php?attempt=1`)).toBe(false);
-    expect(isQuizPageUrl('no es una url')).toBe(false);
+    expect(isQuizPageUrl('not a url')).toBe(false);
   });
 
-  it('readStatus la clasifica como revisión con su título y total', () => {
+  it('readStatus classifies it as a review with its title and total', () => {
     expect(readStatus(loadLabFixture('review-revision'), LAB_URL['review-revision']!)).toEqual({
       kind: 'review',
       title: 'Revisión completa',
@@ -38,13 +38,13 @@ describe('reconocer la revisión', () => {
     });
   });
 
-  it('un intento sigue siendo intento', () => {
+  it('an attempt is still an attempt', () => {
     expect(readStatus(loadLabFixture('attempt-una-pagina'), LAB_URL['attempt-una-pagina']!).kind).toBe('attempt');
   });
 });
 
-describe('parseAttemptPage en la revisión', () => {
-  it('lee el resumen del intento', () => {
+describe('parseAttemptPage in the review', () => {
+  it('reads the summary of the attempt', () => {
     const page = parse('review-revision');
     expect(page.kind).toBe('review');
     expect(page.summary.map((r) => r.label)).toEqual(['Estado', 'Iniciado', 'Completado', 'Duración', 'Calificación', 'Calificación']);
@@ -53,7 +53,7 @@ describe('parseAttemptPage en la revisión', () => {
     expect(page.summary[5]!.value).toBe('41.67 de un total de 100.00');
   });
 
-  it('resultado por pregunta, lo elegido y si cada opción elegida fue correcta', () => {
+  it('result per question, what was chosen and whether each chosen choice was correct', () => {
     const page = parse('review-revision');
     expect(page.questions.map((q) => [q.number, q.outcome, q.state, q.grade])).toEqual([
       [1, 'correct', 'Correcta', 'Puntúa 10.00 sobre 10.00'],
@@ -65,20 +65,20 @@ describe('parseAttemptPage en la revisión', () => {
     ]);
     const chosen = page.questions.map((q) => q.choices.filter((c) => c.selected).map((c) => `${c.letter}:${c.outcome}`));
     expect(chosen).toEqual([['a:correct'], ['a:correct'], ['b:incorrect'], ['c:incorrect'], [], ['a:correct']]);
-    // Las opciones no elegidas no llevan resultado.
+    // The choices that were not chosen have no result.
     expect(page.questions[1]!.choices.filter((c) => !c.selected).map((c) => c.outcome)).toEqual([null, null, null]);
   });
 
-  it('respuesta correcta y retroalimentación cuando Moodle las muestra', () => {
+  it('correct answer and feedback when Moodle shows them', () => {
     const [q1, q2] = parse('review-revision').questions;
     expect(q1!.rightAnswer).toBe('La respuesta correcta es: Linux');
     expect(q1!.generalFeedback).toBe('Linux es un sistema operativo; los demás son protocolos o lenguajes.');
     expect(q1!.choices[0]!.feedback).toBe('Correcto.');
-    expect(q1!.choices[0]!.text).toBe('Linux'); // la retroalimentación no se mezcla con el texto
+    expect(q1!.choices[0]!.text).toBe('Linux'); // the feedback is not mixed with the text
     expect(q2!.rightAnswer).toBe('Las respuestas correctas son: TCP, UDP');
   });
 
-  it('revisión limitada: sin respuesta correcta ni retroalimentación', () => {
+  it('limited review: no correct answer and no feedback', () => {
     const page = parse('review-revision-limitada');
     expect(page.questions.map((q) => q.outcome)).toEqual(['incorrect', 'correct', 'unanswered']);
     for (const q of page.questions) {
@@ -88,7 +88,7 @@ describe('parseAttemptPage en la revisión', () => {
     }
   });
 
-  it('en un intento no hay resumen ni resultados', () => {
+  it('in an attempt there is no summary and there are no results', () => {
     const page = parse('attempt-una-pagina');
     expect(page.kind).toBe('attempt');
     expect(page.summary).toEqual([]);
@@ -96,8 +96,8 @@ describe('parseAttemptPage en la revisión', () => {
   });
 });
 
-describe('collectQuiz en la revisión', () => {
-  it('si la página ya muestra todas las preguntas, no carga nada más', async () => {
+describe('collectQuiz in the review', () => {
+  it('if the page already shows all the questions, it loads nothing else', async () => {
     const load = vi.fn();
     const doc = await collectQuiz(parse('review-revision'), LAB_URL['review-revision']!, load);
     expect(load).not.toHaveBeenCalled();
@@ -107,7 +107,7 @@ describe('collectQuiz en la revisión', () => {
     expect(doc.summary).toHaveLength(6);
   });
 
-  it('revisión paginada: carga la versión con todas las preguntas (showall=1)', async () => {
+  it('review with several pages: loads the version with all the questions (showall=1)', async () => {
     const load = vi.fn(async (url: string) => {
       expect(new URL(url).searchParams.get('showall')).toBe('1');
       expect(new URL(url).searchParams.has('page')).toBe(false);
@@ -119,23 +119,23 @@ describe('collectQuiz en la revisión', () => {
     expect(doc.warnings).toEqual([]);
   });
 
-  it('si no puede cargarla, exporta lo que hay y avisa por cada página que falta', async () => {
-    const doc = await collectQuiz(parse('review-revision-p1'), LAB_URL['review-revision-p1']!, vi.fn(async () => { throw new Error('red'); }));
+  it('if it cannot load it, it exports what there is and warns about each missing page', async () => {
+    const doc = await collectQuiz(parse('review-revision-p1'), LAB_URL['review-revision-p1']!, vi.fn(async () => { throw new Error('network'); }));
     expect(doc.questions.map((q) => q.number)).toEqual([4, 5, 6]);
     expect(doc.warnings).toEqual([{ code: 'page-unavailable', detail: '0' }]);
   });
 });
 
-describe('Markdown de la revisión', () => {
-  it('revisión completa (golden)', async () => {
+describe('Markdown of the review', () => {
+  it('full review (golden)', async () => {
     expect(renderMarkdown(await docOf('review-revision'), { ...base, detailed: false })).toBe(golden('lab-revision.md'));
   });
 
-  it('revisión limitada (golden)', async () => {
+  it('limited review (golden)', async () => {
     expect(renderMarkdown(await docOf('review-revision-limitada'), { ...base, detailed: false })).toBe(golden('lab-revision-limitada.md'));
   });
 
-  it('resultado con símbolos en el título y junto a lo elegido; elegido siempre marcado', async () => {
+  it('result with symbols in the title and next to what was chosen; what was chosen is always marked', async () => {
     const md = renderMarkdown(await docOf('review-revision'), { ...base, detailed: false });
     expect(md).toContain('### 1. ¿Cuál de los siguientes es un sistema operativo? — ✅ Correcta (10.00/10.00)');
     expect(md).toContain('### 2. Elige los protocolos de la capa de transporte. — ◐ Parcialmente correcta (5.00/10.00)');
@@ -147,21 +147,21 @@ describe('Markdown de la revisión', () => {
     expect([...html.querySelectorAll('p')].filter((p) => (p.textContent ?? '').includes('\n'))).toEqual([]);
   });
 
-  it('cuenta el resultado del intento', async () => {
+  it('counts the result of the attempt', async () => {
     const md = renderMarkdown(await docOf('review-revision'), { ...base, detailed: false });
     expect(md).toContain('**Resultado:** ✅ 2 correctas · ◐ 1 parcialmente correcta · ❌ 2 incorrectas · ➖ 1 sin contestar');
   });
 });
 
-describe('exportar la revisión', () => {
-  it('el ZIP se llama distinto que el del intento', async () => {
+describe('export the review', () => {
+  it('the ZIP has a different name from the one of the attempt', async () => {
     const result = await exportQuiz(await docOf('review-revision'), vi.fn(), { detailed: false, generatorVersion: '0.1.0', exportedAt: base.exportedAt });
     expect(result.fileName).toBe('mqx-lab-unidad-2-revision-completa-revision.zip');
     const files = unzipSync(result.zip);
     expect(JSON.parse(strFromU8(files['mqx-lab-unidad-2-revision-completa-revision/quiz.json']!)).kind).toBe('review');
   });
 
-  it('handleRequest exporta la revisión y rechaza el autollenado', async () => {
+  it('handleRequest exports the review and rejects the autofill', async () => {
     const env: ContentEnv = {
       doc: loadLabFixture('review-revision'),
       url: LAB_URL['review-revision']!,
@@ -170,7 +170,7 @@ describe('exportar la revisión', () => {
     };
     const reply = await handleRequest({ type: 'mqx:export', detailed: false, generatorVersion: '0.1.0', exportedAt: base.exportedAt }, env);
     expect(reply).toMatchObject({ ok: true, questions: 6 });
-    if (!('zipBase64' in reply)) throw new Error('respuesta inesperada');
+    if (!('zipBase64' in reply)) throw new Error('unexpected reply');
     expect(Object.keys(unzipSync(fromBase64(reply.zipBase64)))).toContain('mqx-lab-unidad-2-revision-completa-revision/quiz.md');
     expect(await handleRequest({ type: 'mqx:apply', answers: '1. a' }, env)).toEqual({ ok: false, error: 'not-attempt' });
   });

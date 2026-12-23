@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { describeDownload, describeFailure, describeIssue, describeLineError, describeWarning } from '@/shared/messages';
 
-describe('mensajes para la persona', () => {
-  it('muestra las páginas contando desde 1', () => {
+describe('messages for the person', () => {
+  it('shows the pages counting from 1', () => {
     expect(describeWarning({ code: 'page-unavailable', detail: '1' })).toBe('No se pudo leer la página 2.');
     expect(describeWarning({ code: 'sequential-navigation', detail: '0' })).toBe(
       'Navegación secuencial: sólo se exportó la página 1.',
@@ -12,7 +12,7 @@ describe('mensajes para la persona', () => {
     );
   });
 
-  it('describe cada aviso de exportación', () => {
+  it('describes each export warning', () => {
     expect(describeWarning({ code: 'unsupported-question', detail: '2' })).toBe(
       'La pregunta 2 tiene un tipo no soportado; se exportó sin opciones.',
     );
@@ -21,7 +21,7 @@ describe('mensajes para la persona', () => {
     );
   });
 
-  it('describe cómo quedó la descarga y sólo dice «Listo» si terminó', () => {
+  it('describes how the download ended and only says "Listo" if it finished', () => {
     expect(describeDownload('complete', 5, 'x.zip')).toBe('Listo: 5 preguntas en x.zip.');
     expect(describeDownload('interrupted', 5, 'x.zip')).toBe(
       'No se pudo descargar el ZIP. Pulsa «Descargar ZIP» para volver a intentarlo.',
@@ -34,7 +34,7 @@ describe('mensajes para la persona', () => {
     );
   });
 
-  it('describe cada problema del autollenado', () => {
+  it('describes each problem of the autofill', () => {
     expect(describeIssue({ number: 3, reason: 'not-in-quiz' })).toBe('Pregunta 3: no existe en este cuestionario.');
     expect(describeIssue({ number: 3, reason: 'unsupported' })).toBe('Pregunta 3: su tipo no se puede autollenar.');
     expect(describeIssue({ number: 3, reason: 'unknown-letter', letter: 'z' })).toBe('Pregunta 3: la opción «z» no existe.');
@@ -49,7 +49,7 @@ describe('mensajes para la persona', () => {
     expect(describeFailure({ number: 2, reason: 'not-confirmed' })).toBe('Pregunta 2: no se pudo confirmar la selección.');
   });
 
-  it('sugiere las opciones válidas y un ejemplo (#18)', () => {
+  it('suggests the valid choices and an example (#18)', () => {
     const trueFalse = [
       { letter: 'a', text: 'Verdadero' },
       { letter: 'b', text: 'Falso' },
@@ -66,7 +66,7 @@ describe('mensajes para la persona', () => {
     expect(describeLineError({ line: 3, text: '9. 0', reason: 'format', number: 9 })).toBe('Línea 3: formato no reconocido («9. 0»).');
   });
 
-  it('acorta las opciones largas, deja sólo la letra si no hay texto y no repite el punto final', () => {
+  it('shortens long choices, leaves only the letter if there is no text and does not repeat the final period', () => {
     const options = [
       { letter: 'a', text: 'Un sistema operativo que administra la memoria virtual' },
       { letter: 'b', text: '' },
