@@ -26,10 +26,10 @@ messages as they are, with their meaning where it helps.
   - `quiz.json`: the same data in a structured format;
   - `quiz/`: the images of the question text and of the options.
 - **Export the review**: in the review of a finished attempt (`review.php`) the same button
-  downloads `<course-unit-title>-revision.zip` with what you answered, whether each question
-  and option was correct (✅ ◐ ❌ ➖), the score, the summary of the attempt and, when Moodle
-  shows them, the correct answer and the feedback. If the review has several pages, it
-  includes all the questions. There is no autofill in the review.
+  downloads `<course-unit-title>-revision.zip` (*revisión* is the Spanish word for review) with
+  what you answered, whether each question and option was correct (✅ ◐ ❌ ➖), the score, the
+  summary of the attempt and, when Moodle shows them, the correct answer and the feedback. If the
+  review has several pages, it includes all the questions. There is no autofill in the review.
 - **Detailed mode** (checkbox *Modo detallado*): the Markdown marks with `- [x]` what is
   already selected and adds technical data (source, pages, Moodle type, instruction, images,
   warnings).
@@ -63,7 +63,7 @@ One answer per line: number, optional separator and one or more letters.
 
 **True/false.** Moodle does not put letters on these questions: the extension labels them `a`
 (*Verdadero*, true) and `b` (*Falso*, false), in that order. You can also write the answer as
-text, in upper or lower case: `Verdadero`, `V`, `True` or `T`, and `Falso`, `F` or `False`.
+text; case does not matter: `Verdadero`, `V`, `True` or `T`, and `Falso`, `F` or `False`.
 As `F` and `T` are also letters, a letter that exists in the question wins: `F` is "Falso"
 only in a true/false question (which never has an option `f`), and in any other question it is
 still the letter `f`.
@@ -279,9 +279,9 @@ images are pinned in `lab.sh`. The data lives in `~/.cache/mqx-moodle-lab` (chan
 ### Real clicks on a virtual screen
 
 `pnpm smoke:lab:firefox` and `pnpm smoke:lab:chrome` go through the checklist M1–M8 (issue #4)
-with nobody in front. They use the **normal** extension, the same one that is packaged: they open
-the popup with a real click on its icon, so they also test the `activeTab` permission. The other
-smoke tests open the popup as a tab and do not cover it.
+unattended. They use the **normal** extension, the same one that is packaged: they open the popup
+with a real click on its icon, so they also test the `activeTab` permission. The other smoke tests
+open the popup as a tab and do not cover it.
 
 Everything happens in a `podman` container (`tools/browser-box/`) with its own screen, mouse and
 keyboard: it does not touch your desktop or your browser. The popup is read through accessibility,

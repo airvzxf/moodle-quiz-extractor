@@ -31,7 +31,7 @@ done
 
 # AMO does not copy the reviewer notes from one version to the next: they go in each submission.
 # Only "version": anything outside that key changes the listing.
-# Each Spanish goes on its own: AMO shows the English text to readers whose Spanish is missing.
+# Each Spanish locale goes separately: AMO shows the English text to readers whose locale is missing.
 tmp=$(mktemp -d)
 trap 'rm -rf -- "${tmp:?}"' EXIT
 jq -n --rawfile approval "$(dirname "$0")/../../store/amo-reviewer-notes.txt" \

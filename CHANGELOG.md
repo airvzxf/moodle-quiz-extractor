@@ -40,7 +40,7 @@ The changes that people who use the extension will notice, by version. The forma
 - The popup says what it is for, below the name: "Exportador de cuestionarios para Moodle™" (quiz
   exporter for Moodle™).
 
-### How to move from 0.1.0
+### How to upgrade from 0.1.0
 
 - **Firefox:** the extension has a different identifier, so it does not replace 0.1.0. If you loaded
   the old one as a temporary add-on, it disappears when you restart Firefox; if you installed it some

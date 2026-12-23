@@ -39,7 +39,8 @@ export const clickOn = (el) => clickAt(el.x + el.width / 2, el.y + el.height / 2
 export const wheel = (x, y, direction) =>
   run('xdotool', ['mousemove', String(x), String(y), 'click', direction === 'down' ? '5' : '4']);
 export const press = (...keys) => run('xdotool', ['key', '--clearmodifiers', ...keys]);
-// xdotool loses the line breaks when it types without pause: they go as Enter.
+// xdotool loses the line breaks when it types without pause, so they are sent as
+// the Return key.
 export async function type(text) {
   for (const [i, line] of text.split('\n').entries()) {
     if (i > 0) await press('Return');

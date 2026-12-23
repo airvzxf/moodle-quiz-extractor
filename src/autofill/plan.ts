@@ -2,7 +2,7 @@ import type { AnswerEntry, ChoiceHint, FillIssue, FillPlan, FillStep, LineError 
 import type { Choice, ParsedPage, Question } from '@/domain/types';
 
 /**
- * Decides what to do with each answer on the current page.
+ * Decides what to do with each answer, given the current page.
  * For each entry (in number order):
  * - Question on this page:
  *   - kind 'unsupported'                         → issue 'unsupported'
