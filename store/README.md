@@ -24,7 +24,9 @@ not imitate its logo, and both listings make clear that the extension is not off
 - **Help:** <https://github.com/airvzxf/quiztractor/issues>
 - **License:** GNU AGPL v3, only that version (`AGPL-3.0-only`, it is in the AMO list).
 - **Category:** *Education* on the Chrome Web Store; *Other* on AMO, which has no education category.
-- **Screenshot captions:** only for AMO. The Chrome Web Store does not ask for them.
+- **Screenshots:** AMO has one set for all the languages: `images/en/`. The Chrome Web Store has one
+  per language (*Localized screenshots*): each set in its own.
+- **Screenshot captions:** only for AMO, in both languages. The Chrome Web Store does not ask for them.
 
 ## Chrome Web Store: privacy tab
 

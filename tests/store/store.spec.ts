@@ -36,14 +36,19 @@ describe('store requirements', () => {
     expect(png('public', 'icon', `${size}.png`)).toEqual([size, size, RGBA]);
   });
 
-  it('the screenshots are 1280×800 (from 1 to 5) and the promo tile 440×280, without transparency', () => {
-    const shots = readdirSync(join(process.cwd(), 'store', 'images')).filter((f) => f.startsWith('screenshot-'));
-    expect(shots.length).toBeGreaterThanOrEqual(1);
-    expect(shots.length).toBeLessThanOrEqual(5);
-    for (const shot of shots) {
-      expect(png('store', 'images', shot)).toEqual([1280, 800, RGB]);
-      for (const locale of LOCALES) expect(read('store', `listing-${locale}.md`)).toContain(shot);
+  it.each(LOCALES)('the screenshots in "%s" are the ones of its listing: 1280×800, without transparency and with a caption for AMO', (locale) => {
+    const captions = [...read('store', `listing-${locale}.md`).matchAll(/^\d\. `images\/(.+?)\/(.+?)`: (.+)$/gm)];
+    const shots = captions.map(([, folder, shot]) => `${folder}/${shot}`);
+    expect(shots).toEqual(['1-export', '2-zip', '3-check', '4-apply'].map((shot) => `${locale}/screenshot-${shot}.png`));
+    expect(readdirSync(join(process.cwd(), 'store', 'images', locale)).map((shot) => `${locale}/${shot}`).sort()).toEqual(shots);
+    for (const [, folder, shot, caption] of captions) {
+      expect(png('store', 'images', folder!, shot!)).toEqual([1280, 800, RGB]);
+      expect(caption!.length).toBeLessThanOrEqual(280);
     }
+  });
+
+  it('besides the screenshots there is only the promo tile, 440×280 and without transparency', () => {
+    expect(readdirSync(join(process.cwd(), 'store', 'images')).sort()).toEqual([...LOCALES, 'promo-tile-440x280.png'].sort());
     expect(png('store', 'images', 'promo-tile-440x280.png')).toEqual([440, 280, RGB]);
   });
 

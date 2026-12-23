@@ -38,9 +38,11 @@ DB_IMAGE="docker.io/library/postgres:17@sha256:2d2b8998d31037bf721cfdf764d76ba74
 DB_PASS="mqx-lab"
 ADMIN_PASS="Admin-lab-1"
 
-[[ "$LAB_LANG" =~ ^(es|en)$ ]] || { echo "MQX_LAB_LANG is \"${LAB_LANG}\": it can only be es or en" >&2; exit 2; }
-
 log() { printf '\033[1m[lab]\033[0m %s\n' "$*"; }
+
+check_lang() {
+  [[ "$LAB_LANG" =~ ^(es|en)$ ]] || { echo "MQX_LAB_LANG is \"${LAB_LANG}\": it can only be es or en" >&2; exit 2; }
+}
 
 php_cli() {
   podman exec -u www-data "${POD}-web" php "$@"
@@ -163,6 +165,7 @@ seed() {
 
 case "${1:-}" in
   up)
+    check_lang
     mkdir -p "$LAB_DIR"
     fetch_moodle
     pod_up
@@ -171,7 +174,7 @@ case "${1:-}" in
     seed
     log "Ready: ${WWWROOT}  (admin / ${ADMIN_PASS}; students in seed.php)"
     ;;
-  seed) seed ;;
+  seed) check_lang; seed ;;
   status)
     podman pod ps --filter "name=^${POD}\$"
     echo "URL: ${WWWROOT}"
