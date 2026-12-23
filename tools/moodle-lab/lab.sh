@@ -5,13 +5,17 @@
 # Usage: tools/moodle-lab/lab.sh <up|seed|status|stop|destroy>
 #   up       downloads Moodle (verified by SHA-256), creates the pod, installs
 #            Moodle if needed and seeds the content.
-#   seed     seeds the course, the users and the quizzes (again).
+#   seed     seeds the course, the users and the quizzes (again), in the
+#            language of MQX_LAB_LANG.
 #   status   shows the status of the pod and the URL.
 #   stop     stops the pod (keeps the data).
 #   destroy  deletes the pod and all the data of the lab.
 #
 # Variables: MQX_LAB_DIR (default ~/.cache/mqx-moodle-lab),
-#            MQX_LAB_PORT (default 8765).
+#            MQX_LAB_PORT (default 8765),
+#            MQX_LAB_LANG (es or en, default es): language of the interface and
+#            of all the content. `up` and `seed` read it each time: without it,
+#            the lab goes back to Spanish.
 #
 # Everything stays outside the repository. Nothing listens outside 127.0.0.1.
 set -euo pipefail
@@ -19,6 +23,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LAB_DIR="${MQX_LAB_DIR:-$HOME/.cache/mqx-moodle-lab}"
 PORT="${MQX_LAB_PORT:-8765}"
+LAB_LANG="${MQX_LAB_LANG:-es}"
 POD="mqx-moodle-lab"
 WWWROOT="http://127.0.0.1:${PORT}"
 
@@ -32,6 +37,8 @@ DB_IMAGE="docker.io/library/postgres:17@sha256:2d2b8998d31037bf721cfdf764d76ba74
 # Credentials only for this local lab (they are not secrets).
 DB_PASS="mqx-lab"
 ADMIN_PASS="Admin-lab-1"
+
+[[ "$LAB_LANG" =~ ^(es|en)$ ]] || { echo "MQX_LAB_LANG is \"${LAB_LANG}\": it can only be es or en" >&2; exit 2; }
 
 log() { printf '\033[1m[lab]\033[0m %s\n' "$*"; }
 
@@ -148,8 +155,9 @@ install_langs() {
 }
 
 seed() {
-  log "Seeding content…"
-  php_cli /lab/seed.php > "${LAB_DIR}/seed.json"
+  log "Seeding content (${LAB_LANG})…"
+  # The pod does not get the environment: the language goes as an argument.
+  php_cli /lab/seed.php "$LAB_LANG" > "${LAB_DIR}/seed.json"
   log "Attempts and cmids in ${LAB_DIR}/seed.json"
 }
 
@@ -177,7 +185,7 @@ case "${1:-}" in
     log "Deleted (the Moodle download is kept in ${LAB_DIR})."
     ;;
   *)
-    sed -n '2,15p' "${BASH_SOURCE[0]}"
+    sed -n '2,19p' "${BASH_SOURCE[0]}"
     exit 2
     ;;
 esac

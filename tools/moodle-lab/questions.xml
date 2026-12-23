@@ -1,28 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   Question bank of the Moodle lab (issue #12). Made-up content.
-  seed.php replaces {{png:R,G,B,WIDTH,HEIGHT}} with a PNG generated with GD.
+  seed.php replaces {{png:R,G,B,WIDTH,HEIGHT}} with a PNG generated with GD, and
+  {{t:Spanish||English}} with the text in the language of the lab (MQX_LAB_LANG).
+  What is the same in both languages has no marker.
   The <name> of each question is the key that seed.php uses.
 -->
 <quiz>
   <question type="multichoice">
     <name><text>so</text></name>
-    <questiontext format="html"><text><![CDATA[<p>¿Cuál de los siguientes es un sistema operativo?</p>]]></text></questiontext>
-    <generalfeedback format="html"><text><![CDATA[<p>Linux es un sistema operativo; los demás son protocolos o lenguajes.</p>]]></text></generalfeedback>
+    <questiontext format="html"><text><![CDATA[<p>{{t:¿Cuál de los siguientes es un sistema operativo?||Which of the following is an operating system?}}</p>]]></text></questiontext>
+    <generalfeedback format="html"><text><![CDATA[<p>{{t:Linux es un sistema operativo; los demás son protocolos o lenguajes.||Linux is an operating system; the others are protocols or languages.}}</p>]]></text></generalfeedback>
     <defaultgrade>10</defaultgrade>
     <single>true</single>
     <shuffleanswers>false</shuffleanswers>
     <answernumbering>abc</answernumbering>
     <showstandardinstruction>1</showstandardinstruction>
-    <answer fraction="100" format="html"><text>Linux</text><feedback format="html"><text>Correcto.</text></feedback></answer>
-    <answer fraction="0" format="html"><text>HTTP</text><feedback format="html"><text>Es un protocolo.</text></feedback></answer>
-    <answer fraction="0" format="html"><text>HTML</text><feedback format="html"><text>Es un lenguaje de marcado.</text></feedback></answer>
-    <answer fraction="0" format="html"><text>TCP</text><feedback format="html"><text>Es un protocolo.</text></feedback></answer>
+    <answer fraction="100" format="html"><text>Linux</text><feedback format="html"><text>{{t:Correcto.||Correct.}}</text></feedback></answer>
+    <answer fraction="0" format="html"><text>HTTP</text><feedback format="html"><text>{{t:Es un protocolo.||It is a protocol.}}</text></feedback></answer>
+    <answer fraction="0" format="html"><text>HTML</text><feedback format="html"><text>{{t:Es un lenguaje de marcado.||It is a markup language.}}</text></feedback></answer>
+    <answer fraction="0" format="html"><text>TCP</text><feedback format="html"><text>{{t:Es un protocolo.||It is a protocol.}}</text></feedback></answer>
   </question>
 
   <question type="truefalse">
     <name><text>kernel</text></name>
-    <questiontext format="html"><text><![CDATA[<p>El kernel es parte del sistema operativo.</p>]]></text></questiontext>
+    <questiontext format="html"><text><![CDATA[<p>{{t:El kernel es parte del sistema operativo.||The kernel is part of the operating system.}}</p>]]></text></questiontext>
     <defaultgrade>10</defaultgrade>
     <showstandardinstruction>1</showstandardinstruction>
     <answer fraction="100" format="moodle_auto_format"><text>true</text><feedback format="html"><text></text></feedback></answer>
@@ -31,20 +33,20 @@
 
   <question type="multichoice">
     <name><text>ram</text></name>
-    <questiontext format="html"><text><![CDATA[<p>La memoria RAM es:</p>]]></text></questiontext>
+    <questiontext format="html"><text><![CDATA[<p>{{t:La memoria RAM es:||RAM is:}}</p>]]></text></questiontext>
     <defaultgrade>10</defaultgrade>
     <single>true</single>
     <shuffleanswers>false</shuffleanswers>
     <answernumbering>abc</answernumbering>
     <showstandardinstruction>1</showstandardinstruction>
-    <answer fraction="100" format="html"><text>Volátil</text></answer>
-    <answer fraction="0" format="html"><text>Permanente</text></answer>
-    <answer fraction="0" format="html"><text>Óptica</text></answer>
+    <answer fraction="100" format="html"><text>{{t:Volátil||Volatile}}</text></answer>
+    <answer fraction="0" format="html"><text>{{t:Permanente||Permanent}}</text></answer>
+    <answer fraction="0" format="html"><text>{{t:Óptica||Optical}}</text></answer>
   </question>
 
   <question type="multichoice">
     <name><text>bin</text></name>
-    <questiontext format="html"><text><![CDATA[<p>¿Cuánto es 1010 en binario expresado en decimal?</p>]]></text></questiontext>
+    <questiontext format="html"><text><![CDATA[<p>{{t:¿Cuánto es 1010 en binario expresado en decimal?||What is binary 1010 in decimal?}}</p>]]></text></questiontext>
     <defaultgrade>10</defaultgrade>
     <single>true</single>
     <shuffleanswers>false</shuffleanswers>
@@ -57,7 +59,7 @@
 
   <question type="multichoice">
     <name><text>transporte</text></name>
-    <questiontext format="html"><text><![CDATA[<p>Elige los protocolos de la capa de transporte.</p>]]></text></questiontext>
+    <questiontext format="html"><text><![CDATA[<p>{{t:Elige los protocolos de la capa de transporte.||Choose the transport layer protocols.}}</p>]]></text></questiontext>
     <defaultgrade>10</defaultgrade>
     <single>false</single>
     <shuffleanswers>false</shuffleanswers>
@@ -71,7 +73,7 @@
 
   <question type="multichoice">
     <name><text>primos</text></name>
-    <questiontext format="html"><text><![CDATA[<p>Selecciona los números primos.</p>]]></text></questiontext>
+    <questiontext format="html"><text><![CDATA[<p>{{t:Selecciona los números primos.||Select the prime numbers.}}</p>]]></text></questiontext>
     <defaultgrade>10</defaultgrade>
     <single>false</single>
     <shuffleanswers>false</shuffleanswers>
@@ -84,7 +86,7 @@
 
   <question type="truefalse">
     <name><text>tierra</text></name>
-    <questiontext format="html"><text><![CDATA[<p>La Tierra es plana.</p>]]></text></questiontext>
+    <questiontext format="html"><text><![CDATA[<p>{{t:La Tierra es plana.||The Earth is flat.}}</p>]]></text></questiontext>
     <defaultgrade>10</defaultgrade>
     <showstandardinstruction>1</showstandardinstruction>
     <answer fraction="0" format="moodle_auto_format"><text>true</text><feedback format="html"><text></text></feedback></answer>
@@ -93,13 +95,13 @@
 
   <question type="multichoice">
     <name><text>capital</text></name>
-    <questiontext format="html"><text><![CDATA[<p>¿Cuál es la capital de México?</p>]]></text></questiontext>
+    <questiontext format="html"><text><![CDATA[<p>{{t:¿Cuál es la capital de México?||What is the capital of Mexico?}}</p>]]></text></questiontext>
     <defaultgrade>10</defaultgrade>
     <single>true</single>
     <shuffleanswers>false</shuffleanswers>
     <answernumbering>abc</answernumbering>
     <showstandardinstruction>1</showstandardinstruction>
-    <answer fraction="100" format="html"><text>Ciudad de México</text></answer>
+    <answer fraction="100" format="html"><text>{{t:Ciudad de México||Mexico City}}</text></answer>
     <answer fraction="0" format="html"><text>Guadalajara</text></answer>
     <answer fraction="0" format="html"><text>Monterrey</text></answer>
   </question>
@@ -108,52 +110,52 @@
   <question type="multichoice">
     <name><text>diagrama</text></name>
     <questiontext format="html">
-      <text><![CDATA[<p>Observa el diagrama:</p><p><img src="@@PLUGINFILE@@/diagrama%20red.png" alt="Diagrama de red" width="120" height="60"></p>]]></text>
-      <file name="diagrama red.png" path="/" encoding="base64">{{png:30,90,160,120,60}}</file>
+      <text><![CDATA[<p>{{t:Observa el diagrama:||Look at the diagram:}}</p><p><img src="@@PLUGINFILE@@/{{t:diagrama%20red||network%20diagram}}.png" alt="{{t:Diagrama de red||Network diagram}}" width="120" height="60"></p>]]></text>
+      <file name="{{t:diagrama red||network diagram}}.png" path="/" encoding="base64">{{png:30,90,160,120,60}}</file>
     </questiontext>
     <defaultgrade>10</defaultgrade>
     <single>true</single>
     <shuffleanswers>false</shuffleanswers>
     <answernumbering>abc</answernumbering>
     <showstandardinstruction>1</showstandardinstruction>
-    <answer fraction="100" format="html"><text>Topología de estrella</text></answer>
-    <answer fraction="0" format="html"><text>Topología de anillo</text></answer>
-    <answer fraction="0" format="html"><text>Topología de bus</text></answer>
+    <answer fraction="100" format="html"><text>{{t:Topología de estrella||Star topology}}</text></answer>
+    <answer fraction="0" format="html"><text>{{t:Topología de anillo||Ring topology}}</text></answer>
+    <answer fraction="0" format="html"><text>{{t:Topología de bus||Bus topology}}</text></answer>
   </question>
 
   <question type="multichoice">
     <name><text>colores</text></name>
-    <questiontext format="html"><text><![CDATA[<p>¿Qué imagen es verde?</p>]]></text></questiontext>
+    <questiontext format="html"><text><![CDATA[<p>{{t:¿Qué imagen es verde?||Which image is green?}}</p>]]></text></questiontext>
     <defaultgrade>10</defaultgrade>
     <single>true</single>
     <shuffleanswers>false</shuffleanswers>
     <answernumbering>abc</answernumbering>
     <showstandardinstruction>1</showstandardinstruction>
     <answer fraction="0" format="html">
-      <text><![CDATA[<img src="@@PLUGINFILE@@/rojo.png" alt="Opción roja" width="60" height="30">]]></text>
-      <file name="rojo.png" path="/" encoding="base64">{{png:200,40,40,60,30}}</file>
+      <text><![CDATA[<img src="@@PLUGINFILE@@/{{t:rojo||red}}.png" alt="{{t:Opción roja||Red option}}" width="60" height="30">]]></text>
+      <file name="{{t:rojo||red}}.png" path="/" encoding="base64">{{png:200,40,40,60,30}}</file>
     </answer>
     <answer fraction="100" format="html">
-      <text><![CDATA[<img src="@@PLUGINFILE@@/verde.png" alt="Opción verde" width="60" height="30">]]></text>
-      <file name="verde.png" path="/" encoding="base64">{{png:40,160,60,60,30}}</file>
+      <text><![CDATA[<img src="@@PLUGINFILE@@/{{t:verde||green}}.png" alt="{{t:Opción verde||Green option}}" width="60" height="30">]]></text>
+      <file name="{{t:verde||green}}.png" path="/" encoding="base64">{{png:40,160,60,60,30}}</file>
     </answer>
-    <answer fraction="0" format="html"><text>Ninguna de las anteriores</text></answer>
+    <answer fraction="0" format="html"><text>{{t:Ninguna de las anteriores||None of the above}}</text></answer>
   </question>
 
   <!-- Types that the extension does not autofill: they are exported with a warning. -->
   <question type="matching">
     <name><text>emparejamiento</text></name>
-    <questiontext format="html"><text><![CDATA[<p>Relaciona cada animal con su clase.</p>]]></text></questiontext>
+    <questiontext format="html"><text><![CDATA[<p>{{t:Relaciona cada animal con su clase.||Match each animal with its class.}}</p>]]></text></questiontext>
     <defaultgrade>10</defaultgrade>
     <shuffleanswers>false</shuffleanswers>
-    <subquestion format="html"><text>Perro</text><answer><text>Mamífero</text></answer></subquestion>
-    <subquestion format="html"><text>Águila</text><answer><text>Ave</text></answer></subquestion>
-    <subquestion format="html"><text>Tiburón</text><answer><text>Pez</text></answer></subquestion>
+    <subquestion format="html"><text>{{t:Perro||Dog}}</text><answer><text>{{t:Mamífero||Mammal}}</text></answer></subquestion>
+    <subquestion format="html"><text>{{t:Águila||Eagle}}</text><answer><text>{{t:Ave||Bird}}</text></answer></subquestion>
+    <subquestion format="html"><text>{{t:Tiburón||Shark}}</text><answer><text>{{t:Pez||Fish}}</text></answer></subquestion>
   </question>
 
   <question type="shortanswer">
     <name><text>respuesta-corta</text></name>
-    <questiontext format="html"><text><![CDATA[<p>Escribe el comando para listar archivos en Linux.</p>]]></text></questiontext>
+    <questiontext format="html"><text><![CDATA[<p>{{t:Escribe el comando para listar archivos en Linux.||Type the command that lists files in Linux.}}</p>]]></text></questiontext>
     <defaultgrade>10</defaultgrade>
     <usecase>0</usecase>
     <answer fraction="100" format="moodle_auto_format"><text>ls</text></answer>
@@ -161,14 +163,14 @@
 
   <question type="numerical">
     <name><text>numerica</text></name>
-    <questiontext format="html"><text><![CDATA[<p>¿Cuánto es 7 × 6?</p>]]></text></questiontext>
+    <questiontext format="html"><text><![CDATA[<p>{{t:¿Cuánto es 7 × 6?||What is 7 × 6?}}</p>]]></text></questiontext>
     <defaultgrade>10</defaultgrade>
     <answer fraction="100" format="moodle_auto_format"><text>42</text><tolerance>0</tolerance></answer>
   </question>
 
   <question type="essay">
     <name><text>ensayo</text></name>
-    <questiontext format="html"><text><![CDATA[<p>Explica qué es un proceso en un sistema operativo.</p>]]></text></questiontext>
+    <questiontext format="html"><text><![CDATA[<p>{{t:Explica qué es un proceso en un sistema operativo.||Explain what a process is in an operating system.}}</p>]]></text></questiontext>
     <defaultgrade>10</defaultgrade>
     <responseformat>plain</responseformat>
     <responserequired>1</responserequired>
@@ -179,15 +181,15 @@
 
   <question type="gapselect">
     <name><text>huecos</text></name>
-    <questiontext format="html"><text><![CDATA[<p>El [[1]] administra los recursos y el [[2]] los usa.</p>]]></text></questiontext>
+    <questiontext format="html"><text><![CDATA[<p>{{t:El [[1]] administra los recursos y el [[2]] los usa.||The [[1]] manages the resources and the [[2]] uses them.}}</p>]]></text></questiontext>
     <defaultgrade>10</defaultgrade>
     <shuffleanswers>0</shuffleanswers>
-    <selectoption><text>sistema operativo</text><group>1</group></selectoption>
-    <selectoption><text>usuario</text><group>1</group></selectoption>
+    <selectoption><text>{{t:sistema operativo||operating system}}</text><group>1</group></selectoption>
+    <selectoption><text>{{t:usuario||user}}</text><group>1</group></selectoption>
   </question>
 
   <question type="cloze">
     <name><text>cloze</text></name>
-    <questiontext format="html"><text><![CDATA[<p>Linux es un {1:MULTICHOICE:=sistema operativo~lenguaje~protocolo} creado por {1:SHORTANSWER:=Linus Torvalds}.</p>]]></text></questiontext>
+    <questiontext format="html"><text><![CDATA[<p>{{t:Linux es un {1:MULTICHOICE:=sistema operativo~lenguaje~protocolo} creado por {1:SHORTANSWER:=Linus Torvalds}.||Linux is {1:MULTICHOICE:=an operating system~a language~a protocol} created by {1:SHORTANSWER:=Linus Torvalds}.}}</p>]]></text></questiontext>
   </question>
 </quiz>
