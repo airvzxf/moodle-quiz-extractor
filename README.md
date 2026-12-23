@@ -239,15 +239,19 @@ of them waits for the other. The version goes public as soon as Google approves 
 If only that job fails, repeat it with `gh run rerun <id> --failed`. The API refuses a version
 number that is not higher than the last uploaded one: if the upload worked and the submission did
 not, submit it from the [developer dashboard](https://chrome.google.com/webstore/devconsole).
-Google does not document what happens when the previous version is still in review: if the upload
-is refused for that reason, wait for the review and rerun the job. After the 14 days the ZIPs of
-the CI have expired and the job cannot be rerun: upload the Chrome ZIP of the GitHub Release by
-hand in the dashboard.
+While a review is still in progress, Google refuses the upload (400, reason `NOT_UPDATEABLE`) and
+the version number is not used up. Either wait for the review, or cancel it in the dashboard
+(*Store listing* → *⋮* → *Cancel review*, offered only while the status is *Pending review*), which
+leaves the version in review unpublished; then rerun the job. After the 14 days the ZIPs of the CI
+have expired and the job cannot be rerun: upload the Chrome ZIP of the GitHub Release by hand in
+the dashboard.
 
 The API cannot edit the listing: change the texts, the screenshots and the privacy tab by hand in
-the dashboard. The same goes for the demo password of the "Test instructions": before approving
-the job, check that the one in [`store/README.md`](store/README.md) is still the one on the demo's
-login page, and if it changed, update it there and in the dashboard.
+the dashboard, which only lets you edit them when no review is in progress. What you save there goes
+out with the next version that the job submits. All this also applies to the demo password of the
+"Test instructions": before approving the job, check that the one in
+[`store/README.md`](store/README.md) is still the one on the demo's login page, and if it changed,
+update it there and in the dashboard.
 
 The environment `chrome-web-store` of the repository needs three variables and no secrets:
 
