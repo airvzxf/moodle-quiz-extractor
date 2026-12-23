@@ -8,6 +8,11 @@ Los cambios que nota quien usa la extensión, por versión. El formato sigue
 
 ## [0.2.1] - 2026-12-22
 
+### Cambiado
+
+- Con el navegador en un idioma distinto del español y del inglés, la descripción de la
+  extensión sale en inglés (antes, en español). La interfaz sigue en español.
+
 ### Corregido
 
 - En Firefox para Android ya se descarga el ZIP: antes el popup se quedaba en «Exportando…».

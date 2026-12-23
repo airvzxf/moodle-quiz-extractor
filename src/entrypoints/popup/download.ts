@@ -5,8 +5,6 @@ import { fromBase64 } from '@/shared/base64';
 
 const DOWNLOAD_WAIT_MS = 60_000;
 
-let androidUrl: string | undefined;
-
 /** Si no se puede saber la plataforma, cuenta como escritorio. */
 export async function isAndroid(): Promise<boolean> {
   try {
@@ -21,14 +19,14 @@ export async function download(fileName: string, zipBase64: string, android: boo
   const blob = new Blob([fromBase64(zipBase64)], { type: 'application/zip' });
   const url = URL.createObjectURL(blob);
   if (android) {
-    // Firefox pregunta si se descarga y no avisa de la respuesta: la URL sigue
-    // viva hasta la siguiente exportación.
-    if (androidUrl) URL.revokeObjectURL(androidUrl);
-    androidUrl = url;
+    // Firefox pregunta si se descarga y no avisa de la respuesta ni del final.
+    // La URL no se revoca, para no cortar una descarga: se libera al cerrar el popup.
     const link = document.createElement('a');
     link.href = url;
     link.download = fileName;
+    document.body.append(link);
     link.click();
+    link.remove();
     return;
   }
   try {
