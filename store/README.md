@@ -18,7 +18,7 @@ imita su logo y las dos fichas aclaran que la extensión no es oficial.
 ## Datos comunes
 
 - **Idioma por defecto:** en AMO, inglés, con español añadido (es-ES, es-MX, es-AR y es-CL).
-  En Chrome Web Store lo decide el paquete (`default_locale`): hoy, español.
+  En Chrome Web Store lo decide el paquete (`default_locale`): también inglés.
 - **Página del proyecto:** <https://github.com/airvzxf/quiztractor>
 - **Ayuda:** <https://github.com/airvzxf/quiztractor/issues>
 - **Licencia:** GNU AGPL v3, sólo esa versión (`AGPL-3.0-only`, está en la lista de AMO).
@@ -86,7 +86,9 @@ declaración de comerciante o no comerciante, que Google
 
 - **Datos recogidos:** ninguno; ya lo declara el manifiesto
   (`data_collection_permissions: none`), porque nada sale del equipo.
-- **Firefox para Android:** no marcarlo. No se ha probado.
+- **Firefox para Android:** compatible. Probado el 2026-12-22 con Firefox 162 en Android 16; el
+  manifiesto admite desde Firefox 142, que no se ha probado. AMO lo marca solo, porque el
+  manifiesto lleva `gecko_android`.
 - **Código fuente:** sí, el código va empaquetado (Vite). Se sube
   `quiztractor-<versión>-sources.zip`.
 

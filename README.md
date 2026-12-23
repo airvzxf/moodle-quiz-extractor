@@ -39,6 +39,10 @@ preguntas se exportan con su enunciado y un aviso, y no se autollenan.
 Con navegación **secuencial** Moodle no permite volver atrás, así que sólo se exporta la
 página que estás viendo.
 
+En **Firefox para Android** se abre en el menú de Firefox → *Extensiones* → *Quiztractor*. Al
+pulsar *Descargar ZIP*, Firefox pide confirmar la descarga. Probado con Firefox 162 en
+Android 16.
+
 ## Formato de la lista de respuestas
 
 Una respuesta por línea: número, separador opcional y una o varias letras.
@@ -183,7 +187,8 @@ versión no es la de `package.json` o si faltan las notas.
 
 El envío a AMO (job *Enviar a AMO*) espera tu aprobación en GitHub: Actions → la ejecución →
 *Review deployments*. Hazlo antes de 14 días, cuando caducan los paquetes del CI. En un
-`-rc.N`, al aprobarlo, sólo se comprueban las claves y no se sube nada.
+`-rc.N`, al aprobarlo, sólo se sube el ZIP de Firefox para que AMO lo valide: no se crea
+ninguna versión, y el job falla si la validación tiene errores.
 
 Si sólo falla el envío, repite ese job con `gh run rerun <id> --failed`. AMO no acepta dos
 veces el mismo número de versión y recibe las fuentes en otra petición: si responde que la

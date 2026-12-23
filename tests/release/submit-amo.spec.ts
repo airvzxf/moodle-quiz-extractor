@@ -1,6 +1,7 @@
 // @vitest-environment node
 // tools/release/submit-amo.sh con un pnpm falso delante en PATH, que guarda sus
-// argumentos y una copia de los metadatos: aquí nunca se llama a AMO.
+// argumentos y una copia de los metadatos, y escribe el resultado de la
+// validación como wxt submit: aquí nunca se llama a AMO.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -17,8 +18,12 @@ while [ $# -gt 0 ]; do
   if [ "$1" = --firefox-amo-metadata-file ]; then cp "$2" "$OUT/amo.json"; fi
   shift
 done
+printf '%s\\n' "$PNPM_OUTPUT"
 exit "$PNPM_STATUS"
 `;
+/** La línea de publish-browser-extension 6.2.0, con sus códigos de color. */
+const validation = (errors: string) => `\x1b[2m  → [firefox] Validation results: ${errors}, 2 warnings, 0 notices\x1b[0m`;
+const VALID = validation('0 errors');
 
 let dir = '';
 let zips = '';
@@ -26,7 +31,7 @@ let zips = '';
 function submit(tag: string, { folder = zips, env = {} }: { folder?: string; env?: NodeJS.ProcessEnv } = {}) {
   const out = mkdtempSync(join(dir, 'out-'));
   const { status, stdout, stderr } = spawnSync(SCRIPT, [tag, folder], {
-    env: { PATH: `${join(dir, 'bin')}:${process.env.PATH}`, OUT: out, PNPM_STATUS: '0', ...KEYS, ...env },
+    env: { PATH: `${join(dir, 'bin')}:${process.env.PATH}`, OUT: out, PNPM_STATUS: '0', PNPM_OUTPUT: VALID, ...KEYS, ...env },
     encoding: 'utf8',
   });
   const read = (file: string) => (existsSync(join(out, file)) ? readFileSync(join(out, file), 'utf8') : '');
@@ -58,10 +63,11 @@ afterAll(() => {
 describe('submit-amo.sh', () => {
   it.each([
     ['v1.2.3', [], 'se envió a AMO'],
-    ['v1.2.3-rc.1', ['--dry-run'], 'no se envió nada'],
+    ['v1.2.3-rc.1', ['--firefox-skip-submit-review'], 'no se creó ninguna versión'],
   ])('con %s llama a wxt submit con los ZIP de la 1.2.3 y %j', (tag, extra, message) => {
     const { status, stdout, stderr, args } = submit(tag);
     expect(stderr).toBe('');
+    expect(stdout).toContain(`${VALID}\n`);
     expect(stdout).toContain(message);
     expect(status).toBe(0);
     const metadataFile = args[args.indexOf('--firefox-amo-metadata-file') + 1]!;
@@ -101,10 +107,22 @@ describe('submit-amo.sh', () => {
     for (const key of Object.values(KEYS)) expect([...args, metadata, stdout, stderr].join('\n')).not.toContain(key);
   });
 
-  it('falla si falla wxt submit', () => {
-    const { status, stdout } = submit('v1.2.3', { env: { PNPM_STATUS: '3' } });
-    expect(stdout).toBe('');
+  it.each(['v1.2.3', 'v1.2.3-rc.1'])('con %s falla si falla wxt submit', (tag) => {
+    const { status, stdout } = submit(tag, { env: { PNPM_STATUS: '3' } });
+    expect(stdout).toBe(`${VALID}\n`);
     expect(status).toBe(3);
+  });
+
+  it.each([
+    ['1 error', validation('1 error')],
+    ['3 errores', validation('3 errors')],
+    ['10 errores', validation('10 errors')],
+    ['la línea ausente', 'otra cosa'],
+  ])('un ensayo falla con %s, aunque wxt submit salga con 0', (_what, PNPM_OUTPUT) => {
+    const { status, stdout, stderr } = submit('v1.2.3-rc.1', { env: { PNPM_OUTPUT } });
+    expect(stdout).toBe(`${PNPM_OUTPUT}\n`);
+    expect(stderr).toContain('Validation results: 0 errors,');
+    expect(status).toBe(1);
   });
 
   it.each(['1.2.3', 'v1.2', 'v1.2.3-beta', 'v1.2.3foo', 'v01.2.3', 'v1.2.3-rc.0', 'v1.2.3\nv1.2.3', '$(id)'])(

@@ -6,6 +6,19 @@ Los cambios que nota quien usa la extensión, por versión. El formato sigue
 
 ## [Sin publicar]
 
+## [0.2.1] - 2026-12-22
+
+### Cambiado
+
+- Con el navegador en un idioma distinto del español y del inglés, la descripción de la
+  extensión sale en inglés (antes, en español). La interfaz sigue en español.
+
+### Corregido
+
+- En Firefox para Android ya se descarga el ZIP: antes el popup se quedaba en «Exportando…».
+  Al pulsar *Descargar ZIP*, Firefox pide confirmar la descarga.
+- En el celular el popup ocupa todo el ancho de la pantalla.
+
 ## [0.2.0] - 2026-12-22
 
 ### Cambiado
@@ -41,6 +54,7 @@ Primera versión, para Firefox 140 o superior y para Chrome.
 - Permisos mínimos: sólo lee la pestaña de Moodle cuando pulsas el icono, no pide acceso a
   todos los sitios y no manda datos a ningún servidor.
 
-[Sin publicar]: https://github.com/airvzxf/quiztractor/compare/v0.2.0...HEAD
+[Sin publicar]: https://github.com/airvzxf/quiztractor/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/airvzxf/quiztractor/releases/tag/v0.2.1
 [0.2.0]: https://github.com/airvzxf/quiztractor/releases/tag/v0.2.0
 [0.1.0]: https://github.com/airvzxf/quiztractor/releases/tag/v0.1.0
