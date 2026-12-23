@@ -1,5 +1,8 @@
 // Popup: "dumb" interface. It injects the script into the tab, asks it for things
-// with messages and draws the replies. The texts come from shared/messages.ts.
+// with messages and draws the replies. It also finds out the language: the texts
+// come from i18n/ and from shared/messages.ts, and texts.ts puts them on the screen.
+import { detectLocale, isLocale, type Locale } from '@/i18n/locale';
+import { readPreference, savePreference } from '@/i18n/preference';
 import type { ReplyMap, MqxRequest } from '@/messaging/protocol';
 import type { FillReply } from '@/messaging/protocol';
 import {
@@ -10,6 +13,7 @@ import {
   describeWarning,
 } from '@/shared/messages';
 import { download, isAndroid } from './download';
+import { setLanguage, show, showList, showPageTexts, type Text } from './texts';
 
 type Tab = Browser.tabs.Tab;
 
@@ -17,11 +21,12 @@ const android = isAndroid();
 
 function el<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
-  if (!node) throw new Error(`#${id} no existe en popup.html`);
+  if (!node) throw new Error(`#${id} does not exist in popup.html`);
   return node as T;
 }
 
 const ui = {
+  language: el<HTMLSelectElement>('language'),
   status: el<HTMLParagraphElement>('status'),
   exportSection: el<HTMLElement>('export'),
   fillSection: el<HTMLElement>('fill'),
@@ -46,14 +51,44 @@ void android.then((yes) => {
   ui.answers.rows = 5;
 });
 
-function setList(list: HTMLUListElement, items: string[]): void {
-  list.replaceChildren(
-    ...items.map((text) => {
-      const li = document.createElement('li');
-      li.textContent = text;
-      return li;
-    }),
-  );
+/** If the browser does not say its language, English. */
+function browserLocale(): Locale {
+  try {
+    return detectLocale(browser.i18n.getUILanguage());
+  } catch {
+    return 'en';
+  }
+}
+
+let locale: Locale = 'en';
+
+/** null = automatic. */
+function useLanguage(choice: Locale | null): void {
+  locale = choice ?? browserLocale();
+  setLanguage(locale);
+}
+
+async function startLanguage(): Promise<void> {
+  showPageTexts();
+  show(ui.status, (t) => t.status.reading);
+  useLanguage(null);
+  let chosen = false;
+  ui.language.addEventListener('change', () => {
+    chosen = true;
+    const { value } = ui.language;
+    const choice = isLocale(value) ? value : null;
+    useLanguage(choice);
+    void savePreference(choice);
+  });
+  const saved = await readPreference();
+  // If the storage is so slow that the person has already used the selector, what they
+  // chose wins, also if they went back to automatic.
+  if (saved !== null && !chosen) {
+    ui.language.value = saved;
+    useLanguage(saved);
+  }
+  // Until here style.css hides the popup, so that it is never seen in another language.
+  document.documentElement.classList.add('ready');
 }
 
 // Only in test builds (WXT_SMOKE=1): the tab is chosen by URL because the tests
@@ -77,55 +112,50 @@ function answersKey(tab: Tab): string {
 
 function renderFill(reply: FillReply, applying: boolean): void {
   if (!reply.ok) {
-    ui.fillResult.textContent = 'Esta pestaña ya no muestra un intento de cuestionario.';
-    setList(ui.fillMessages, []);
+    show(ui.fillResult, (t) => t.fill.noAttempt);
+    showList(ui.fillMessages, []);
     return;
   }
-  const messages = [
-    ...reply.parseErrors.map(describeLineError),
-    ...reply.plan.issues.map(describeIssue),
-    ...(reply.report?.failed.map(describeFailure) ?? []),
+  const messages: Text[] = [
+    ...reply.parseErrors.map((e): Text => (t) => describeLineError(e, t)),
+    ...reply.plan.issues.map((i): Text => (t) => describeIssue(i, t)),
+    ...(reply.report?.failed ?? []).map((f): Text => (t) => describeFailure(f, t)),
   ];
   if (applying && reply.report) {
     const applied = reply.report.applied;
-    ui.fillResult.textContent =
-      applied.length > 0
-        ? `Aplicadas en esta página: ${applied.join(', ')}.`
-        : 'No se aplicó ninguna respuesta en esta página.';
+    show(ui.fillResult, (t) => (applied.length > 0 ? t.fill.applied(applied) : t.fill.noneApplied));
   } else {
     const numbers = reply.plan.steps.map((s) => s.number);
-    ui.fillResult.textContent =
-      numbers.length > 0
-        ? `Se pueden aplicar en esta página: ${numbers.join(', ')}.`
-        : 'Ninguna respuesta se puede aplicar en esta página.';
+    show(ui.fillResult, (t) => (numbers.length > 0 ? t.fill.applicable(numbers) : t.fill.noneApplicable));
   }
-  setList(ui.fillMessages, messages);
+  showList(ui.fillMessages, messages);
 }
 
 async function exportQuiz(tabId: number): Promise<void> {
   ui.exportBtn.disabled = true;
-  ui.exportResult.textContent = 'Exportando…';
-  setList(ui.exportWarnings, []);
+  show(ui.exportResult, (t) => t.export.working);
+  showList(ui.exportWarnings, []);
   try {
     const reply = await send(tabId, {
       type: 'mqx:export',
       detailed: ui.detailed.checked,
       generatorVersion: browser.runtime.getManifest().version,
       exportedAt: new Date().toISOString(),
+      locale,
     });
     if (!reply.ok) {
-      ui.exportResult.textContent =
-        reply.error === 'login'
-          ? 'Tu sesión de Moodle caducó.'
-          : 'No se pudo exportar el cuestionario.';
+      const expired = reply.error === 'login';
+      show(ui.exportResult, (t) => (expired ? t.export.login : t.export.failed));
       return;
     }
     const result = await download(reply.fileName, reply.zipBase64, await android);
-    ui.exportResult.textContent = describeDownload(result, reply.questions, reply.fileName);
+    show(ui.exportResult, (t) => describeDownload(result, reply.questions, reply.fileName, t));
     // Without a ZIP there is nothing to warn about.
-    if (result !== 'interrupted') setList(ui.exportWarnings, reply.warnings.map(describeWarning));
+    if (result !== 'interrupted') {
+      showList(ui.exportWarnings, reply.warnings.map((w): Text => (t) => describeWarning(w, t)));
+    }
   } catch {
-    ui.exportResult.textContent = 'No se pudo exportar el cuestionario.';
+    show(ui.exportResult, (t) => t.export.failed);
   } finally {
     ui.exportBtn.disabled = false;
   }
@@ -135,7 +165,7 @@ async function main(): Promise<void> {
   const tab = await targetTab();
   const tabId = tab?.id;
   if (tab === undefined || tabId === undefined) {
-    ui.status.textContent = 'No hay una pestaña activa.';
+    show(ui.status, (t) => t.status.noTab);
     return;
   }
   let status: ReplyMap['mqx:status'];
@@ -145,18 +175,16 @@ async function main(): Promise<void> {
     // done without doing it: what fails is the first message.
     status = await send(tabId, { type: 'mqx:status' });
   } catch {
-    ui.status.textContent =
-      'Abre un intento (…/mod/quiz/attempt.php) o su revisión (…/mod/quiz/review.php) y vuelve a pulsar el icono.';
+    show(ui.status, (t) => t.status.noAccess);
     return;
   }
 
   if (status.kind === 'login') {
-    ui.status.textContent = 'Tu sesión de Moodle caducó. Inicia sesión y vuelve a abrir el intento.';
+    show(ui.status, (t) => t.status.login);
     return;
   }
   if (status.kind === 'not-attempt') {
-    ui.status.textContent =
-      'Esta pestaña no es un intento de cuestionario de Moodle (…/mod/quiz/attempt.php) ni su revisión (…/mod/quiz/review.php).';
+    show(ui.status, (t) => t.status.notAttempt);
     return;
   }
 
@@ -164,19 +192,19 @@ async function main(): Promise<void> {
   ui.exportBtn.addEventListener('click', () => void exportQuiz(tabId));
   if (status.kind === 'review') {
     // In the review there is nothing to fill in: it is only exported.
-    ui.status.textContent = `Revisión: ${status.title} · ${status.total} preguntas`;
+    const { title, total } = status;
+    show(ui.status, (t) => t.status.review(title || t.untitled, total));
     return;
   }
 
-  const paging =
-    status.pages.length > 1
-      ? `Página ${status.currentPage + 1} de ${status.pages.length}`
-      : 'Una sola página';
-  const sequential =
-    status.mode === 'sequential' && status.pages.length > 1
-      ? ' · navegación secuencial: sólo se exporta esta página'
-      : '';
-  ui.status.textContent = `${status.title} — ${paging} · ${status.onPage.length} de ${status.total} preguntas aquí${sequential}`;
+  const { title, currentPage, onPage, total } = status;
+  const pages = status.pages.length;
+  const sequential = status.mode === 'sequential' && pages > 1;
+  show(ui.status, (t) => {
+    const paging = pages > 1 ? t.status.page(currentPage + 1, pages) : t.status.singlePage;
+    const base = t.status.attempt(title || t.untitled, paging, onPage.length, total);
+    return sequential ? base + t.status.sequential : base;
+  });
   ui.fillSection.hidden = false;
 
   const key = answersKey(tab);
@@ -195,7 +223,7 @@ async function main(): Promise<void> {
       const reply = await send(tabId, applying ? { type: 'mqx:apply', answers } : { type: 'mqx:preview', answers });
       renderFill(reply, applying);
     } catch {
-      ui.fillResult.textContent = 'No se pudo comunicar con la pestaña. Recarga la página y vuelve a intentarlo.';
+      show(ui.fillResult, (t) => t.fill.noReply);
     } finally {
       // Firefox limits the popup to 600 px in height: without this the result may
       // end up below the visible part, as if the button had done nothing.
@@ -208,4 +236,5 @@ async function main(): Promise<void> {
   ui.applyBtn.addEventListener('click', () => void fill(true));
 }
 
+void startLanguage();
 void main();

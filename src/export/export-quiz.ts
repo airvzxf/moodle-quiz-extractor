@@ -2,12 +2,15 @@ import { zipSync, strToU8, type Zippable } from 'fflate';
 import type { QuizDocument } from '@/domain/types';
 import { fetchAssets, planAssets, type FetchImage } from '@/export/assets';
 import { renderMarkdown } from '@/export/markdown';
+import { messagesFor, type Locale } from '@/i18n/locale';
 
 export interface ExportOptions {
   detailed: boolean;
   generatorVersion: string;
   /** ISO 8601 date of the export. */
   exportedAt: string;
+  /** Language of quiz.md and of the file names; quiz.json is the same in all of them. */
+  locale: Locale;
 }
 
 export interface ExportResult {
@@ -25,11 +28,13 @@ const ZIP_MTIME = new Date(2000, 0, 1);
  * Base name of the files: course, unit and title joined by a space, without
  * accents (NFD without marks), in lower case, each run outside [a-z0-9]
  * replaced by '-', without '-' at the start or the end, cut to 80 characters
- * (and the final '-' cleaned again). Empty → "cuestionario". In the review,
- * "-revision" is added so as not to overwrite the export of the attempt.
+ * (and the final '-' cleaned again). Without a title, or if nothing is left,
+ * "quiz". In the review, "-review" is added so as not to overwrite the export of
+ * the attempt. Both words are in the language of the export.
  */
-export function slugFor(doc: QuizDocument): string {
-  const raw = [doc.course, doc.unit, doc.title].filter((p) => p !== null).join(' ');
+export function slugFor(doc: QuizDocument, locale: Locale): string {
+  const { file } = messagesFor(locale);
+  const raw = [doc.course, doc.unit, doc.title || file.untitled].filter((p) => p !== null).join(' ');
   const slug = raw
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
@@ -38,8 +43,8 @@ export function slugFor(doc: QuizDocument): string {
     .replace(/^-+|-+$/g, '')
     .slice(0, 80)
     .replace(/-+$/g, '');
-  const name = slug || 'cuestionario';
-  return doc.kind === 'review' ? `${name}-revision` : name;
+  const name = slug || file.untitled;
+  return doc.kind === 'review' ? name + file.reviewSuffix : name;
 }
 
 /**
@@ -55,12 +60,12 @@ export async function exportQuiz(
   fetchImage: FetchImage,
   opts: ExportOptions,
 ): Promise<ExportResult> {
-  const { files, warnings } = await fetchAssets(planAssets(doc), doc.source.origin, fetchImage);
+  const { files, warnings } = await fetchAssets(planAssets(doc, opts.locale), doc.source.origin, fetchImage);
   const document: QuizDocument = { ...doc, warnings: [...doc.warnings, ...warnings] };
   const imagePaths = new Map([...files].map(([url, f]) => [url, f.path]));
   const markdown = renderMarkdown(document, { ...opts, imagePaths });
 
-  const slug = slugFor(document);
+  const slug = slugFor(document, opts.locale);
   const entries: Zippable = {
     [`${slug}/quiz.md`]: strToU8(markdown),
     [`${slug}/quiz.json`]: strToU8(`${JSON.stringify(document, null, 2)}\n`),

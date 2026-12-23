@@ -1,0 +1,126 @@
+// Texts of the extension in Spanish. The keys are explained in en.ts.
+import type { Messages } from './en';
+import { plural } from './plural';
+
+const questions = (n: number): string => `${n} ${plural(n, 'pregunta', 'preguntas')}`;
+
+export const es: Messages = {
+  page: {
+    language: 'Idioma',
+    automatic: 'Automático',
+    tagline: 'Exportador de cuestionarios para Moodle™',
+    exportHeading: 'Exportar',
+    detailed: 'Modo detallado (marca lo seleccionado y añade datos técnicos)',
+    exportButton: 'Descargar ZIP',
+    fillHeading: 'Autollenar',
+    answers: 'Una respuesta por línea, por ejemplo',
+    or: 'o',
+    checkButton: 'Revisar',
+    applyButton: 'Aplicar en esta página',
+    note: 'La extensión nunca envía el intento. Revisa la página y termina el intento tú.',
+  },
+  untitled: 'Cuestionario Moodle',
+  status: {
+    reading: 'Leyendo la pestaña…',
+    noTab: 'No hay una pestaña activa.',
+    noAccess:
+      'Abre un intento (…/mod/quiz/attempt.php) o su revisión (…/mod/quiz/review.php) y vuelve a abrir la extensión.',
+    login: 'Tu sesión de Moodle caducó. Inicia sesión y vuelve a abrir el intento.',
+    notAttempt:
+      'Esta pestaña no es un intento de cuestionario de Moodle (…/mod/quiz/attempt.php) ni su revisión (…/mod/quiz/review.php).',
+    review: (title, total) => `Revisión: ${title} · ${questions(total)}`,
+    attempt: (title, paging, here, total) => `${title} — ${paging} · ${here} de ${questions(total)} aquí`,
+    page: (page, pages) => `Página ${page} de ${pages}`,
+    singlePage: 'Una sola página',
+    sequential: ' · navegación secuencial: sólo se exporta esta página',
+  },
+  export: {
+    working: 'Exportando…',
+    login: 'Tu sesión de Moodle caducó.',
+    failed: 'No se pudo exportar el cuestionario.',
+    complete: (total, file) => `Listo: ${questions(total)} en ${file}.`,
+    interrupted: 'No se pudo descargar el ZIP. Pulsa «Descargar ZIP» para volver a intentarlo.',
+    inProgress: (total, file) =>
+      `La descarga sigue en curso: ${questions(total)} en ${file}. Mira en las descargas del navegador si termina.`,
+    requested: (total, file) => `ZIP preparado: ${questions(total)} en ${file}. Confirma la descarga en Firefox.`,
+  },
+  warning: {
+    pageUnavailable: (page) => `No se pudo leer la página ${page}.`,
+    sequential: (page) => `Navegación secuencial: sólo se exportó la página ${page}.`,
+    unsupported: (question) => `La pregunta ${question} tiene un tipo no soportado; se exportó sin opciones.`,
+    image: (url) => `No se descargó la imagen ${url}; se enlaza la dirección original.`,
+  },
+  fill: {
+    noAttempt: 'Esta pestaña ya no muestra un intento de cuestionario.',
+    noReply: 'No se pudo comunicar con la pestaña. Recarga la página y vuelve a intentarlo.',
+    applied: (numbers) =>
+      `${plural(numbers.length, 'Aplicada', 'Aplicadas')} en esta página: ${numbers.join(', ')}.`,
+    noneApplied: 'No se aplicó ninguna respuesta en esta página.',
+    applicable: (numbers) =>
+      `${plural(numbers.length, 'Se puede aplicar', 'Se pueden aplicar')} en esta página: ${numbers.join(', ')}.`,
+    noneApplicable: 'Ninguna respuesta se puede aplicar en esta página.',
+    duplicate: (line) => `Línea ${line}: esa pregunta ya tenía respuesta en una línea anterior.`,
+    format: (line, text) => `Línea ${line}: formato no reconocido («${text}»).`,
+    formatHint: (question, options, letter) =>
+      ` Opciones de la pregunta ${question}: ${options} Ejemplo: «${question}. ${letter}».`,
+    options: (options) => ` Opciones: ${options}`,
+    otherPage: (question, page) =>
+      `Pregunta ${question}: está en la página ${page}. Ve a esa página y vuelve a aplicar.`,
+    notInQuiz: (question) => `Pregunta ${question}: no existe en este cuestionario.`,
+    unsupported: (question) => `Pregunta ${question}: su tipo no se puede autollenar.`,
+    unknownLetter: (question, letter) => `Pregunta ${question}: la opción «${letter}» no existe.`,
+    notTrueFalse: (question) => `Pregunta ${question}: no es de verdadero/falso; responde con la letra.`,
+    tooManyLetters: (question) => `Pregunta ${question}: admite una sola respuesta y la lista trae varias.`,
+    missingInput: (question) => `Pregunta ${question}: no se encontró el control en la página.`,
+    notConfirmed: (question) => `Pregunta ${question}: no se pudo confirmar la selección.`,
+  },
+  markdown: {
+    reviewTitle: (title) => `${title} — Revisión`,
+    course: 'Curso',
+    unit: 'Unidad',
+    section: 'Sección',
+    result: 'Resultado',
+    outcome: {
+      correct: (n) => `${n} ${plural(n, 'correcta', 'correctas')}`,
+      partial: (n) => `${n} ${plural(n, 'parcialmente correcta', 'parcialmente correctas')}`,
+      incorrect: (n) => `${n} ${plural(n, 'incorrecta', 'incorrectas')}`,
+      unanswered: (n) => `${n} sin contestar`,
+    },
+    quizData: 'Datos del cuestionario',
+    source: 'Origen',
+    attempt: 'Intento',
+    module: 'Módulo (cmid)',
+    navigation: 'Navegación',
+    free: 'libre',
+    sequential: 'secuencial',
+    pages: 'Páginas exportadas',
+    total: 'Total de preguntas',
+    exportedAt: 'Exportado',
+    warning: 'Aviso',
+    noQuestions: '_Sin preguntas._',
+    noOptions: '_No se reconocen opciones para este tipo de pregunta._',
+    selectOne: 'Selecciona una opción:',
+    selectSeveral: 'Selecciona una o más opciones:',
+    rightAnswer: 'Respuesta correcta',
+    feedback: 'Retroalimentación',
+    generalFeedback: 'Retroalimentación general',
+    data: 'Datos',
+    type: 'Tipo',
+    kind: {
+      single_choice: 'opción única',
+      multiple_choice: 'opción múltiple',
+      unsupported: 'no soportado',
+    },
+    moodleType: 'Tipo Moodle',
+    page: 'Página',
+    instruction: 'Instrucción',
+    image: 'Imagen',
+    noAlt: '(sin texto alternativo)',
+    footer: (version, date) => `Generado por Quiztractor v${version} — ${date}`,
+  },
+  file: {
+    untitled: 'cuestionario',
+    reviewSuffix: '-revision',
+    image: 'imagen',
+  },
+};

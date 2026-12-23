@@ -96,6 +96,7 @@ export interface ParsedPage {
   summary: ReviewRow[];
   course: string | null;
   unit: string | null;
+  /** '' if the page has none: the text that replaces it depends on the language. */
   title: string;
   section: string | null;
   attemptId: number | null;
@@ -130,6 +131,7 @@ export interface QuizDocument {
   summary: ReviewRow[];
   course: string | null;
   unit: string | null;
+  /** '' if the page has none: the text that replaces it depends on the language. */
   title: string;
   section: string | null;
   source: {

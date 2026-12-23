@@ -15,7 +15,13 @@ function env(name: FixtureName, overrides: Partial<ContentEnv> = {}): ContentEnv
 }
 afterEach(() => vi.restoreAllMocks());
 
-const exportRequest = { type: 'mqx:export', detailed: false, generatorVersion: '0.1.0', exportedAt: '2026-10-13T12:00:00.000Z' } as const;
+const exportRequest = {
+  type: 'mqx:export',
+  detailed: false,
+  generatorVersion: '0.1.0',
+  exportedAt: '2026-10-13T12:00:00.000Z',
+  locale: 'en',
+} as const;
 
 describe('handleRequest', () => {
   it('status describes the tab', async () => {
@@ -31,6 +37,17 @@ describe('handleRequest', () => {
     const json = JSON.parse(strFromU8(files[reply.fileName.replace(/\.zip$/, '/quiz.json')]!));
     expect(json.pages).toEqual([0, 1]);
     expect(e.fetchImage).toHaveBeenCalledTimes(1);
+  });
+
+  it('export writes in the language of the request, not in the one of the page or the browser', async () => {
+    for (const [locale, prompt, other] of [['en', 'Select one:', 'Selecciona'], ['es', 'Selecciona una opción:', 'Select one']] as const) {
+      const reply = await handleRequest({ ...exportRequest, locale }, env('dsop-02'));
+      if (!('zipBase64' in reply)) throw new Error('unexpected reply');
+      const md = strFromU8(unzipSync(fromBase64(reply.zipBase64))[reply.fileName.replace(/\.zip$/, '/quiz.md')]!);
+      expect(md).toContain(`\n${prompt}\n- [ ] a. `);
+      expect(md).not.toContain(other);
+      expect(md).toContain('\n- Sin responder aún\n'); // from Moodle
+    }
   });
 
   it('export outside an attempt does nothing and says so', async () => {

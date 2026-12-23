@@ -23,7 +23,12 @@ export async function launchChromium({ args = [] } = {}) {
   const chromium = spawn(executable, [
     `--user-data-dir=${profile}`, '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check',
     '--password-store=basic', ...args, 'about:blank',
-  ], { stdio: ['ignore', 'ignore', 'pipe'] });
+  ], {
+    // The extension follows the language of the browser, which on Linux is this one:
+    // the tests do not depend on the language of the computer.
+    env: { ...process.env, LANGUAGE: 'en' },
+    stdio: ['ignore', 'ignore', 'pipe'],
+  });
   let stderr = '';
   let port;
   let exited = false;

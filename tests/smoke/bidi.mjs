@@ -22,6 +22,9 @@ export async function launchFirefox({ args = [], env = {}, prefs = {} } = {}) {
     'browser.download.always_ask_before_handling_new_types': false,
     'browser.shell.checkDefaultBrowser': false,
     'datareporting.policy.dataSubmissionEnabled': false,
+    // The extension follows the language of the browser. This way the tests always
+    // see it in English: neither the system nor the build (es-MX in the lab) decides.
+    'intl.locale.requested': 'en-US',
     ...prefs,
   };
   writeFileSync(

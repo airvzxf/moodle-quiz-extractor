@@ -14,29 +14,23 @@ Independent project: it is **not an official Moodle product** and is not affilia
 sponsored or endorsed by Moodle Pty Ltd. Moodle™ is a trademark of Moodle Pty Ltd or its
 associated entities.
 
-The interface of the extension is in Spanish only for now. This README quotes its buttons and
-messages as they are, with their meaning where it helps.
-
 ## What it does
 
-- **Export** (button *Descargar ZIP*, download ZIP): it reads the open attempt and, if it has
-  several pages with free navigation, also the other ones. It downloads
-  `<course-unit-title>.zip` with:
+- **Export** (button *Download ZIP*): it reads the open attempt and, if it has several pages
+  with free navigation, also the other ones. It downloads `<course-unit-title>.zip` with:
   - `quiz.md`: the quiz in readable form;
   - `quiz.json`: the same data in a structured format;
   - `quiz/`: the images of the question text and of the options.
 - **Export the review**: in the review of a finished attempt (`review.php`) the same button
-  downloads `<course-unit-title>-revision.zip` (*revisión* is the Spanish word for review) with
-  what you answered, whether each question and option was correct (✅ ◐ ❌ ➖), the score, the
-  summary of the attempt and, when Moodle shows them, the correct answer and the feedback. If the
-  review has several pages, it includes all the questions. There is no autofill in the review.
-- **Detailed mode** (checkbox *Modo detallado*): the Markdown marks with `- [x]` what is
-  already selected and adds technical data (source, pages, Moodle type, instruction, images,
-  warnings).
-- **Autofill**: you paste your answers, click *Revisar* (check) to see what will be applied and
-  *Aplicar en esta página* (apply on this page) to select them. In an attempt with several
-  pages, go to each page and click *Aplicar* again; the list is kept for as long as the browser
-  session lasts.
+  downloads `<course-unit-title>-review.zip` with what you answered, whether each question and
+  option was correct (✅ ◐ ❌ ➖), the score, the summary of the attempt and, when Moodle shows
+  them, the correct answer and the feedback. If the review has several pages, it includes all the
+  questions. There is no autofill in the review.
+- **Detailed mode** (checkbox): the Markdown marks with `- [x]` what is already selected and adds
+  technical data (source, pages, Moodle type, instruction, images, warnings).
+- **Autofill**: you paste your answers, click *Check* to see what will be applied and *Apply on
+  this page* to select them. In an attempt with several pages, go to each page and click *Apply
+  on this page* again; the list is kept for as long as the browser session lasts.
 
 Supported types: single choice (includes true/false) and multiple choice. The other questions
 are exported with their text and a warning, and are not autofilled.
@@ -45,8 +39,19 @@ With **sequential** navigation Moodle does not allow going back, so only the pag
 viewing is exported.
 
 In **Firefox for Android** it opens from the Firefox menu → *Extensions* → *Quiztractor*. When
-you tap *Descargar ZIP*, Firefox asks you to confirm the download. Tested with Firefox 162 on
+you tap *Download ZIP*, Firefox asks you to confirm the download. Tested with Firefox 162 on
 Android 16.
+
+## Language
+
+The extension is in **English and Spanish**. It follows the language of your browser: Spanish if
+the browser is in Spanish, from any country, and English otherwise. To change it, use the
+*Language* selector at the top of its window: *Automatic*, *English* or *Español*. Your choice is
+remembered.
+
+The language also applies to our part of `quiz.md` and of the file names: in Spanish, the ZIP of a
+review ends in `-revision.zip`. What comes from Moodle (titles, questions, options, grades,
+feedback…) is never translated, and `quiz.json` is the same in both languages.
 
 ## Format of the answer list
 
@@ -57,58 +62,73 @@ One answer per line: number, optional separator and one or more letters.
 2) c
 3. a, c
 4 b d
-5. Falso
+5. False
 # lines that start with # or // are ignored
 ```
 
 **True/false.** Moodle does not put letters on these questions: the extension labels them `a`
-(*Verdadero*, true) and `b` (*Falso*, false), in that order. You can also write the answer as
-text; case does not matter: `Verdadero`, `V`, `True` or `T`, and `Falso`, `F` or `False`.
-As `F` and `T` are also letters, a letter that exists in the question wins: `F` is "Falso"
-only in a true/false question (which never has an option `f`), and in any other question it is
-still the letter `f`.
+(true) and `b` (false), in that order. You can also write the answer as text, in English or in
+Spanish whatever the language of the extension is; case does not matter: `True`, `T`,
+`Verdadero` or `V`, and `False`, `F` or `Falso`. As `F` and `T` are also letters, a letter that
+exists in the question wins: `F` is "False" only in a true/false question (which never has an
+option `f`), and in any other question it is still the letter `f`.
 
-If an answer cannot be applied, *Revisar* says so and suggests the options of the question,
+If an answer cannot be applied, *Check* says so and suggests the options of the question,
 for example:
 
 ```text
-Pregunta 3: la opción «e» no existe. Opciones: a. Volátil · b. Permanente · c. Óptica.
-Línea 2: formato no reconocido («2. 0»). Opciones de la pregunta 2: a. Verdadero · b. Falso. Ejemplo: «2. a».
+Line 2: format not recognized (“2. 0”). Options for question 2: a. True · b. False. Example: “2. a”.
+Question 3: option “e” does not exist. Options: a. Volatile · b. Permanent · c. Optical.
 ```
-
-The first message says that the option "e" does not exist in question 3; the second one, that
-the format of line 2 was not recognized, with an example of a valid answer.
 
 ## Format of the Markdown
 
 Designed to look good in GitHub, Obsidian or VS Code: visible images, options as checkboxes
-and the data of each question collapsed. With *Modo detallado* (detailed mode) the selected
-options are marked with `- [x]` and technical data is added.
+and the data of each question collapsed. In *Detailed mode* the selected options are marked
+with `- [x]` and technical data is added.
 
 ```markdown
-# Actividad 1. Cuestionario
+# Parts of a computer
 
-**Curso:** 02 – Sistemas operativos – DSOP · **Unidad:** Unidad 1
+**Course:** Introduction to computing · **Unit:** Unit 1
 
 ---
 
-### 2. Relaciona las siguientes columnas:
+### 1. Match each part with its job:
 
-![Unir elementos segun corresponda la descripción](./quiz/A2_Examen_U1.png)
+![Two columns: parts and jobs](./quiz/parts-and-jobs.png)
 
-Selecciona una opción:
-- [ ] a. 1A, 2C, 3D, 4B
-- [ ] b. 1C, 2A, 3D, 4B
-- [ ] c. 1D, 2B, 3A, 4C
-- [ ] d. 1B, 2A, 3C, 4D
+Select one:
+- [ ] a. 1A, 2C, 3B
+- [ ] b. 1C, 2A, 3B
+- [ ] c. 1B, 2A, 3C
 
-<details><summary>Datos</summary>
+<details><summary>Data</summary>
 
-- **Tipo:** opción única
-- Puntaje de 10.00
-- Sin responder aún
+- **Type:** single choice
+- Marked out of 10.00
+- Not yet answered
 
 </details>
+
+---
+
+### 2. Which of these are input devices?
+
+Select one or more:
+- [ ] a. Keyboard
+- [ ] b. Screen
+- [ ] c. Mouse
+
+<details><summary>Data</summary>
+
+- **Type:** multiple choice
+- Marked out of 10.00
+- Not yet answered
+
+</details>
+
+> Generated by Quiztractor v0.3.0 — 2026-12-23T18:00:00.000Z
 ```
 
 ## Permissions
@@ -117,7 +137,7 @@ Selecciona una opción:
 |---|---|
 | `activeTab` + `scripting` | Read the Moodle tab **only when you click the icon**. |
 | `downloads` | Save the ZIP. |
-| `storage` | Remember your answer list during the browser session (`storage.session`). |
+| `storage` | Remember your answer list during the browser session (`storage.session`) and, if you choose a language, that choice (`storage.local`). |
 
 It does not ask for access to all sites or for cookies, and it does not collect data.
 
@@ -143,6 +163,13 @@ Load it in Firefox: `about:debugging#/runtime/this-firefox` → *Load Temporary 
 `.output/firefox-mv3/manifest.json`.
 Load it in Chrome: `chrome://extensions` → *Developer mode* → *Load unpacked* →
 `.output/chrome-mv3`.
+
+### Texts and languages
+
+All the texts of the extension are in `src/i18n/en.ts` and `src/i18n/es.ts`: a key that is missing
+in Spanish does not compile. `public/_locales/` only has the name and the description of the
+manifest. The smoke tests start the browser in English, whatever the language of the computer is,
+and the Chromium one also starts it in Spanish.
 
 ### Build from the source ZIP
 
@@ -279,9 +306,9 @@ images are pinned in `lab.sh`. The data lives in `~/.cache/mqx-moodle-lab` (chan
 ### Real clicks on a virtual screen
 
 `pnpm smoke:lab:firefox` and `pnpm smoke:lab:chrome` go through the checklist M1–M8 (issue #4)
-unattended. They use the **normal** extension, the same one that is packaged: they open the popup
-with a real click on its icon, so they also test the `activeTab` permission. The other smoke tests
-open the popup as a tab and do not cover it.
+unattended, and then change the language. They use the **normal** extension, the same one that is
+packaged: they open the popup with a real click on its icon, so they also test the `activeTab`
+permission. The other smoke tests open the popup as a tab and do not cover it.
 
 Everything happens in a `podman` container (`tools/browser-box/`) with its own screen, mouse and
 keyboard: it does not touch your desktop or your browser. The popup is read through accessibility,

@@ -52,13 +52,13 @@ Injects the packaged script (moodle.js) into the current tab after the click. Th
 `storage`
 
 ```text
-Keeps the list of answers typed by the user in storage.session, so it is not lost when moving to another page of the quiz. It stays in memory and is erased when the browser closes.
+Keeps the list of answers typed by the user in storage.session, so it is not lost when moving to another page of the quiz. It stays in memory and is erased when the browser closes. If the user chooses the language of the extension (English or Spanish), only that choice is saved in storage.local. It is not synced.
 ```
 
 `downloads`
 
 ```text
-Saves the ZIP file with the exported quiz to the user's downloads folder when the user clicks "Descargar ZIP".
+Saves the ZIP file with the exported quiz to the user's downloads folder when the user clicks "Download ZIP".
 ```
 
 **Remote code:** "No, I am not using remote code".
@@ -82,8 +82,8 @@ local lab (`tools/moodle-lab/lab.sh up`).
 ```text
 Public Moodle demo, not ours. It resets every hour on the hour: if you get logged out, start again. The current "Student" password is on its login page.
 1. Log in at https://school.moodledemo.net/mod/quiz/view.php?id=678&lang=en and start or continue the attempt.
-2. Click the extension icon, then "Descargar ZIP": quiz.md has every question (this quiz has no images).
-3. Type "1. a" in the text box ("1. b" if a is already selected) and click "Aplicar en esta página". Nothing is submitted.
+2. Click the extension icon, then "Download ZIP": quiz.md has every question (this quiz has no images).
+3. Type "1. a" in the text box ("1. b" if a is already selected) and click "Apply on this page". Nothing is submitted.
 ```
 
 **What only the owner of the account can fill in:** the verified contact e-mail and the
