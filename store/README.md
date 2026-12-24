@@ -19,13 +19,17 @@ not imitate its logo, and both listings make clear that the extension is not off
 ## Common data
 
 - **Default language:** on AMO, English, with Spanish added (es-ES, es-MX, es-AR and es-CL).
-  On the Chrome Web Store the package decides it (`default_locale`): also English.
+  On the Chrome Web Store the package decides it (`default_locale`): also English. The other
+  languages come from `public/_locales/`, so the listing is in English, Spanish and Spanish (Latin
+  America). Both Spanish ones take the same texts, [`listing-es.md`](listing-es.md): the store does
+  not use `es` for Latin America.
 - **Project page:** <https://github.com/airvzxf/quiztractor>
 - **Help:** <https://github.com/airvzxf/quiztractor/issues>
 - **License:** GNU AGPL v3, only that version (`AGPL-3.0-only`, it is in the AMO list).
 - **Category:** *Education* on the Chrome Web Store; *Other* on AMO, which has no education category.
 - **Screenshots:** AMO has one set for all the languages: `images/en/`. The Chrome Web Store has one
-  per language (*Localized screenshots*): each set in its own.
+  per language (*Localized screenshots*): `images/en/` in English, and `images/es/` both in Spanish
+  and in Spanish (Latin America).
 - **Screenshot captions:** only for AMO, in both languages. The Chrome Web Store does not ask for them.
 
 ## Chrome Web Store: privacy tab

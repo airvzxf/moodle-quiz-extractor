@@ -58,6 +58,11 @@ describe('store requirements', () => {
     expect(Object.keys(messages.en)).toEqual(Object.keys(messages.es));
   });
 
+  it('_locales only has the languages of the listings and es_419, identical to es, for the Chrome Web Store in Latin America', () => {
+    expect(readdirSync(join(process.cwd(), 'public', '_locales')).sort()).toEqual([...LOCALES, 'es_419'].sort());
+    expect(read('public', '_locales', 'es_419', 'messages.json')).toBe(read('public', '_locales', 'es', 'messages.json'));
+  });
+
   it('the popup and the signature of the exported Markdown have the name of the manifest', async () => {
     const popup = htmlDocument(read('src', 'entrypoints', 'popup', 'index.html'));
     const url = FIXTURE_URL['ddoo-01'];

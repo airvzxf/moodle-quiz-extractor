@@ -9,7 +9,7 @@ Quiztractor
 ## Summary
 
 AMO: up to 250 characters. The Chrome Web Store uses the description of the manifest
-(`public/_locales/es/messages.json`).
+(`public/_locales/es/messages.json` and, for Latin America, its copy in `es_419/`).
 
 ```text
 Exporta tus cuestionarios de Moodle™ a Markdown, JSON e imágenes, y marca en la página las respuestas que tú escribas. Nunca envía el intento. Todo ocurre en tu navegador. Extensión no oficial.

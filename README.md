@@ -14,6 +14,13 @@ Independent project: it is **not an official Moodle product** and is not affilia
 sponsored or endorsed by Moodle Pty Ltd. Moodle™ is a trademark of Moodle Pty Ltd or its
 associated entities.
 
+## Install
+
+[Quiztractor in the Chrome Web Store](https://chromewebstore.google.com/detail/fjommcoibagimcmfnbbjloibfabcbhpc),
+for Chrome and other browsers that can install from the Chrome Web Store.
+
+To build it yourself and load it by hand, in Firefox or in Chrome, see [Development](#development).
+
 ## What it does
 
 - **Export** (button *Download ZIP*): it reads the open attempt and, if it has several pages
@@ -168,8 +175,9 @@ Load it in Chrome: `chrome://extensions` → *Developer mode* → *Load unpacked
 
 All the texts of the extension are in `src/i18n/en.ts` and `src/i18n/es.ts`: a key that is missing
 in Spanish does not compile. `public/_locales/` only has the name and the description of the
-manifest. The smoke tests start the browser in English, whatever the language of the computer is,
-and the Chromium one also starts it in Spanish.
+manifest; its `es_419` is a copy of `es` for the Chrome Web Store in Latin America, and a test keeps
+them identical. The smoke tests start the browser in English, whatever the language of the computer
+is, and the Chromium one also starts it in Spanish.
 
 ### Build from the source ZIP
 
