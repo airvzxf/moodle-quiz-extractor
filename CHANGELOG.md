@@ -6,6 +6,13 @@ The changes that people who use the extension will notice, by version. The forma
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-24
+
+### Fixed
+
+- The page of the extension in the Chrome Web Store is now in Spanish also if the browser is in
+  Spanish of Latin America (before, in English). The extension itself works the same as 0.3.0.
+
 ## [0.3.0] - 2026-12-23
 
 ### Added
@@ -91,7 +98,8 @@ First version, for Firefox 140 or later and for Chrome.
 - Minimal permissions: it only reads the Moodle tab when you click the icon, it does not ask for
   access to all sites and it does not send data to any server.
 
-[Unreleased]: https://github.com/airvzxf/quiztractor/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/airvzxf/quiztractor/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/airvzxf/quiztractor/releases/tag/v0.3.1
 [0.3.0]: https://github.com/airvzxf/quiztractor/releases/tag/v0.3.0
 [0.2.2]: https://github.com/airvzxf/quiztractor/releases/tag/v0.2.2
 [0.2.1]: https://github.com/airvzxf/quiztractor/releases/tag/v0.2.1
