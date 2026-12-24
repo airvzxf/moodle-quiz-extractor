@@ -1,0 +1,10 @@
+{
+  "extName": {
+    "message": "Quiztractor",
+    "description": "Nombre de la extensión. Sin «Moodle»: su política de marca no lo permite en el nombre de un programa."
+  },
+  "extDescription": {
+    "message": "Exporta cuestionarios de Moodle™ a Markdown, JSON e imágenes y marca tus respuestas sin enviar el intento. No oficial.",
+    "description": "Descripción del manifiesto. Chrome Web Store admite 132 caracteres como máximo."
+  }
+}
